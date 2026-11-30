@@ -6,18 +6,21 @@
 -- 100% Idempotent: Safe to run once or re-run safely at any time.
 --
 -- Includes:
---   PART 1: 001_v2_multitenant_schema.sql                  (29 tables, RLS, triggers, RPCs, Realtime)
---   PART 2: 002_bseb_seed_catalog.sql                      (102 BSEB Class 9-12 subjects + 77 chapters)
---   PART 3: 003_gold_curriculum_seed.sql                   (6 gold visual chapters, lesson plans, 46 questions)
---   PART 4: 004_interactive_labs_and_universal_skills.sql  (Universal skills, ICT/CS/English aliases, 4 labs, 4-stage mastery)
---   PART 5: 005_seed_ict_curriculum.sql                    (6 ICT & Digital Skills Lab chapters, 6 lesson plans, 130 Qs)
---   PART 6: 006_seed_english_foundation.sql                (5 English Zero-to-Board Foundation units, 5 lesson plans, 134 Qs)
---   PART 7: 007_seed_english_textbooks.sql                 (14 BSEB Panorama/Rainbow textbook chapters, 14 lesson plans, 196 Qs)
---   PART 8: Read-only post-migration verification summary query
+--   PART 1:  001_v2_multitenant_schema.sql                  (29 tables, RLS, triggers, RPCs, Realtime)
+--   PART 2:  002_bseb_seed_catalog.sql                      (102 BSEB Class 9-12 subjects + 77 chapters)
+--   PART 3:  003_gold_curriculum_seed.sql                   (6 gold visual chapters, lesson plans, 46 questions)
+--   PART 4:  004_interactive_labs_and_universal_skills.sql  (Universal skills, ICT/CS/English aliases, 4 labs, 4-stage mastery)
+--   PART 5:  005_seed_ict_curriculum.sql                    (6 ICT & Digital Skills Lab chapters, 6 lesson plans, 130 Qs)
+--   PART 6:  006_seed_english_foundation.sql                (5 English Zero-to-Board Foundation units, 5 lesson plans, 134 Qs)
+--   PART 7:  007_seed_english_textbooks.sql                 (14 BSEB Panorama/Rainbow textbook chapters, 14 lesson plans, 196 Qs)
+--   PART 8:  008_seed_class10_sanskrit_part1.sql            (Class 10 Sanskrit Piyusham-2 Ch 1-8, 8 lesson plans, 128 Qs)
+--   PART 9:  009_seed_class10_sanskrit_part2.sql            (Class 10 Sanskrit Piyusham-2 Ch 9-14 + Vyakaran/Rachana Ch 15-16, 128 Qs)
+--   PART 10: Read-only post-migration verification summary query
 -- =============================================================================
 
+
 -- #############################################################################
--- PART 1 / 8: 001_v2_multitenant_schema.sql
+-- PART 1 / 10: 001_v2_multitenant_schema.sql
 -- #############################################################################
 
 -- =============================================================================
@@ -934,7 +937,7 @@ END
 $$;
 
 -- #############################################################################
--- PART 2 / 8: 002_bseb_seed_catalog.sql
+-- PART 2 / 10: 002_bseb_seed_catalog.sql
 -- #############################################################################
 
 -- =============================================================================
@@ -1203,7 +1206,7 @@ ON CONFLICT (id) DO UPDATE SET
   is_published         = EXCLUDED.is_published;
 
 -- #############################################################################
--- PART 3 / 8: 003_gold_curriculum_seed.sql
+-- PART 3 / 10: 003_gold_curriculum_seed.sql
 -- #############################################################################
 
 -- =============================================================================
@@ -3613,7 +3616,7 @@ ON CONFLICT (id) DO UPDATE SET
   visual_asset_json = EXCLUDED.visual_asset_json, bank_pool = EXCLUDED.bank_pool;
 
 -- #############################################################################
--- PART 4 / 8: 004_interactive_labs_and_universal_skills.sql
+-- PART 4 / 10: 004_interactive_labs_and_universal_skills.sql
 -- #############################################################################
 
 -- =============================================================================
@@ -3803,7 +3806,7 @@ ALTER TABLE public.student_chapter_progress
   ADD COLUMN IF NOT EXISTS subjective_completed BOOLEAN NOT NULL DEFAULT false;
 
 -- #############################################################################
--- PART 5 / 8: 005_seed_ict_curriculum.sql
+-- PART 5 / 10: 005_seed_ict_curriculum.sql
 -- #############################################################################
 
 -- =============================================================================
@@ -13946,7 +13949,7 @@ ON CONFLICT (id) DO UPDATE SET
   is_published        = EXCLUDED.is_published;
 
 -- #############################################################################
--- PART 6 / 8: 006_seed_english_foundation.sql
+-- PART 6 / 10: 006_seed_english_foundation.sql
 -- #############################################################################
 
 -- =============================================================================
@@ -24357,7 +24360,7 @@ ON CONFLICT (id) DO UPDATE SET
   is_published        = EXCLUDED.is_published;
 
 -- #############################################################################
--- PART 7 / 8: 007_seed_english_textbooks.sql
+-- PART 7 / 10: 007_seed_english_textbooks.sql
 -- #############################################################################
 
 -- =============================================================================
@@ -37908,7 +37911,16951 @@ ON CONFLICT (id) DO UPDATE SET
   is_published        = EXCLUDED.is_published;
 
 -- #############################################################################
--- PART 8 / 8: POST-MIGRATION VERIFICATION SUMMARY
+-- PART 8 / 10: 008_seed_class10_sanskrit_part1.sql
+-- #############################################################################
+
+-- =============================================================================
+-- Students of Bihar (9-12) — BSEB Class 10 Sanskrit (पीयूषम् भाग-2) — Part 1 (Ch 1–8)
+-- Subject ID: bseb-10-sil-san (BSEB Code 105)
+-- Covers: मङ्गलम्, पाटलिपुत्रवैभवम्, अलसकथा, संस्कृतसाहित्ये लेखिकाः, भारतमहिमा,
+--         भारतीयसंस्काराः, नीतिश्लोकाः, कर्मवीरकथा (8 Chapters, 8 Lesson Plans, 128 Questions)
+-- Deterministic UUID Namespace: 10000008-0001..0008-4000-8000-0000000000XX
+-- 100% Idempotent (ON CONFLICT DO UPDATE) · Verified against QUALITY_CHECKLIST.md
+-- =============================================================================
+
+-- -----------------------------------------------------------------------------
+-- 1. CHAPTERS CATALOG UPSERT
+-- -----------------------------------------------------------------------------
+
+INSERT INTO public.chapters (
+  id, subject_id, chapter_no, title_en, title_hi, summary_en, summary_hi, bseb_weightage_marks, estimated_mins, is_published
+) VALUES
+  ('bseb-10-san-ch1', 'bseb-10-sil-san', 1, 'Mangalam (Invocation — Five Sacred Upanishadic Mantras)', 'मङ्गलम् (उपनिषद् के पाँच पावन मन्त्र)', 'Five timeless Vedic and Upanishadic mantras from Isha, Katha, Mundaka, and Shvetashvatara Upanishads revealing the golden veil of truth, the subtle-yet-vast Atman, the eternal victory of Satyam Eva Jayate, and the union of rivers with the ocean.', 'ईशावास्य, कठ, मुण्डक एवं श्वेताश्वतर उपनिषद् से संकलित पाँच पावन मन्त्र, जो सत्य के स्वर्ण आवरण, अणु से सूक्ष्म आत्मा के स्वरूप, "सत्यमेव जयते" के शाश्वत सिद्धांत और नदियों के समुद्र में विलय द्वारा मोक्ष का दर्शन कराते हैं।', 7, 18, true),
+  ('bseb-10-san-ch2', 'bseb-10-sil-san', 2, 'Pataliputra Vaibhavam (The Glory of Ancient & Modern Patna)', 'पाटलिपुत्रवैभवम् (पाटलिपुत्र का प्राचीन एवं आधुनिक वैभव)', 'A proud historical Sanskrit essay celebrating Patna (Pataliputra) — from Patali-grama and Buddha’s prophecy to Chandragupta Maurya, Ashoka, Megasthenes, Damodargupta’s Kuttanimatam, Rajashekhara’s Kavyamimansa, Kaumudi Mahotsava, Sikh heritage, and modern Patna landmarks.', 'बिहार की राजधानी पाटलिपुत्र (पटना) के गौरवशाली 2,500 वर्षों के इतिहास का प्रामाणिक संस्कृत निबंध — बुद्ध की भविष्यवाणी, चन्द्रगुप्त मौर्य, अशोक, मेगस्थनीज, दामोदरगुप्त (कुट्टनीमतम्), राजशेखर (काव्यमीमांसा), कौमुदीमहोत्सव, गुरु गोविन्द सिंह तथा आधुनिक दर्शनीय स्थल।', 8, 20, true),
+  ('bseb-10-san-ch3', 'bseb-10-sil-san', 3, 'Alasakatha (The Tale of the Four Lazy Men — Vidyapati)', 'अलसकथा (विद्यापति कृत "पुरुषपरीक्षा" की व्यंग्यात्मक कथा)', 'Mithila poet Vidyapati’s witty didactic tale from Purushapariksha: generous Minister Vireshvara feeds the needy, greedy impostors exploit the shelter, officials set the Alasa-shala ablaze as a test, revealing the four truly lazy men and their famous dialogues.', 'महाकवि विद्यापति के प्रसिद्ध ग्रन्थ "पुरुषपरीक्षा" से संकलित व्यंग्यात्मक कथा — मिथिला के दयालु मंत्री वीरेश्वर द्वारा निर्धनों व आलसियों को दान, धूर्तों (कृत्रिम आलसियों) का प्रवेश, अलसशाला में आग लगाकर परीक्षा और चारों वास्तविक आलसियों के अमर संवाद।', 6, 16, true),
+  ('bseb-10-san-ch4', 'bseb-10-sil-san', 4, 'Sanskrit Sahitye Lekhikah (Women Scholars in Sanskrit Literature)', 'संस्कृतसाहित्ये लेखिकाः (संस्कृत साहित्य में महिला लेखिकाएँ)', 'An inspiring historical survey honoring women philosophers and poetesses across three ages of Sanskrit — Vedic Rishikas (Gargi, Maitreyi, Apala), classical laureates (Vijyanka — "Sarvashukla Saraswati", Gangadevi, Tirumalamba), and modern pioneer Pandita Kshamarava.', 'वैदिक युग से लेकर आधुनिक काल तक संस्कृत साहित्य को समृद्ध करने वाली विदुषियों का गौरवशाली परिचय — मैत्रेयी, गार्गी, 24 वैदिक ऋषिकाएँ, विजयाङ्का (सर्वशुक्ला सरस्वती), गङ्गादेवी (मधुराविजयम्), तिरुमलाम्बा तथा आधुनिक विदुषी पण्डिता क्षमाराव।', 6, 17, true),
+  ('bseb-10-san-ch5', 'bseb-10-sil-san', 5, 'Bharatamahima (Glory of India — Puranic & Modern Sanskrit Verses)', 'भारतमहिमा (विष्णु-भागवत पुराण एवं आधुनिक देशभक्ति पद्य)', 'Five inspiring verses singing India’s natural beauty, sacred geography, unity in diversity, and spiritual fortune — pairing two Puranic classics (Vishnu & Bhagavata Puranas, where even the gods sing songs of Bharata) with three modern patriotic Sanskrit stanzas.', 'विष्णु पुराण और भागवत पुराण के दो पौराणिक श्लोकों तथा तीन आधुनिक देशभक्ति पद्यों के माध्यम से भारतवर्ष की दिव्य महिमा, देवताओं द्वारा भारत-गान, प्रकृति की रमणीयता, अनेकता में एकता और राष्ट्रभक्ति का सस्वर चित्रण।', 6, 16, true),
+  ('bseb-10-san-ch6', 'bseb-10-sil-san', 6, 'Bharatiya Sanskarah (The Sixteen Sacred Hindu Samskaras)', 'भारतीयसंस्काराः (षोडश संस्कार — जीवन के पावन सोपान)', 'A rich cultural essay explaining the 16 Samskaras (षोडश संस्कार) that refine human personality across 5 life stages: 3 pre-birth (Garbhadhana, Pumsavana, Simantonnayana), 6 childhood, 5 educational (Akshararambha to Samavartana), 1 marriage/Grihastha (8 rituals), and 1 post-death (Antyeshti).', 'भारतीय संस्कृति की अद्वितीय पहचान "षोडश (16) संस्कारों" का प्रमाणिक वर्णन — जन्मपूर्व (3), शैशव (6), शिक्षा (5), विवाह/गृहस्थ (1 — वाग्दान, कन्यादान, सप्तपदी आदि) तथा मरणोत्तर अन्त्येष्टि (1) — जीवन को परिष्कृत करने वाले सभी संस्कारों की संपूर्ण तालिका।', 7, 20, true),
+  ('bseb-10-san-ch7', 'bseb-10-sil-san', 7, 'Nitishlokah (Verses of Wisdom — Viduraniti, Mahabharata)', 'नीतिश्लोकाः (महात्मा विदुर की "विदुरनीति" — महाभारत उद्योगपर्व)', 'Ten luminous ethical verses spoken by wise Minister Vidura to anxious King Dhritarashtra in the Mahabharata’s Udyogaparva — defining the true scholar (Pandita), the fool (Mudhacheta), the 3 gates to hell, 6 obstacles to prosperity, 4 protections, and honouring women as pillars of home fortune.', 'महाभारत के उद्योगपर्व (विदुरनीति) में धृतराष्ट्र और महात्मा विदुर के संवाद के 10 जीवनोपयोगी नीति-श्लोक — सच्चे पण्डित के लक्षण, मूढ़चेता (नराधम) की पहचान, नरक के 3 द्वार, उन्नति में बाधक 6 दोष, सत्य-योग-मृजा-वृत्त से रक्षा तथा घर की श्री (लक्ष्मी) स्त्रियों का सम्मान।', 7, 20, true),
+  ('bseb-10-san-ch8', 'bseb-10-sil-san', 8, 'Karmavirakatha (The Triumph of Diligence — Rampravesh Ram of Bhikhantola)', 'कर्मवीरकथा (बिहार के भीखनटोला का कर्मवीर रामप्रवेश राम)', 'An inspiring modern Bihar story of Rampravesh Ram, a poor Dalit boy born in a crumbling hut in remote Bhikhantola village who rose through an empathetic teacher’s mentorship, self-study, scholarships, and college tuition jobs to top the Central Public Service (UPSC) examination.', 'बिहार के दुर्गम प्रान्त "भीखनटोला" गाँव की टूटी झोपड़ी में जन्मे निर्धन दलित बालक "रामप्रवेश राम" की प्रेरणादायी संघर्ष-गाथा — एक नवीन-दृष्टि शिक्षक के मार्गदर्शन, स्वाध्याय, छात्रवृत्ति व अदम्य परिश्रम से स्नातक में प्रथम स्थान तथा केन्द्रीय लोक सेवा परीक्षा में उच्चतम सफलता तक की यात्रा।', 6, 16, true)
+ON CONFLICT (id) DO UPDATE SET
+  subject_id           = EXCLUDED.subject_id,
+  chapter_no           = EXCLUDED.chapter_no,
+  title_en             = EXCLUDED.title_en,
+  title_hi             = EXCLUDED.title_hi,
+  summary_en           = EXCLUDED.summary_en,
+  summary_hi           = EXCLUDED.summary_hi,
+  bseb_weightage_marks = EXCLUDED.bseb_weightage_marks,
+  estimated_mins       = EXCLUDED.estimated_mins,
+  is_published         = EXCLUDED.is_published;
+
+-- #############################################################################
+-- CHAPTER 1: BSEB-10-SAN-CH1 — Mangalam (Invocation — Five Sacred Upanishadic Mantras)
+-- #############################################################################
+
+INSERT INTO public.chapter_notes (
+  chapter_id, mindmap_json, sections_json, board_capsule_json, quality_checks_json, status, version
+) VALUES (
+  'bseb-10-san-ch1',
+  $json${
+  "title_hi": "30-सेकंड माइंडमैप: मङ्गलम् (पाँच उपनिषद् मन्त्र)",
+  "title_en": "30-Second Mindmap: Mangalam (Five Upanishad Mantras)",
+  "read_time_seconds": 30,
+  "central_node": {
+    "id": "san1-root",
+    "label_hi": "मङ्गलम् (Mangalam)",
+    "label_en": "Mangalam — Invocation",
+    "subtitle_hi": "पीयूषम्-2, पाठ 1 · संकलनकर्ता: महर्षि वेदव्यास (उपनिषद्)",
+    "subtitle_en": "Piyusham-2, Ch 1 · Compiled from Principal Upanishads"
+  },
+  "branches": [
+    {
+      "id": "san1-b1",
+      "label_hi": "1. परिचय एवं दार्शनिक भाव",
+      "label_en": "1. Introduction & Upanishadic Core",
+      "color": "#1E3A8A",
+      "children": [
+        {
+          "id": "san1-b1a",
+          "label_hi": "उपनिषद् = वैदिक वाङ्मय के अंतिम भाग (गुरु के समीप बैठकर प्राप्त ज्ञान)",
+          "label_en": "Upanishads = final essence of Vedic literature on Purusha/Brahman"
+        },
+        {
+          "id": "san1-b1b",
+          "label_hi": "संकलन: कुल 5 मन्त्र (4 अलग-अलग उपनिषदों से)",
+          "label_en": "Collection: 5 sacred mantras drawn from 4 Upanishads"
+        }
+      ]
+    },
+    {
+      "id": "san1-b2",
+      "label_hi": "2. मन्त्र 1–2 (सत्य व आत्मा)",
+      "label_en": "2. Mantras 1–2 (Truth & Self)",
+      "color": "#059669",
+      "children": [
+        {
+          "id": "san1-b2a",
+          "label_hi": "ईशावास्य: \"हिरण्मयेन पात्रेण सत्यस्यापिहितं मुखम्\"",
+          "label_en": "Ishavasya: Golden vessel covers the face of Truth"
+        },
+        {
+          "id": "san1-b2b",
+          "label_hi": "कठोपनिषद्: \"अणोरणीयान् महतो महीयान्\" — जन्तु की हृदयरूपी गुहा में स्थित आत्मा",
+          "label_en": "Katha: Atman is smaller than the atom, greater than the great, in the heart cavity"
+        }
+      ]
+    },
+    {
+      "id": "san1-b3",
+      "label_hi": "3. मन्त्र 3–5 (विजय, एकता व मोक्ष)",
+      "label_en": "3. Mantras 3–5 (Victory & Liberation)",
+      "color": "#D97706",
+      "children": [
+        {
+          "id": "san1-b3a",
+          "label_hi": "मुण्डकोपनिषद् 1: \"सत्यमेव जयते नानृतम्\" — देवलोक का मार्ग (देवयानः)",
+          "label_en": "Mundaka 1: Truth alone triumphs (national motto of India)"
+        },
+        {
+          "id": "san1-b3b",
+          "label_hi": "मुण्डकोपनिषद् 2: \"यथा नद्यः स्यन्दमानाः समुद्रे\" — नाम-रूप त्यागकर ब्रह्म में लीन",
+          "label_en": "Mundaka 2: As rivers merge in the ocean shedding name and form, the wise attain Purusha"
+        },
+        {
+          "id": "san1-b3c",
+          "label_hi": "श्वेताश्वतर: \"वेदाहमेतं पुरुषं महान्तम्\" — मृत्यु को पार करने का एकमात्र मार्ग",
+          "label_en": "Shvetashvatara: Knowing the luminous Purusha is the sole path beyond death"
+        }
+      ]
+    },
+    {
+      "id": "san1-b4",
+      "label_hi": "4. बोर्ड संधि व परीक्षा सूत्र",
+      "label_en": "4. Board Sandhi & Exam Keys",
+      "color": "#7C3AED",
+      "children": [
+        {
+          "id": "san1-b4a",
+          "label_hi": "सत्यस्यापिहितम् = सत्यस्य + अपिहितम् (दीर्घ स्वर संधि)",
+          "label_en": "Satyasyapihitam = Satyasya + Apihitam (Dirgha Sandhi)"
+        },
+        {
+          "id": "san1-b4b",
+          "label_hi": "नानृतम् = न + अनृतम् | तमसोऽपहरेत् / विद्वान्नामुरूपात्",
+          "label_en": "Nanritam = Na + Anritam (Truth vs Falsehood)"
+        }
+      ]
+    }
+  ]
+}$json$::jsonb,
+  $json$[
+  {
+    "id": "san1-sec1",
+    "order": 1,
+    "heading_hi": "1. मङ्गलम् पाठ का सार एवं चारों उपनिषदों का मानचित्र",
+    "heading_en": "1. Why \"Mangalam\" Opens the Book & Map of the 4 Upanishads",
+    "analogy_hi": "जैसे बिहार में कोई भी शुभ कार्य, परीक्षा या यात्रा शुरू करने से पहले हम ईश्वर और सत्य का स्मरण करते हैं, वैसे ही **पीयूषम् भाग-2** का आरम्भ पांच उपनिषद्-मन्त्रों से होता है। **\"उपनिषद्\"** का अर्थ है — *गुरु के पास निष्ठापूर्वक बैठकर प्राप्त किया जाने वाला जीवन का सर्वोच्च सत्य*। ये मन्त्र पूछते हैं: संसार में असली विजय किसकी होती है और हमारे भीतर छिपा वह परम तत्त्व क्या है?",
+    "analogy_en": "Just as every auspicious journey in Bihar begins with an invocation to truth and light, **Piyusham Part-2** opens with **Mangalam** — 5 sacred Upanishadic mantras exploring what hides truth, where the soul dwells, and how human life transcends narrow ego.",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "पाँचों मन्त्र और उनके मूल उपनिषद् (100% गारंटीड बोर्ड तालिका)",
+      "title_en": "All 5 Mantras & Their Exact Upanishadic Sources (Board Master Table)",
+      "headers_hi": [
+        "क्रम",
+        "मूल उपनिषद्",
+        "प्रथम चरण (श्लोकारम्भ)",
+        "केन्द्रीय दर्शन"
+      ],
+      "headers_en": [
+        "No.",
+        "Source Upanishad",
+        "Opening Phrase",
+        "Core Teaching"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "मन्त्र 1",
+            "ईशावास्योपनिषद्",
+            "हिरण्मयेन पात्रेण सत्यस्यापिहितं मुखम्",
+            "स्वर्णमय आवरण हटाकर सत्य के दर्शन की प्रार्थना"
+          ],
+          "cells_en": [
+            "Mantra 1",
+            "Ishavasya Upanishad",
+            "Hiranmayena patrena...",
+            "Prayer to lift the golden veil hiding Truth"
+          ]
+        },
+        {
+          "cells_hi": [
+            "मन्त्र 2",
+            "कठोपनिषद्",
+            "अणोरणीयान् महतो महीयान्",
+            "जन्तु के हृदयरूपी गुहा में स्थित सूक्ष्म व महान् आत्मा"
+          ],
+          "cells_en": [
+            "Mantra 2",
+            "Katha Upanishad",
+            "Anoraniyan mahato mahiyan",
+            "Atman finer than an atom, greater than the greatest"
+          ]
+        },
+        {
+          "cells_hi": [
+            "मन्त्र 3",
+            "मुण्डकोपनिषद्",
+            "सत्यमेव जयते नानृतम्",
+            "सत्य की ही विजय होती है, असत्य (झूठ) की नहीं"
+          ],
+          "cells_en": [
+            "Mantra 3",
+            "Mundaka Upanishad",
+            "Satyam eva jayate nanritam",
+            "Truth alone triumphs (Devayana path)"
+          ]
+        },
+        {
+          "cells_hi": [
+            "मन्त्र 4",
+            "मुण्डकोपनिषद्",
+            "यथा नद्यः स्यन्दमानाः समुद्रे",
+            "नाम-रूप त्यागकर नदियों का समुद्र में मिलन = मोक्ष"
+          ],
+          "cells_en": [
+            "Mantra 4",
+            "Mundaka Upanishad",
+            "Yatha nadyah syandamanah...",
+            "As rivers drop names to merge in sea, wise merge in Brahman"
+          ]
+        },
+        {
+          "cells_hi": [
+            "मन्त्र 5",
+            "श्वेताश्वतरोपनिषद्",
+            "वेदाहमेतं पुरुषं महान्तम्",
+            "अंधकार से परे आदित्यवर्ण परम पुरुष का साक्षात्कार"
+          ],
+          "cells_en": [
+            "Mantra 5",
+            "Shvetashvatara Upanishad",
+            "Vedahametam purusham mahantam",
+            "Knowing the radiant Supreme Being conquers death"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### उपनिषद् का दार्शनिक परिचय\n- **उप + नि + षद्** = गुरु के समीप बैठकर अज्ञान का नाश करने वाली ब्रह्मविद्या।\n- वैदिक वाङ्मय के अंतिम भाग को **वेदान्त** या **उपनिषद्** कहते हैं। इसके रचयिता मुख्य रूप से **महर्षि वेदव्यास** माने जाते हैं।\n- इस पाठ में **4 उपनिषदों** से कुल **5 मन्त्र** संकलित हैं (मुण्डकोपनिषद् से दो मन्त्र हैं — मन्त्र 3 और मन्त्र 4)।\n- ये मन्त्र **पद्यात्मक (श्लोक रूप में)** हैं।",
+    "concept_md_en": "### Key Facts on the Upanishads\n- **Upanishad** literally means sacred wisdom gained by sitting close to a realized teacher.\n- They form the concluding philosophy of Vedic literature (**Vedanta**), illuminating **Paramapurusha / Paramatma**.\n- **Mangalam** contains **5 verses** from **4 Upanishads** (Mundaka contributes two mantras: #3 and #4).",
+    "exam_tip_hi": "बिहार बोर्ड का बार-बार पूछा जाने वाला प्रश्न: **\"हिरण्मयेन पात्रेण...\"** किस उपनिषद् से है? → **ईशावास्योपनिषद्**, तथा **\"अणोरणीयान्...\"** → **कठोपनिषद्**!",
+    "exam_tip_en": "High-frequency MCQ pair: **\"Hiranmayena patrena...\"** -> **Ishavasya Upanishad**; **\"Anoraniyan...\"** -> **Katha Upanishad**.",
+    "glossary_terms": [
+      {
+        "term_hi": "हिरण्मयेन पात्रेण (हि-रण्-म-ये-न पा-त्रे-ण)",
+        "term_en": "Hiranmayena patrena",
+        "pronunciation_hi": "हिरण्मयेन पात्रेण",
+        "definition_hi": "सोने जैसे चमकते हुए (ज्योतिर्मय) ढक्कन या आवरण से।",
+        "definition_en": "By a golden, dazzling vessel/lid (symbolic of worldly glamour)."
+      },
+      {
+        "term_hi": "अपिहितम् (अ-पि-हि-तम्)",
+        "term_en": "Apihitam",
+        "pronunciation_hi": "अपिहितम्",
+        "definition_hi": "ढका हुआ (covered / concealed)।",
+        "definition_en": "Covered, veiled, or hidden from ordinary sight."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "मङ्गलम् पाठ में कुल कितने मन्त्र संकलित हैं और वे किस रूप में हैं?",
+      "q_en": "How many mantras are compiled in Mangalam and in what literary form?",
+      "answer_hi": "कुल **5 मन्त्र** हैं, जो **पद्यात्मक (श्लोक)** रूप में 4 उपनिषदों से लिए गए हैं।",
+      "answer_en": "Total **5 mantras** in **verse (Padya)** form taken from 4 Upanishads."
+    }
+  },
+  {
+    "id": "san1-sec2",
+    "order": 2,
+    "heading_hi": "2. मन्त्र 1 व 2: सस्वर पाठ, पदच्छेद, अन्वय और भावार्थ",
+    "heading_en": "2. Mantras 1 & 2: Original Sanskrit, Word-Split (Padachhed), Anvaya & Meaning",
+    "analogy_hi": "सोचिए सूरज की तेज़ चमक से आँखें चौंधिया जाती हैं और असली चेहरा छिप जाता है! पहले मन्त्र में ऋषि सूर्यदेव (**पूषन्**) से कहते हैं — *\"हे प्रभु! चमक-दमक (मोह-माया) का यह सुनहरा ढक्कन हटा दें ताकि सत्य के प्यासे हमें सत्य का दर्शन हो।\"* दूसरे मन्त्र में ऋषि बताते हैं कि वह सत्य-स्वरूप आत्मा हमारे **हृदय की गुफा** में बसता है।",
+    "analogy_en": "Like intense golden glare hiding a subtle object behind light, Mantra 1 prays to **Pushan (the Sun-Lord)** to unveil Truth. Mantra 2 reveals that the supreme Self dwells secretly inside the **cave of every living heart**.",
+    "visual_diagram": {
+      "type": "FLOWCHART",
+      "title_hi": "मन्त्र 1 व 2 का पदच्छेद और व्याकरण विश्लेषण",
+      "title_en": "Word-Split (Padachhed) & Philosophical Flow of Mantras 1–2",
+      "direction": "LR",
+      "steps": [
+        {
+          "id": "m1-a",
+          "label_hi": "सत्यस्यापिहितं मुखम्",
+          "label_en": "Satyasyapihitam mukham",
+          "detail_hi": "सत्यस्य + अपिहितम् (दीर्घ संधि) = सत्य का मुख ढका है",
+          "detail_en": "Satyasya + apihitam = Face of Truth is covered",
+          "accent": "amber"
+        },
+        {
+          "id": "m1-b",
+          "label_hi": "हे पूषन्! अपावृणु",
+          "label_en": "Pushan! Apavrinu",
+          "detail_hi": "हे सूर्य (पूषन्)! उस स्वर्ण आवरण को हटा दें",
+          "detail_en": "O Nourisher/Sun! Uncover it for the seeker of Truth",
+          "accent": "indigo"
+        },
+        {
+          "id": "m2-a",
+          "label_hi": "अणोरणीयान् महतो महीयान्",
+          "label_en": "Anoraniyan mahato mahiyan",
+          "detail_hi": "अणु से सूक्ष्म, महान् से भी महान् (आत्मा)",
+          "detail_en": "Finer than the atom, larger than the cosmos",
+          "accent": "emerald"
+        },
+        {
+          "id": "m2-b",
+          "label_hi": "जन्तोर्निहितो गुहायाम्",
+          "label_en": "Jantornihito guhayam",
+          "detail_hi": "जन्तु की हृदयरूपी गुफा में स्थित (अक्रतु देखता है)",
+          "detail_en": "Lodged in the heart-cave; seen only when desire fades",
+          "accent": "slate"
+        }
+      ],
+      "edges": [
+        {
+          "from": "m1-a",
+          "to": "m1-b",
+          "label_hi": "प्रार्थना",
+          "label_en": "Prayer"
+        },
+        {
+          "from": "m1-b",
+          "to": "m2-a",
+          "label_hi": "सत्य स्वरूप",
+          "label_en": "Realization"
+        },
+        {
+          "from": "m2-a",
+          "to": "m2-b",
+          "label_hi": "निवास स्थान",
+          "label_en": "Abode"
+        }
+      ]
+    },
+    "concept_md_hi": "### मन्त्र 1 (ईशावास्योपनिषद्)\n> **हिरण्मयेन पात्रेण सत्यस्यापिहितं मुखम्।**\n> **तत्त्वं पूषन्नपावृणु सत्यधर्माय दृष्टये।।**\n- **पदच्छेद:** हिरण्मयेन पात्रेण **सत्यस्य + अपिहितम्** मुखम्। तत् + **त्वम् + पूषन् + अपावृणु** सत्य-धर्माय दृष्टये।\n- **अन्वय:** (हे) पूषन्! हिरण्मयेन पात्रेण सत्यस्य मुखम् अपिहितम् (अस्ति), सत्यधर्माय दृष्टये तत् त्वम् अपावृणु।\n- **भावार्थ:** हे सूर्यदेव (परमेश्वर)! सत्य का मुख सोने जैसे चमकीले (भौतिक मोह-माया रूपी) पात्र से ढका हुआ है। सत्य धर्म का पालन करने वाले मुझ साधक को दर्शन देने के लिए उस आवरण को हटा दें।\n\n### मन्त्र 2 (कठोपनिषद्)\n> **अणोरणीयान् महतो महीयान् आत्मस्य जन्तोर्निहितो गुहायाम्।**\n> **तमक्रतुः पश्यति वीतशोको धातुप्रसादान्महिमानमात्मनः।।**\n- **पदच्छेद:** **अणोः + अणीयान्** **महतः + महीयान्**, आत्मा अस्य **जन्तोः + निहितः** गुहायाम्। **तम् + अक्रतुः** पश्यति **वीतशोकः** **धातुः + प्रसादात्** महिमानम् आत्मनः।\n- **भावार्थ:** प्राणी की हृदयरूपी गुफा में विद्यमान यह आत्मा **अणु से भी छोटा** और **महान् से भी बड़ा** है। सांसारिक कामनाओं से मुक्त (**अक्रतुः**) और शोकरहित विद्वान् व्यक्ति ही ईश्वर की कृपा से इस आत्मा की महिमा को देख पाता है।",
+    "concept_md_en": "### Mantra 1 (Ishavasya Upanishad)\n> *Hiranmayena patrena satyasyapihitam mukham. Tattvam pushannapavrinu satyadharmaya drishtaye.*\n- **Meaning:** The face of Truth is concealed by a golden vessel. O Sustainer (Pushan), remove that dazzling veil so that one devoted to Truth may behold it.\n\n### Mantra 2 (Katha Upanishad)\n> *Anoraniyan mahato mahiyan atmasya jantornihito guhayam.*\n- **Meaning:** Hidden in the heart-cavity of every creature dwells the Self — subtler than an atom and vaster than the vastest. Free from desire and grief, the calm seeker beholds its glory through divine grace.",
+    "exam_tip_hi": "कठोपनिषद् के अनुसार **नदियों** की नहीं बल्कि **प्राणी की हृदयरूपी गुफा (जन्तोः गुहायाम्)** में आत्मा स्थित है — **वीतशोकः** (शोकरहित) और **अक्रतुः** (कामनारहित) ही इसे देखते हैं!",
+    "exam_tip_en": "In Mantra 2, Atman resides in **Jantoh guhayam** (heart-cave of living beings), perceived by one who is **Akratuh** (desireless) and **Vitashokah** (sorrow-free).",
+    "glossary_terms": [
+      {
+        "term_hi": "पूषन् (पू-षन्)",
+        "term_en": "Pushan",
+        "pronunciation_hi": "पूषन्",
+        "definition_hi": "सूर्यदेव / जगत के पोषक परमात्मा (सम्बोधन)।",
+        "definition_en": "The Nourisher; Vedic epithet for the Sun / Supreme Light."
+      },
+      {
+        "term_hi": "अक्रतुः (अ-क्र-तुः)",
+        "term_en": "Akratuh",
+        "pronunciation_hi": "अक्रतुः",
+        "definition_hi": "कामनाओं या स्वार्थपूर्ण इच्छाओं से रहित व्यक्ति।",
+        "definition_en": "Free from selfish desires and cravings."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "सत्य का मुख किस पात्र से ढका हुआ है और उसे हटाने की प्रार्थना किससे की गई है?",
+      "q_en": "What covers the face of Truth, and who is prayed to uncover it?",
+      "answer_hi": "सत्य का मुख **हिरण्मयेन (स्वर्णमय) पात्र** से ढका है और **पूषन् (सूर्यदेव/परमात्मा)** से उसे हटाने की प्रार्थना की गई है।",
+      "answer_en": "It is covered by a **golden vessel (Hiranmayena patrena)**, and **Pushan (the Sun)** is prayed to uncover it."
+    }
+  },
+  {
+    "id": "san1-sec3",
+    "order": 3,
+    "heading_hi": "3. मन्त्र 3, 4 व 5: \"सत्यमेव जयते\", नदी-समुद्र उपमा एवं मोक्ष-दर्शन",
+    "heading_en": "3. Mantras 3, 4 & 5: Truth Triumphs, Rivers-to-Ocean Metaphor & Conquering Death",
+    "analogy_hi": "गंगा, गंडक और कोसी जैसी कितनी ही नदियाँ अलग-अलग नाम से बिहार में बहती हैं, पर जब वे **समुद्र** में मिल जाती हैं, तो उनका अलग नाम और रूप खत्म होकर वे विशाल समुद्र बन जाती हैं! **मुण्डकोपनिषद्** का चौथा मन्त्र यही समझाता है: जब ज्ञानी व्यक्ति *\"मैं\" और \"मेरा\"* (नाम-रूप) छोड़ देता है, तो वह परमात्मा में एक हो जाता है।",
+    "analogy_en": "Think of Bihar rivers — Ganga, Gandak, Kosi — flowing with distinct names until they merge into the ocean, losing separate names and forms. Mundaka Upanishad uses this exact image to explain liberation (**Moksha**).",
+    "visual_diagram": {
+      "type": "SVG_DIAGRAM",
+      "title_hi": "मुण्डकोपनिषद् मन्त्र 4 का दृश्य आरेख: नदियों का समुद्र में विलय (नाम-रूप विहाय)",
+      "title_en": "Visual Metaphor of Mantra 4: Rivers Merging into the Ocean (Dropping Name & Form)",
+      "caption_hi": "जैसे बहती नदियाँ अपने नाम-रूप त्यागकर समुद्र में लीन होती हैं, वैसे ही विद्वान् परमात्मा को प्राप्त करते हैं।",
+      "caption_en": "Just as flowing rivers shed distinct names and forms in the sea, the wise unite with the Supreme.",
+      "viewBox": "0 0 640 240",
+      "elements": [
+        {
+          "kind": "rect",
+          "x": 20,
+          "y": 20,
+          "width": 220,
+          "height": 55,
+          "rx": 10,
+          "fill": "#EFF6FF",
+          "stroke": "#1E3A8A",
+          "strokeWidth": 2
+        },
+        {
+          "kind": "label",
+          "x": 130,
+          "y": 44,
+          "text_hi": "प्रथम नदी (भिन्न नाम)",
+          "text_en": "River 1 (Own Name)",
+          "fill": "#1E3A8A",
+          "fontSize": 13,
+          "anchor": "middle",
+          "bold": true
+        },
+        {
+          "kind": "label",
+          "x": 130,
+          "y": 62,
+          "text_hi": "सीमित रूप व धारा",
+          "text_en": "Distinct Form & Flow",
+          "fill": "#475569",
+          "fontSize": 11,
+          "anchor": "middle"
+        },
+        {
+          "kind": "rect",
+          "x": 20,
+          "y": 92,
+          "width": 220,
+          "height": 55,
+          "rx": 10,
+          "fill": "#EFF6FF",
+          "stroke": "#1E3A8A",
+          "strokeWidth": 2
+        },
+        {
+          "kind": "label",
+          "x": 130,
+          "y": 116,
+          "text_hi": "द्वितीय नदी (भिन्न नाम)",
+          "text_en": "River 2 (Own Name)",
+          "fill": "#1E3A8A",
+          "fontSize": 13,
+          "anchor": "middle",
+          "bold": true
+        },
+        {
+          "kind": "label",
+          "x": 130,
+          "y": 134,
+          "text_hi": "अहंकार = नाम व रूप",
+          "text_en": "Nama & Rupa (Ego)",
+          "fill": "#475569",
+          "fontSize": 11,
+          "anchor": "middle"
+        },
+        {
+          "kind": "rect",
+          "x": 20,
+          "y": 164,
+          "width": 220,
+          "height": 55,
+          "rx": 10,
+          "fill": "#EFF6FF",
+          "stroke": "#1E3A8A",
+          "strokeWidth": 2
+        },
+        {
+          "kind": "label",
+          "x": 130,
+          "y": 188,
+          "text_hi": "साधक / विद्वान् पुरुष",
+          "text_en": "Wise Seeker (Vidvan)",
+          "fill": "#1E3A8A",
+          "fontSize": 13,
+          "anchor": "middle",
+          "bold": true
+        },
+        {
+          "kind": "label",
+          "x": 130,
+          "y": 206,
+          "text_hi": "नाम-रूपात् विमुक्तः",
+          "text_en": "Freed from Name & Form",
+          "fill": "#059669",
+          "fontSize": 11,
+          "anchor": "middle",
+          "bold": true
+        },
+        {
+          "kind": "arrow",
+          "x1": 245,
+          "y1": 48,
+          "x2": 375,
+          "y2": 105,
+          "stroke": "#D97706",
+          "strokeWidth": 2.5
+        },
+        {
+          "kind": "arrow",
+          "x1": 245,
+          "y1": 120,
+          "x2": 375,
+          "y2": 120,
+          "stroke": "#D97706",
+          "strokeWidth": 2.5
+        },
+        {
+          "kind": "arrow",
+          "x1": 245,
+          "y1": 192,
+          "x2": 375,
+          "y2": 135,
+          "stroke": "#059669",
+          "strokeWidth": 2.5
+        },
+        {
+          "kind": "label",
+          "x": 310,
+          "y": 74,
+          "text_hi": "विहाय",
+          "text_en": "Shedding",
+          "fill": "#B45309",
+          "fontSize": 11,
+          "anchor": "middle",
+          "bold": true
+        },
+        {
+          "kind": "ellipse",
+          "cx": 500,
+          "cy": 120,
+          "rx": 115,
+          "ry": 85,
+          "fill": "#ECFDF5",
+          "stroke": "#059669",
+          "strokeWidth": 3
+        },
+        {
+          "kind": "label",
+          "x": 500,
+          "y": 108,
+          "text_hi": "समुद्र / परात्पर पुरुष",
+          "text_en": "Ocean / Supreme Purusha",
+          "fill": "#065F46",
+          "fontSize": 15,
+          "anchor": "middle",
+          "bold": true
+        },
+        {
+          "kind": "label",
+          "x": 500,
+          "y": 132,
+          "text_hi": "अस्तं गच्छन्ति (विलय)",
+          "text_en": "Complete Union (Moksha)",
+          "fill": "#047857",
+          "fontSize": 12,
+          "anchor": "middle"
+        },
+        {
+          "kind": "label",
+          "x": 500,
+          "y": 154,
+          "text_hi": "दिव्य प्रकाश और अमरता",
+          "text_en": "Eternal Light Beyond Death",
+          "fill": "#475569",
+          "fontSize": 11,
+          "anchor": "middle"
+        }
+      ]
+    },
+    "concept_md_hi": "### मन्त्र 3 (मुण्डकोपनिषद् — भारत का राष्ट्रीय आदर्श वाक्य)\n> **सत्यमेव जयते नानृतम् सत्येन पन्था विततो देवयानः।**\n> **येनाक्रमन्त्यृषयो ह्याप्तकामा यत्र तत् सत्यस्य परमं निधानम्।।**\n- **पदच्छेद:** **सत्यम् + एव** जयते **न + अनृतम्**। सत्येन पन्था विततः देवयानः। येन **आक्रमन्ति + ऋषयः** **हि + आप्तकामाः** यत्र तत् सत्यस्य परमं निधानम्।\n- **भावार्थ:** **सत्य की ही जीत होती है, झूठ (असत्य) की नहीं।** सत्य से ही **देवलोक का मार्ग (देवयानः)** विस्तृत होता है, जिस पर चलकर पूर्णकामना (आप्तकामाः) ऋषिगण सत्य के परम खज़ाने (मोक्ष) को प्राप्त करते हैं।\n\n### मन्त्र 4 (मुण्डकोपनिषद् — नदी और समुद्र)\n> **यथा नद्यः स्यन्दमानाः समुद्रेऽस्तं गच्छन्ति नामरूपे विहाय।**\n> **तथा विद्वान्नामरूपाद्विमुक्तः परात्परं पुरुषमुपैति दिव्यम्।।**\n- **पदच्छेद:** यथा नद्यः स्यन्दमानाः **समुद्रे + अस्तम्** गच्छन्ति नाम-रूपे विहाय। तथा **विद्वान् + नाम-रूपात् + विमुक्तः** परात्परं पुरुषम् उपैति दिव्यम्।\n- **भावार्थ:** जिस प्रकार बहती हुई नदियाँ अपने **नाम और रूप को छोड़कर** समुद्र में लीन हो जाती हैं, उसी प्रकार विद्वान् पुरुष अपने नाम-रूप (अहंकार) से मुक्त होकर **सर्वश्रेष्ठ दिव्य परमात्मा** को प्राप्त कर लेता है।\n\n### मन्त्र 5 (श्वेताश्वतरोपनिषद् — मृत्यु पर विजय)\n> **वेदाहमेतं पुरुषं महान्तम् आदित्यवर्णं तमसः परस्तात्।**\n> **तमेव विदित्वाति मृत्युमेति नान्यः पन्था विद्यतेऽयनाय।।**\n- **पदच्छेद:** **वेद + अहम् + एतम्** पुरुषं महान्तम् आदित्य-वर्णम् तमसः परस्तात्। **तम् + एव** **विदित्वा + अति** मृत्युम् एति **न + अन्यः** पन्था **विद्यते + अयनाय**।\n- **भावार्थ:** मैं अज्ञानरूपी अंधकार से परे सूर्य के समान प्रकाशमान इस महान् परम पुरुष को जानता हूँ। उन्हीं को जानकर साधक **मृत्यु को पार (मृत्यु पर विजय)** कर जाता है; इसके अतिरिक्त मुक्ति का कोई दूसरा मार्ग नहीं है।",
+    "concept_md_en": "### Mantras 3, 4 & 5 Summary\n- **Mantra 3 (Mundaka):** *Satyam eva jayate nanritam* — Truth alone wins, never falsehood. Truth expands the divine path (*Devayana*) by which desireless sages reach the supreme treasure of Truth.\n- **Mantra 4 (Mundaka):** Just as flowing rivers abandon name and form to merge into the ocean, the wise person freed from ego/name-form attains the transcendent Divine Being.\n- **Mantra 5 (Shvetashvatara):** *Vedahametam purusham mahantam...* — Knowing the sun-radiant Supreme Purusha beyond darkness alone carries one beyond death; there is no other path.",
+    "exam_tip_hi": "**नान्यः पन्था विद्यतेऽयनाय** — यहाँ **अयनाय** का अर्थ \"मोक्ष/गमन के लिए\" है; यह श्वेताश्वतरोपनिषद् का अंतिम श्लोक है!",
+    "exam_tip_en": "Note: **Ayanaya** means \"for liberation / the ultimate path\" in Mantra 5 (Shvetashvatara Upanishad).",
+    "glossary_terms": [
+      {
+        "term_hi": "नानृतम् (ना-नृ-तम्)",
+        "term_en": "Nanritam",
+        "pronunciation_hi": "न + अनृतम् (झूठ नहीं)",
+        "definition_hi": "न + अनृतम् = असत्य या झूठ नहीं (जीतता)।",
+        "definition_en": "Na + Anritam = not falsehood/untruth."
+      },
+      {
+        "term_hi": "स्यन्दमानाः (स्य-न्द-मा-नाः)",
+        "term_en": "Syandamanah",
+        "pronunciation_hi": "स्यन्दमानाः",
+        "definition_hi": "निरंतर बहती हुई (नदियाँ)।",
+        "definition_en": "Flowing steadily (describing rivers)."
+      },
+      {
+        "term_hi": "विहाय (वि-हा-य)",
+        "term_en": "Vihaya",
+        "pronunciation_hi": "विहाय",
+        "definition_hi": "छोड़कर / त्यागकर (वि + हा + ल्यप् प्रत्यय)।",
+        "definition_en": "Abandoning / giving up (vi + ha + lyap suffix)."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "नदियाँ क्या छोड़कर समुद्र में मिल जाती हैं?",
+      "q_en": "What do rivers leave behind when they merge into the ocean?",
+      "answer_hi": "अपने **नाम और रूप (नामरूपे विहाय)** को छोड़कर समुद्र में अस्त हो जाती हैं।",
+      "answer_en": "Their distinct **name and form (nama-rupe vihaya)**."
+    }
+  },
+  {
+    "id": "san1-sec4",
+    "order": 4,
+    "heading_hi": "4. परीक्षा-उपयोगी व्याकरण (संधि, समास, प्रत्यय) एवं 2-अंकीय हिंदी उत्तर",
+    "heading_en": "4. Board Vyakarana Breakdown (Sandhi, Pratyaya) & 2-Mark Hindi Answer Frames",
+    "analogy_hi": "संस्कृत की 100-अंकीय बोर्ड परीक्षा में आधे से ज़्यादा प्रश्न व्याकरण से आते हैं! अगर आप पाठ के श्लोकों के ही शब्दों का **संधि-विच्छेद** और **प्रत्यय** साथ-साथ सीख लें, तो आपकी **साहित्य और व्याकरण** दोनों की तैयारी एक साथ 100% हो जाएगी।",
+    "analogy_en": "Half of the BSEB Class 10 Sanskrit paper tests grammar! Mastering Sandhi and suffixes directly from the chapter mantras boosts both your textbook and grammar scores.",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "मङ्गलम् पाठ के प्रमुख संधि-विच्छेद, प्रत्यय एवं विभक्ति",
+      "title_en": "High-Yield Sandhi, Pratyaya & Vibhakti from Mangalam",
+      "headers_hi": [
+        "संयुक्त पद",
+        "संधि-विच्छेद / प्रत्यय",
+        "संधि / व्याकरण प्रकार"
+      ],
+      "headers_en": [
+        "Word",
+        "Split / Root",
+        "Grammar Rule"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "सत्यस्यापिहितम्",
+            "सत्यस्य + अपिहितम्",
+            "दीर्घ स्वर संधि (अ + अ = आ)"
+          ],
+          "cells_en": [
+            "Satyasyapihitam",
+            "Satyasya + apihitam",
+            "Dirgha Svara Sandhi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "अणोरणीयान्",
+            "अणोः + अणीयान्",
+            "विसर्ग संधि (उत्व-पूर्वरूप)"
+          ],
+          "cells_en": [
+            "Anoraniyan",
+            "Anoh + aniyan",
+            "Visarga Sandhi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "नानृतम्",
+            "न + अनृतम्",
+            "दीर्घ स्वर संधि + नञ् तत्पुरुष समास"
+          ],
+          "cells_en": [
+            "Nanritam",
+            "Na + anritam",
+            "Dirgha Sandhi + Nan-Tatpurusha"
+          ]
+        },
+        {
+          "cells_hi": [
+            "समुद्रेऽस्तम्",
+            "समुद्रे + अस्तम्",
+            "पूर्वरूप स्वर संधि (ए + अ = एऽ)"
+          ],
+          "cells_en": [
+            "Samudre-stam",
+            "Samudre + astam",
+            "Purvarupa Svara Sandhi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "विहाय / विदित्वा",
+            "वि+हा+ल्यप् / विद्+क्त्वा",
+            "ल्यप् व क्त्वा प्रत्यय (\"कर\" अर्थ में)"
+          ],
+          "cells_en": [
+            "Vihaya / Viditva",
+            "vi+ha+lyap / vid+ktva",
+            "Absolutive Participles"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### बिहार बोर्ड के 2-अंकीय हिंदी उत्तर कैसे लिखें? (2 सटीक मॉडल उत्तर)\n1. **प्रश्न: आत्मा का स्वरूप कैसा है और वह कहाँ रहती है?**\n   - **उत्तर:** कठोपनिषद् के अनुसार आत्मा **अणु से भी सूक्ष्म** और **महान् से भी महान्** है। यह प्रत्येक प्राणी के **हृदयरूपी गुफा** में विद्यमान है। इसे केवल कामनारहित और शोकरहित विद्वान् ही ईश्वरीय कृपा से देख सकते हैं।\n2. **प्रश्न: विद्वान् पुरुष ब्रह्म को किस प्रकार प्राप्त करते हैं?**\n   - **उत्तर:** मुण्डकोपनिषद् के अनुसार जिस प्रकार बहती हुई नदियाँ अपने **नाम और रूप को त्यागकर** समुद्र में विलीन हो जाती हैं, उसी प्रकार विद्वान् पुरुष अपने **नाम और रूप (अहंकार) से विमुक्त होकर** परम दिव्य पुरुष (ब्रह्म) को प्राप्त करते हैं।",
+    "concept_md_en": "### How to Write Full-Marks 2M Hindi Answers (BSEB Pattern)\n- Always remember: In BSEB Class 10 Sanskrit, **all 2-mark textbook short questions are answered in clean Hindi!**\n- Quote **1 short key Sanskrit phrase** in parentheses (like *अणोरणीयान् महतो महीयान्* or *नामरूपे विहाय*) and cite the **Upanishad name** to impress the examiner for instant full 2/2 marks.",
+    "exam_tip_hi": "संधि ट्रिक: **जन्तोर्निहितो** = जन्तोः + निहितः (विसर्ग का रेफ़ **र्** हुआ है), और **वेदाहमेतं** = वेद + अहम् + एतम्!",
+    "exam_tip_en": "Grammar key: **Jantornihitah** = Jantoh + nihitah (Visarga becomes R); **Vedahametam** = Veda + aham + etam.",
+    "glossary_terms": [
+      {
+        "term_hi": "वीतशोकः (वी-त-शो-कः)",
+        "term_en": "Vitashokah",
+        "pronunciation_hi": "वीतशोकः",
+        "definition_hi": "जिसका सारा शोक और दुःख दूर हो चुका हो।",
+        "definition_en": "One completely freed from grief and sorrow."
+      },
+      {
+        "term_hi": "आप्तकामाः (आ-प्त-का-माः)",
+        "term_en": "Aptakamah",
+        "pronunciation_hi": "आप्तकामाः",
+        "definition_hi": "जिनकी समस्त इच्छाएँ पूर्ण हो चुकी हों (मोक्षाभिलाषी ऋषि)।",
+        "definition_en": "Self-fulfilled sages whose desires are fully realized."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "\"सत्यस्यापिहितम्\" का सही संधि-विच्छेद क्या है?",
+      "q_en": "What is the correct Sandhi split of \"Satyasyapihitam\"?",
+      "answer_hi": "**सत्यस्य + अपिहितम्** (दीर्घ स्वर संधि)।",
+      "answer_en": "**Satyasya + apihitam** (Dirgha Svara Sandhi)."
+    }
+  }
+]$json$::jsonb,
+  $json${
+  "important_formulas": [],
+  "key_dates_or_facts": [
+    {
+      "tag": "पाठ परिचय",
+      "fact_hi": "मङ्गलम् पाठ में कुल 5 मन्त्र हैं (4 उपनिषदों से संकलित, पद्यात्मक)।",
+      "fact_en": "5 verse mantras from 4 Upanishads."
+    },
+    {
+      "tag": "मन्त्र 1 स्रोत",
+      "fact_hi": "हिरण्मयेन पात्रेण... → ईशावास्योपनिषद् (सत्य का मुख सोने के पात्र से ढका है)।",
+      "fact_en": "Hiranmayena patrena -> Ishavasya Upanishad."
+    },
+    {
+      "tag": "मन्त्र 2 स्रोत",
+      "fact_hi": "अणोरणीयान् महतो महीयान्... → कठोपनिषद् (हृदय की गुफा में आत्मा)।",
+      "fact_en": "Anoraniyan mahato mahiyan -> Katha Upanishad."
+    },
+    {
+      "tag": "मन्त्र 3 स्रोत",
+      "fact_hi": "सत्यमेव जयते नानृतम्... → मुण्डकोपनिषद् (देवलोक का मार्ग = सत्य)।",
+      "fact_en": "Satyam eva jayate -> Mundaka Upanishad."
+    },
+    {
+      "tag": "मन्त्र 4 स्रोत",
+      "fact_hi": "यथा नद्यः स्यन्दमानाः... → मुण्डकोपनिषद् (नाम-रूप छोड़कर समुद्र में लीन)।",
+      "fact_en": "Yatha nadyah syandamanah -> Mundaka Upanishad."
+    },
+    {
+      "tag": "मन्त्र 5 स्रोत",
+      "fact_hi": "वेदाहमेतं पुरुषं महान्तम्... → श्वेताश्वतरोपनिषद् (आदित्यवर्ण पुरुष)।",
+      "fact_en": "Vedahametam purusham -> Shvetashvatara Upanishad."
+    }
+  ],
+  "common_bseb_mistakes": [
+    {
+      "mistake_hi": "सभी पाँचों मन्त्रों का स्रोत केवल \"मुण्डकोपनिषद्\" समझ लेना।",
+      "mistake_en": "Assuming all 5 mantras come from Mundaka Upanishad.",
+      "fix_hi": "मुण्डक से केवल 2 मन्त्र हैं (सत्यमेव जयते व यथा नद्यः); पहला ईशावास्य, दूसरा कठ, पाँचवाँ श्वेताश्वतर है!",
+      "fix_en": "Keep distinct: #1 Ishavasya, #2 Katha, #3 & #4 Mundaka, #5 Shvetashvatara!"
+    },
+    {
+      "mistake_hi": "\"आत्मा किसकी गुफा में है?\" उत्तर में आकाश या पर्वत लिखना।",
+      "mistake_en": "Confusing the abode of Atman.",
+      "fix_hi": "स्पष्ट लिखें: **प्राणी की हृदयरूपी गुफा (जन्तोः गुहायाम्)** में आत्मा निहित है।",
+      "fix_en": "Write accurately: hidden in the heart-cavity of living creatures (Jantoh guhayam)."
+    }
+  ],
+  "high_yield_pyq_topics": [
+    {
+      "topic_hi": "आत्मा का स्वरूप (कठोपनिषद्) एवं मंगलम के स्रोत",
+      "topic_en": "Nature of Atman & Upanishad Sources",
+      "years": [
+        "2021",
+        "2023",
+        "2024"
+      ],
+      "expected_marks": 2
+    },
+    {
+      "topic_hi": "नदी और विद्वान् की उपमा (मोक्ष दर्शन)",
+      "topic_en": "Rivers & Wise Seeker Comparison",
+      "years": [
+        "2020",
+        "2022",
+        "2024"
+      ],
+      "expected_marks": 2
+    }
+  ]
+}$json$::jsonb,
+  $json${"hindi_reviewed":true,"english_reviewed":true,"visuals_count":4,"analogy_count":4,"bseb_pyq_mapped":true,"syllabus_year":"2026-27"}$json$::jsonb,
+  'PUBLISHED',
+  1
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  mindmap_json        = EXCLUDED.mindmap_json,
+  sections_json       = EXCLUDED.sections_json,
+  board_capsule_json  = EXCLUDED.board_capsule_json,
+  quality_checks_json = EXCLUDED.quality_checks_json,
+  status              = EXCLUDED.status,
+  version             = EXCLUDED.version;
+
+INSERT INTO public.lesson_plans (
+  chapter_id, duration_periods, objectives_hi, objectives_en,
+  teaching_steps_json, blackboard_points_json, classroom_activities_json, homework_json, common_student_misconceptions_json
+) VALUES (
+  'bseb-10-san-ch1',
+  2,
+  'छात्र मङ्गलम् पाठ के पाँचों उपनिषद्-मन्त्रों का शुद्ध सस्वर वाचन, पदच्छेद, हिंदी भावार्थ और प्रमुख संधि-विच्छेद कर सकेंगे।',
+  'Students will recite all 5 mantras with accurate Visarga/Halant pronunciation, break compound words, and explain their Upanishadic essence.',
+  $json$[
+  {
+    "period_no": 1,
+    "duration_mins": 40,
+    "phase_hi": "सस्वर श्लोक वाचन, संधि-विच्छेद और मन्त्र 1–3 शिक्षण",
+    "phase_en": "Choral Chanting, Sandhi-Split & Mantras 1–3",
+    "teacher_action_hi": "शिक्षक सर्वप्रथम सभी पाँचों मन्त्रों का स्पष्ट विसर्ग व हलन्त सहित आदर्श सस्वर वाचन करें और छात्रों से समवेत दोहरवाएँ। ब्लैकबोर्ड पर \"सत्यस्य+अपिहितम्\", \"न+अनृतम्\", \"अणोः+अणीयान्\" तोड़कर समझाएँ और ईशावास्य-कठ-मुण्डक तालिका बनाएँ।",
+    "teacher_action_en": "Model expressive Sanskrit recitation focusing on Visarga and Halant pauses. Break Sandhi clusters on the board and map the Upanishad sources.",
+    "student_check_hi": "कमज़ोर छात्रों से पूछें: \"अणोरणीयान् महतो महीयान् कः अस्ति?\" (आत्मा) और \"कस्य विजयः भवति?\" (सत्यस्य)।",
+    "student_check_en": "Check recall: What is finer than the atom? (Atman) What alone triumphs? (Truth)."
+  },
+  {
+    "period_no": 2,
+    "duration_mins": 40,
+    "phase_hi": "मन्त्र 4–5 नदी-समुद्र उपमा, 5-मिनट मौखिक अभ्यास व बोर्ड उत्तर लेखन",
+    "phase_en": "Mantras 4–5 River Analogy, Oral Check & 2-Mark Hindi Answers",
+    "teacher_action_hi": "ब्लैकबोर्ड पर गंगा नदी और समुद्र का चित्र बनाकर \"नामरूपे विहाय\" समझाएँ। फिर कक्षा में 4 समूह बनाकर मन्त्र-स्रोत मिलान खेल कराएँ और अंत में 2-अंकीय हिंदी प्रश्न-उत्तर लिखने का अभ्यास कराएँ।",
+    "teacher_action_en": "Sketch rivers flowing into the ocean to explain ego-dissolution. Run a 4-group mantra-source matching drill and practice 2M Hindi board answers.",
+    "student_check_hi": "प्रत्येक छात्र से एक संस्कृत शब्द (जैसे नानृतम्, अपिहितम्) का संधि-विच्छेद कॉपी पर कराएँ।",
+    "student_check_en": "Have each student split one Sandhi word from the chapter cleanly in their notebook."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "heading_hi": "ब्लैकबोर्ड मङ्गलम् सूत्र-कोष्ठक",
+    "heading_en": "Blackboard Mangalam Reference Box",
+    "points_hi": [
+      "कुल मन्त्र = 5 | स्रोत = 4 उपनिषद् (ईशावास्य 1, कठ 1, मुण्डक 2, श्वेताश्वतर 1)",
+      "हिरण्मयेन पात्रेण = सत्य का मुख ढका है (ईशावास्य)",
+      "अणोरणीयान् = अणु से सूक्ष्म आत्मा (जन्तोः गुहायाम् — कठ)",
+      "सत्यमेव जयते = देवलोक का मार्ग (मुण्डक) | नद्यः समुद्रे = नामरूपे विहाय (मुण्डक)"
+    ],
+    "points_en": [
+      "Total Mantras = 5 | Sources = 4 Upanishads",
+      "Golden vessel conceals Truth -> Ishavasya",
+      "Atman smaller than atom in heart-cave -> Katha",
+      "Truth wins & rivers merge dropping name-form -> Mundaka"
+    ]
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "title_hi": "श्लोकांश पहचानो — उपनिषद् बताओ (5-मिनट मौखिक खेल)",
+    "title_en": "Spot the Mantra, Name the Upanishad (5-Min Oral Relay)",
+    "materials_hi": "केवल चॉक और ब्लैकबोर्ड पर लिखे 4 उपनिषदों के नाम",
+    "materials_en": "Chalkboard listing the 4 Upanishad names",
+    "steps_hi": "शिक्षक श्लोक का केवल पहला शब्द बोलें (\"हिरण्मयेन...\", \"वेदाहमेतं...\", \"यथा नद्यः...\") और छात्र पंक्तिवार उपनिषद् का नाम व हिंदी अर्थ बताएँ।",
+    "steps_en": "Teacher calls out the first words of any mantra; students identify the Upanishad and summarize its meaning in 1 sentence."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "level": "FOUNDATION",
+    "task_hi": "मङ्गलम् के पाँचों मन्त्रों के प्रथम चरण और उनके उपनिषद् का नाम 2 बार सुंदर अक्षरों में लिखें।",
+    "task_en": "Write all 5 mantra openings and their Upanishad sources twice."
+  },
+  {
+    "level": "BOARD",
+    "task_hi": "सत्यस्यापिहितम्, अणोरणीयान्, नानृतम् और समुद्रेऽस्तम् का संधि-विच्छेद लिखें तथा 2-अंकीय दो प्रश्न हल करें।",
+    "task_en": "Split the 4 chapter Sandhi terms and answer 2 BSEB short questions in Hindi."
+  },
+  {
+    "level": "CHALLENGE",
+    "task_hi": "\"सत्यमेव जयते\" भारत का राष्ट्रीय आदर्श वाक्य क्यों है और नदियों की उपमा हमें क्या सिखाती है? 5 वाक्यों में लिखें।",
+    "task_en": "Reflect in 5 sentences on why \"Satyam Eva Jayate\" is India’s motto and what the river metaphor teaches."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "misconception_hi": "छात्र विसर्ग \"ः\" (जैसे अणोः, नद्यः, अक्रतुः) का उच्चारण और लेखन में लोप कर देते हैं।",
+    "misconception_en": "Students drop the Visarga (ः) during reading and writing.",
+    "correction_hi": "स्पष्ट अभ्यास कराएँ: विसर्ग का हल्का \"ह्\" जैसा उच्चारण और पुल्लिंग एकवचन/बहुवचन में इसकी अनिवार्यता समझाएँ।",
+    "correction_en": "Drill light breath aspiration on Visarga and check every masculine nominative ending."
+  },
+  {
+    "misconception_hi": "छात्र \"अणोरणीयान्\" में अणु को बड़ा और आत्मा को छोटा मानकर भ्रमित होते हैं।",
+    "misconception_en": "Students confuse whether Atman is only small or both small and great.",
+    "correction_hi": "दोनों विशेषण समझाएँ: आत्मा सूक्ष्म से सूक्ष्म (अणोरणीयान्) और महान् से भी महान् (महतो महीयान्) दोनों है!",
+    "correction_en": "Clarify both paradoxes: Atman is simultaneously subtler than an atom and greater than the great."
+  }
+]$json$::jsonb
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  duration_periods                   = EXCLUDED.duration_periods,
+  objectives_hi                      = EXCLUDED.objectives_hi,
+  objectives_en                      = EXCLUDED.objectives_en,
+  teaching_steps_json                = EXCLUDED.teaching_steps_json,
+  blackboard_points_json             = EXCLUDED.blackboard_points_json,
+  classroom_activities_json          = EXCLUDED.classroom_activities_json,
+  homework_json                      = EXCLUDED.homework_json,
+  common_student_misconceptions_json = EXCLUDED.common_student_misconceptions_json;
+
+INSERT INTO public.questions (
+  id, subject_id, chapter_id, topic_tag, bank_pool, question_type, difficulty_tier, exam_year_tag,
+  q_hi, q_en, options_json, correct_option, clue_hi, clue_en, explanation_hi, explanation_en,
+  model_answer_hi, model_answer_en, memory_cues_json, marking_scheme_json, visual_asset_json, is_published
+) VALUES
+  (
+    '10000008-0001-4000-8000-000000000001', 'bseb-10-sil-san', 'bseb-10-san-ch1', 'मन्त्र एवं उपनिषद् स्रोत', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', 'BSEB 2023',
+    'मङ्गलम् पाठ के पाँचों मन्त्र किस उपनिषद् से हैं?',
+    'Which Upanishads are the 5 mantras of Mangalam taken from?',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "\"हिरण्मयेन पात्रेण\", \"अणोरणीयान्\", \"सत्यमेव जयते\", \"यथा नद्यः\", \"वेदाहमेतं\" — किन उपनिषदों से हैं?",
+  "front_en": "Match the 5 mantras of Mangalam to their source Upanishads.",
+  "back_hi": "1. हिरण्मयेन पात्रेण → ईशावास्य · 2. अणोरणीयान् → कठ · 3 व 4. सत्यमेव जयते व यथा नद्यः → मुण्डक · 5. वेदाहमेतं → श्वेताश्वतर।",
+  "back_en": "1. Ishavasya · 2. Katha · 3 & 4. Mundaka · 5. Shvetashvatara Upanishad.",
+  "pronunciation_hi": "ई-शा-वा-स्य · क-ठ · मु-ण्ड-क · श्वे-ता-श्व-त-र",
+  "mnemonic_hi": "ट्रिक याद करें: ई-क-मु-मु-श्वे (ईशावास्य, कठ, मुण्डक, मुण्डक, श्वेताश्वतर)!",
+  "mnemonic_en": "Remember the 5-letter chain: I - K - M - M - S!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0001-4000-8000-000000000002', 'bseb-10-sil-san', 'bseb-10-san-ch1', 'संधि-विच्छेद अभ्यास', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', NULL,
+    'सत्यस्यापिहितम्, नानृतम् और विहाय का अर्थ व व्याकरण क्या है?',
+    'What is the grammar and meaning of Satyasyapihitam, Nanritam, and Vihaya?',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "सत्यस्यापिहितम् · नानृतम् · विहाय — संधि/प्रत्यय और हिंदी अर्थ बताएँ।",
+  "front_en": "Give the breakdown and meaning of Satyasyapihitam, Nanritam, and Vihaya.",
+  "back_hi": "सत्यस्य + अपिहितम् (सत्य का ढका हुआ) · न + अनृतम् (झूठ नहीं) · वि + हा + ल्यप् (छोड़कर)।",
+  "back_en": "Satyasya + apihitam (truth veiled) · Na + anritam (not untruth) · Vi + ha + lyap (leaving behind).",
+  "pronunciation_hi": "स-त्य-स्या-पि-हि-तम् · ना-नृ-तम् · वि-हा-य",
+  "mnemonic_hi": "शब्द के आरम्भ में \"वि\" और अंत में \"य\" हो तो प्रायः ल्यप् प्रत्यय होता है (विहाय = छोड़कर)!",
+  "mnemonic_en": "Prefix vi- + suffix -ya signals Lyap absolutive (\"having left behind\")."
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0001-4000-8000-000000000003', 'bseb-10-sil-san', 'bseb-10-san-ch1', 'मन्त्र व मूल ग्रंथ मिलान', 'PRACTICE', 'MATCH_PAIRS', 'FOUNDATION', 'BSEB 2024',
+    'स्तंभ A के मन्त्र-अंश को स्तंभ B के सही उपनिषद्/अर्थ से मिलाएँ:',
+    'Match each mantra phrase in Column A with its exact Upanishad/meaning in Column B:',
+    NULL, NULL,
+    'प्रथम चरण देखकर चारों उपनिषदों से मिलाएँ।', 'Match the opening words with the exact Upanishad or concept.',
+    'हिरण्मयेन पात्रेण = ईशावास्य, अणोरणीयान् = कठ, सत्यमेव जयते = मुण्डक, वेदाहमेतं = श्वेताश्वतर।', 'Ishavasya, Katha, Mundaka, and Shvetashvatara match the 4 respective verses.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "MATCH_PAIRS",
+  "instruction_hi": "सही जोड़े मिलाएँ",
+  "instruction_en": "Match the Mangalam verses to their sources",
+  "pairs": [
+    {
+      "id": "s1-m1",
+      "left_hi": "हिरण्मयेन पात्रेण",
+      "left_en": "Hiranmayena patrena",
+      "right_hi": "ईशावास्योपनिषद् (स्वर्ण आवरण)",
+      "right_en": "Ishavasya Upanishad"
+    },
+    {
+      "id": "s1-m2",
+      "left_hi": "अणोरणीयान् महतो महीयान्",
+      "left_en": "Anoraniyan mahato mahiyan",
+      "right_hi": "कठोपनिषद् (हृदय की गुफा में आत्मा)",
+      "right_en": "Katha Upanishad"
+    },
+    {
+      "id": "s1-m3",
+      "left_hi": "सत्यमेव जयते नानृतम्",
+      "left_en": "Satyam eva jayate nanritam",
+      "right_hi": "मुण्डकोपनिषद् (सत्य की विजय)",
+      "right_en": "Mundaka Upanishad"
+    },
+    {
+      "id": "s1-m4",
+      "left_hi": "वेदाहमेतं पुरुषं महान्तम्",
+      "left_en": "Vedahametam purusham",
+      "right_hi": "श्वेताश्वतरोपनिषद् (मृत्यु से पार)",
+      "right_en": "Shvetashvatara Upanishad"
+    }
+  ]
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0001-4000-8000-000000000004', 'bseb-10-sil-san', 'bseb-10-san-ch1', 'श्लोक निर्माण 1', 'PRACTICE', 'SENTENCE_BUILDER', 'FOUNDATION', 'BSEB 2023',
+    'सही उपनिषद्-सूक्ति सजाएँ: "सत्य की ही जीत होती है, असत्य की नहीं।"',
+    'Arrange the Sanskrit motto: "Truth alone triumphs, not falsehood."',
+    NULL, NULL,
+    '"सत्यम्" के बाद निश्चयार्थक अव्यय "एव" और क्रिया "जयते" रखें।', 'Follow "सत्यम्" with "एव", then verb "जयते", then "न अनृतम्".',
+    'सही सूक्ति: "सत्यम् एव जयते न अनृतम्" (संधि रूप: सत्यमेव जयते नानृतम्)।', 'Correct quote: "सत्यम् एव जयते न अनृतम्" (Mundaka Upanishad).',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "सत्य की ही विजय होती है, असत्य (झूठ) की नहीं।",
+  "prompt_en": "Assemble the famous Mundaka Upanishad truth motto",
+  "grammar_formula": "कर्ता (सत्यम्) + अव्यय (एव) + क्रिया (जयते) + निषेध (न अनृतम्)",
+  "tokens": [
+    "सत्यम्",
+    "एव",
+    "जयते",
+    "न",
+    "अनृतम्"
+  ],
+  "distractors": [
+    "पराजयते",
+    "असत्यम्"
+  ],
+  "correct_sentence": "सत्यम् एव जयते न अनृतम्",
+  "pronunciation_hi": "स-त्य-मे-व ज-य-ते ना-नृ-तम्"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0001-4000-8000-000000000005', 'bseb-10-sil-san', 'bseb-10-san-ch1', 'श्लोक निर्माण 2', 'PRACTICE', 'SENTENCE_BUILDER', 'BOARD', 'BSEB 2022',
+    'सही संस्कृत वाक्य बनाएँ: "नदियाँ नाम और रूप त्यागकर समुद्र में विलीन हो जाती हैं।"',
+    'Build the Sanskrit sentence from Mantra 4 about rivers merging in the ocean:',
+    NULL, NULL,
+    'पहले "यथा नद्यः" (जैसे नदियाँ), फिर "नामरूपे विहाय", अंत में "समुद्रे अस्तं गच्छन्ति"।', 'Start with "यथा नद्यः", then "नामरूपे विहाय", ending with "समुद्रे अस्तं गच्छन्ति".',
+    'मुण्डकोपनिषद् का मूल क्रम: "यथा नद्यः नामरूपे विहाय समुद्रे अस्तं गच्छन्ति"।', 'Correct sequence: "यथा नद्यः नामरूपे विहाय समुद्रे अस्तं गच्छन्ति".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "जैसे नदियाँ नाम और रूप छोड़कर समुद्र में अस्त हो जाती हैं।",
+  "prompt_en": "Assemble the Mantra 4 river-to-ocean Sanskrit sentence",
+  "grammar_formula": "अव्यय + कर्ता (नद्यः) + कर्म-ल्यप् (नामरूपे विहाय) + अधिकरण-क्रिया",
+  "tokens": [
+    "यथा",
+    "नद्यः",
+    "नामरूपे",
+    "विहाय",
+    "समुद्रे",
+    "अस्तं",
+    "गच्छन्ति"
+  ],
+  "distractors": [
+    "पर्वते",
+    "गच्छति"
+  ],
+  "correct_sentence": "यथा नद्यः नामरूपे विहाय समुद्रे अस्तं गच्छन्ति",
+  "pronunciation_hi": "य-था न-द्यः ना-म-रू-पे वि-हा-य स-मु-द्रे अ-स्तं ग-च्छ-न्ति"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0001-4000-8000-000000000006', 'bseb-10-sil-san', 'bseb-10-san-ch1', 'संदर्भ प्रयोगशाला', 'PRACTICE', 'SCENARIO_LAB', 'BOARD', 'BSEB 2024',
+    'बोर्ड उत्तर-पुस्तिका जाँच में छात्र को 2-अंकीय प्रश्न का सर्वोत्तम उत्तर चुनें:',
+    'Pick the highest-scoring BSEB 2-mark answer framing for "Who attains the Supreme Purusha?":',
+    NULL, NULL,
+    'सटीक स्रोत (मुण्डकोपनिषद्) और मुख्य उपमा (नदियाँ + नाम-रूप त्याग) ढूँढें।', 'Look for the exact Upanishad citation and the river/name-form metaphor.',
+    'मुण्डकोपनिषद् की नदी-समुद्र उपमा और "नामरूपे विहाय" का सटीक हिंदी स्पष्टीकरण पूरे 2/2 अंक दिलाता है।', 'Citing Mundaka Upanishad and the river metaphor earns a full 2/2 in Bihar Board.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SCENARIO_LAB",
+  "variant": "WRITING_TEMPLATE",
+  "scene_title_hi": "बिहार बोर्ड उत्तर-लेखन जाँच: \"महान्तं पुरुषं कः उपैति?\"",
+  "scene_title_en": "BSEB Answer Evaluation: \"How do the wise attain the Supreme Being?\"",
+  "prompt_hi": "कक्षा 10 परीक्षा में नीचे दिए गए उत्तरों में से कौन-सा उत्तर पूरे 2/2 अंक प्राप्त करेगा?",
+  "prompt_en": "Select the answer that strictly meets the BSEB marking rubric:",
+  "scene_diagram": null,
+  "choices": [
+    {
+      "id": "c1",
+      "icon": "FileText",
+      "label_hi": "मुण्डकोपनिषद् के अनुसार जैसे नदियाँ नाम-रूप त्यागकर समुद्र में लीन होती हैं, वैसे ही विद्वान् नाम-रूप से मुक्त होकर दिव्य पुरुष को पाते हैं।",
+      "label_en": "Per Mundaka Upanishad, just as rivers drop name and form in the sea, the wise shed ego to attain the Divine Being."
+    },
+    {
+      "id": "c2",
+      "icon": "PenTool",
+      "label_hi": "कठोपनिषद् के अनुसार केवल धनवान और बलवान व्यक्ति ही तपस्या से नदियों को पार कर ईश्वर को पाते हैं।",
+      "label_en": "Per Katha Upanishad, only rich and strong people reach God."
+    },
+    {
+      "id": "c3",
+      "icon": "MessageSquare",
+      "label_hi": "ईशावास्योपनिषद् में कहा गया है कि सोने का पात्र पहनने से विद्वान् संसार में प्रसिद्ध हो जाता है।",
+      "label_en": "Ishavasya says wearing a golden vessel brings fame."
+    },
+    {
+      "id": "c4",
+      "icon": "List",
+      "label_hi": "नदियाँ समुद्र में न जाकर पहाड़ों में रुक जाती हैं, इसलिए विद्वानों को भी एकांत में रुकना चाहिए।",
+      "label_en": "Rivers stop in mountains without reaching the ocean."
+    }
+  ],
+  "correct_choice_id": "c1"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0001-4000-8000-000000000007', 'bseb-10-sil-san', 'bseb-10-san-ch1', 'मङ्गलम् स्रोत MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2023',
+    'मङ्गलम् पाठ कहाँ से संकलित है?',
+    'From where is the chapter "Mangalam" compiled?',
+    $json$[{"key":"A","text_hi":"वेद से","text_en":"From Vedas"},{"key":"B","text_hi":"उपनिषद् से","text_en":"From Upanishads"},{"key":"C","text_hi":"पुराण से","text_en":"From Puranas"},{"key":"D","text_hi":"रामायण से","text_en":"From Ramayana"}]$json$::jsonb, 'B',
+    'वैदिक वाङ्मय का अंतिम दार्शनिक भाग।', 'The philosophical concluding portion of Vedic literature.',
+    'मङ्गलम् पाठ के सभी 5 मन्त्र ईशावास्य, कठ, मुण्डक एवं श्वेताश्वतर उपनिषद् से संकलित हैं।', 'All 5 mantras of Mangalam come from the principal Upanishads.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0001-4000-8000-000000000008', 'bseb-10-sil-san', 'bseb-10-san-ch1', 'ईशावास्योपनिषद् MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2022',
+    'सत्य का मुख किस पात्र से ढका हुआ है?',
+    'By what kind of vessel is the face of Truth covered?',
+    $json$[{"key":"A","text_hi":"हिरण्मय (सोने के) पात्र से","text_en":"By a golden vessel (Hiranmaya)"},{"key":"B","text_hi":"मृण्मय (मिट्टी के) पात्र से","text_en":"By a clay vessel"},{"key":"C","text_hi":"रजतमय (चाँदी के) पात्र से","text_en":"By a silver vessel"},{"key":"D","text_hi":"ताम्रमय (ताँबे के) पात्र से","text_en":"By a copper vessel"}]$json$::jsonb, 'A',
+    'श्लोक का पहला शब्द — "हिरण्मयेन पात्रेण..."।', 'Recall the opening Sanskrit phrase: "Hiranmayena patrena...".',
+    'ईशावास्योपनिषद् के प्रथम मन्त्र के अनुसार सत्य का मुख हिरण्मय (स्वर्णमय) पात्र से ढका है।', 'Truth is veiled by a dazzling golden vessel (Hiranmayena patrena).',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0001-4000-8000-000000000009', 'bseb-10-sil-san', 'bseb-10-san-ch1', 'कठोपनिषद् MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2024',
+    'प्राणी के हृदयरूपी गुफा में कौन विद्यमान है?',
+    'Who dwells inside the heart-cavity of every living being?',
+    $json$[{"key":"A","text_hi":"शरीर","text_en":"Body"},{"key":"B","text_hi":"धन","text_en":"Wealth"},{"key":"C","text_hi":"आत्मा","text_en":"Atman (Self)"},{"key":"D","text_hi":"इन्द्रिय","text_en":"Sense organs"}]$json$::jsonb, 'C',
+    'जो अणु से भी छोटा और महान् से भी बड़ा है।', 'Smaller than an atom, greater than the greatest.',
+    'कठोपनिषद् में कहा गया है: "अणोरणीयान् महतो महीयान् आत्मस्य जन्तोर्निहितो गुहायाम्" — आत्मा हृदयरूपी गुहा में स्थित है।', 'The Self (Atman) dwells in the heart-cave of living beings.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0001-4000-8000-000000000010', 'bseb-10-sil-san', 'bseb-10-san-ch1', 'मुण्डकोपनिषद् MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2021',
+    'नदियाँ क्या छोड़कर समुद्र में मिल जाती हैं?',
+    'What do rivers abandon before merging into the ocean?',
+    $json$[{"key":"A","text_hi":"जल और वायु","text_en":"Water and air"},{"key":"B","text_hi":"किनारा और बालू","text_en":"Banks and sand"},{"key":"C","text_hi":"पर्वत और वृक्ष","text_en":"Mountains and trees"},{"key":"D","text_hi":"नाम और रूप","text_en":"Name and form"}]$json$::jsonb, 'D',
+    '"नामरूपे विहाय" पद का अर्थ सोचें।', 'Translate the Sanskrit phrase "nama-rupe vihaya".',
+    '"यथा नद्यः स्यन्दमानाः समुद्रेऽस्तं गच्छन्ति नामरूपे विहाय" — नदियाँ अपने नाम और रूप छोड़कर समुद्र में मिल जाती हैं।', 'Rivers leave behind their distinct name and form (nama-rupe vihaya).',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0001-4000-8000-000000000011', 'bseb-10-sil-san', 'bseb-10-san-ch1', 'मन्त्र 3 देवयान MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2023',
+    'देवलोक का मार्ग (देवयानः पन्थाः) किससे विस्तृत होता है?',
+    'By what is the divine path (Devayana) opened and expanded?',
+    $json$[{"key":"A","text_hi":"असत्य से","text_en":"Falsehood"},{"key":"B","text_hi":"सत्य से","text_en":"Truth"},{"key":"C","text_hi":"लोभ से","text_en":"Greed"},{"key":"D","text_hi":"अहंकार से","text_en":"Ego"}]$json$::jsonb, 'B',
+    '"सत्येन पन्था विततो देवयानः"।', 'Recall "Satyena pantha vitato devayanah".',
+    'मुण्डकोपनिषद् के अनुसार सत्य के द्वारा ही देवलोक का मार्ग (देवयानः) प्रशस्त होता है।', 'By Truth (Satyena) alone the path of the gods expands.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0001-4000-8000-000000000012', 'bseb-10-sil-san', 'bseb-10-san-ch1', 'व्याकरण संधि MCQ', 'PRACTICE', 'MCQ', 'TOPPER', 'BSEB 2024',
+    '"नान्यः पन्था विद्यतेऽयनाय" — यह मन्त्र किस उपनिषद् से उद्धृत है?',
+    'From which Upanishad is "Nanyah pantha vidyate-yanaya" taken?',
+    $json$[{"key":"A","text_hi":"श्वेताश्वतरोपनिषद्","text_en":"Shvetashvatara Upanishad"},{"key":"B","text_hi":"ईशावास्योपनिषद्","text_en":"Ishavasya Upanishad"},{"key":"C","text_hi":"कठोपनिषद्","text_en":"Katha Upanishad"},{"key":"D","text_hi":"केनोपनिषद्","text_en":"Kena Upanishad"}]$json$::jsonb, 'A',
+    'पाठ का पाँचवाँ (अंतिम) मन्त्र याद करें।', 'Recall the fifth and final mantra of Mangalam.',
+    '"वेदाहमेतं पुरुषं महान्तम्..." और इसकी दूसरी पंक्ति "नान्यः पन्था विद्यतेऽयनाय" श्वेताश्वतरोपनिषद् से हैं।', 'The concluding mantra belongs to the Shvetashvatara Upanishad.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0001-4000-8000-000000000013', 'bseb-10-sil-san', 'bseb-10-san-ch1', 'Exam Pool: सत्यमेव जयते', 'EXAM_ONLY', 'MCQ', 'BOARD', 'BSEB 2023',
+    '"सत्यमेव जयते" किस उपनिषद् का मूल मन्त्र है?',
+    '"Satyam Eva Jayate" is the core mantra of which Upanishad?',
+    $json$[{"key":"A","text_hi":"ईशावास्योपनिषद्","text_en":"Ishavasya Upanishad"},{"key":"B","text_hi":"बृहदारण्यकोपनिषद्","text_en":"Brihadaranyaka Upanishad"},{"key":"C","text_hi":"श्वेताश्वतरोपनिषद्","text_en":"Shvetashvatara Upanishad"},{"key":"D","text_hi":"मुण्डकोपनिषद्","text_en":"Mundaka Upanishad"}]$json$::jsonb, 'D',
+    'मुण्डक से लिए गए दो मन्त्रों में पहला यही है।', 'This is the first of the two Mundaka mantras.',
+    '"सत्यमेव जयते नानृतम्" मुण्डकोपनिषद् का प्रसिद्ध मन्त्र है, जो भारत का राष्ट्रीय आदर्श वाक्य भी है।', 'Satyam Eva Jayate comes from the Mundaka Upanishad.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0001-4000-8000-000000000014', 'bseb-10-sil-san', 'bseb-10-san-ch1', 'Exam Pool: अणोरणीयान्', 'EXAM_ONLY', 'MCQ', 'TOPPER', 'BSEB 2024',
+    '"सत्यस्यापिहितम्" पद का शुद्ध संधि-विच्छेद कौन-सा है?',
+    'Choose the exact Sandhi split of "Satyasyapihitam":',
+    $json$[{"key":"A","text_hi":"सत्य + स्यपिहितम्","text_en":"Satya + syapihitam"},{"key":"B","text_hi":"सत्यस्या + पिहितम्","text_en":"Satyasyaa + pihitam"},{"key":"C","text_hi":"सत्यस्य + अपिहितम्","text_en":"Satyasya + apihitam"},{"key":"D","text_hi":"सत्यस् + अपिहितम्","text_en":"Satyas + apihitam"}]$json$::jsonb, 'C',
+    '"सत्य का" (षष्ठी एकवचन) + "ढका हुआ" (अपिहितम्)।', 'Genitive singular "सत्यस्य" + past participle "अपिहितम्".',
+    'सत्यस्य + अपिहितम् में अ + अ = आ (दीर्घ स्वर संधि) होकर "सत्यस्यापिहितम्" बनता है।', 'Satyasya + apihitam combines via Dirgha Svara Sandhi into Satyasyapihitam.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0001-4000-8000-000000000015', 'bseb-10-sil-san', 'bseb-10-san-ch1', 'लघु उत्तरीय (2 अंक)', 'PRACTICE', 'SHORT_2M', 'BOARD', 'BSEB 2024',
+    'नदी और विद्वान् में क्या समानता है? (मङ्गलम् पाठ के आधार पर हिंदी में लिखें)',
+    'What similarity is drawn between rivers and the wise scholar in Mangalam?',
+    NULL, NULL,
+    'मुण्डकोपनिषद् के चौथे मन्त्र ("यथा नद्यः...") की उपमा लिखें।', 'Use the river-to-ocean analogy from Mantra 4 (Mundaka Upanishad).',
+    NULL, NULL,
+    'मुण्डकोपनिषद् के अनुसार जिस प्रकार निरंतर बहती हुई **नदियाँ अपने नाम और रूप को त्यागकर** समुद्र में विलीन हो जाती हैं, उसी प्रकार **विद्वान् पुरुष** भी अपने **नाम-रूप (अहंकार) से मुक्त होकर** परात्पर दिव्य पुरुष (परमात्मा) में लीन हो जाते हैं। दोनों में "निज पहचान त्यागकर परम लक्ष्य में एकाकार होने" की समानता है।', 'According to the Mundaka Upanishad, just as flowing **rivers give up their individual name and form** and merge into the ocean, **wise scholars** shed egoistic name and form to unite with the Supreme Divine Purusha.',
+    $json$[{"cue_hi":"मुण्डकोपनिषद्: यथा नद्यः समुद्रे अस्तं गच्छन्ति","cue_en":"Mundaka Upanishad river metaphor"},{"cue_hi":"दोनों नाम और रूप (नामरूपे विहाय) त्यागते हैं","cue_en":"Both shed name and form to merge"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1,"criterion_hi":"नदियों का नाम-रूप त्यागकर समुद्र में विलय लिखने पर","criterion_en":"Mentions rivers dropping name & form in ocean"},{"step_no":2,"marks":1,"criterion_hi":"विद्वान् का ब्रह्म/परम पुरुष में विलय स्पष्ट करने पर","criterion_en":"Connects to the wise attaining Supreme Purusha"}]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0001-4000-8000-000000000016', 'bseb-10-sil-san', 'bseb-10-san-ch1', 'दीर्घ / सप्रसंग व्याख्या (5 अंक)', 'PRACTICE', 'LONG_5M', 'TOPPER', 'BSEB 2023',
+    '"मङ्गलम्" पाठ के आधार पर सत्य, आत्मा और मोक्ष के उपनिषद् संदेश का सविस्तार वर्णन करें।',
+    'Summarize the central philosophy of Truth, Atman, and Liberation (Moksha) presented in Mangalam.',
+    NULL, NULL,
+    'चारों उपनिषदों (ईशावास्य, कठ, मुण्डक, श्वेताश्वतर) के मुख्य श्लोक भाव लिखें।', 'Cover all 4 Upanishads cleanly in structured points.',
+    NULL, NULL,
+    '**"मङ्गलम्"** पाठ में चार उपनिषदों के पाँच मन्त्रों द्वारा जीवन के परम सत्य और मोक्ष का मार्ग दर्शाया गया है:
+
+1. **सत्य का आवरण (ईशावास्योपनिषद्):** सत्य का मुख सोने जैसे चमकीले मोह-माया के पात्र से ढका है। साधक सूर्यदेव से इस आवरण को हटाने की प्रार्थना करता है।
+2. **आत्मा का स्वरूप (कठोपनिषद्):** आत्मा अणु से भी सूक्ष्म और महान् से भी महान् है, जो प्राणी की हृदयरूपी गुफा में निहित है। इसे कामनारहित (अक्रतुः) और शोकरहित पुरुष ही देख सकता है।
+3. **सत्य की विजय (मुण्डकोपनिषद्):** *"सत्यमेव जयते नानृतम्"* — संसार में सदैव सत्य की जीत होती है, असत्य की नहीं। सत्य ही देवलोक का मार्ग प्रशस्त करता है।
+4. **मोक्ष और मृत्योत्तर विजय (मुण्डक व श्वेताश्वतर):** जैसे नदियाँ नाम-रूप छोड़कर समुद्र में मिलती हैं, वैसे ही विद्वान् अहंकार त्यागकर दिव्य पुरुष को पाते हैं और सूर्य-सदृश परमात्मा को जानकर मृत्यु से पार पा जाते हैं।', '**"Mangalam"** distills the spiritual philosophy of 4 principal Upanishads:
+
+1. **Unveiling Truth (Ishavasya):** Golden worldly allure conceals Truth; seekers pray to Pushan to remove the veil.
+2. **Nature of Atman (Katha):** Atman dwells in every creature''s heart-cavity — finer than the atom yet greater than the greatest — realized only when desire and sorrow cease.
+3. **Victory of Truth (Mundaka):** *"Satyam eva jayate"* — Truth alone conquers and clears the divine path.
+4. **Union & Immortality (Mundaka & Shvetashvatara):** Shedding ego just as rivers drop name and form in the sea, the wise realize the radiant Purusha and transcend death.',
+    $json$[{"cue_hi":"ईशावास्य: स्वर्ण पात्र व सत्य दर्शन","cue_en":"Ishavasya: Golden vessel"},{"cue_hi":"कठ: अणोरणीयान् हृदय-गुहा में आत्मा","cue_en":"Katha: Subtle Atman in heart"},{"cue_hi":"मुण्डक: सत्यमेव जयते + नद्यः समुद्रे","cue_en":"Mundaka: Truth & rivers"},{"cue_hi":"श्वेताश्वतर: आदित्यवर्ण पुरुष से मृत्यु विजय","cue_en":"Shvetashvatara: Beyond death"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1,"criterion_hi":"पाठ परिचय व उपनिषदों का उल्लेख","criterion_en":"Introduces Mangalam and 4 Upanishads"},{"step_no":2,"marks":1.5,"criterion_hi":"ईशावास्य (सत्य का मुख) व कठोपनिषद् (आत्मा का निवास)","criterion_en":"Explains golden veil and Atman in heart-cave"},{"step_no":3,"marks":1.5,"criterion_hi":"मुण्डक के दोनों श्लोक (सत्यमेव जयते व नदी उपमा)","criterion_en":"Explains Satyam Eva Jayate and river simile"},{"step_no":4,"marks":1,"criterion_hi":"श्वेताश्वतर (मृत्यु पर विजय) व निष्कर्ष","criterion_en":"Concludes with Shvetashvatara mantra"}]$json$::jsonb,
+    NULL,
+    true
+  )
+ON CONFLICT (id) DO UPDATE SET
+  subject_id          = EXCLUDED.subject_id,
+  chapter_id          = EXCLUDED.chapter_id,
+  topic_tag           = EXCLUDED.topic_tag,
+  bank_pool           = EXCLUDED.bank_pool,
+  question_type       = EXCLUDED.question_type,
+  difficulty_tier     = EXCLUDED.difficulty_tier,
+  exam_year_tag       = EXCLUDED.exam_year_tag,
+  q_hi                = EXCLUDED.q_hi,
+  q_en                = EXCLUDED.q_en,
+  options_json        = EXCLUDED.options_json,
+  correct_option      = EXCLUDED.correct_option,
+  clue_hi             = EXCLUDED.clue_hi,
+  clue_en             = EXCLUDED.clue_en,
+  explanation_hi      = EXCLUDED.explanation_hi,
+  explanation_en      = EXCLUDED.explanation_en,
+  model_answer_hi     = EXCLUDED.model_answer_hi,
+  model_answer_en     = EXCLUDED.model_answer_en,
+  memory_cues_json    = EXCLUDED.memory_cues_json,
+  marking_scheme_json = EXCLUDED.marking_scheme_json,
+  visual_asset_json   = EXCLUDED.visual_asset_json,
+  is_published        = EXCLUDED.is_published;
+
+-- #############################################################################
+-- CHAPTER 2: BSEB-10-SAN-CH2 — Pataliputra Vaibhavam (The Glory of Ancient & Modern Patna)
+-- #############################################################################
+
+INSERT INTO public.chapter_notes (
+  chapter_id, mindmap_json, sections_json, board_capsule_json, quality_checks_json, status, version
+) VALUES (
+  'bseb-10-san-ch2',
+  $json${
+  "title_hi": "30-सेकंड माइंडमैप: पाटलिपुत्रवैभवम्",
+  "title_en": "30-Second Mindmap: Pataliputra Vaibhavam",
+  "read_time_seconds": 30,
+  "central_node": {
+    "id": "san2-root",
+    "label_hi": "पाटलिपुत्रवैभवम्",
+    "label_en": "Glory of Pataliputra (Patna)",
+    "subtitle_hi": "पीयूषम्-2, पाठ 2 · विधा: निबन्ध (2,500+ वर्ष इतिहास)",
+    "subtitle_en": "Piyusham-2, Ch 2 · 2,500+ Years of Bihar Heritage"
+  },
+  "branches": [
+    {
+      "id": "san2-b1",
+      "label_hi": "1. प्राचीन नाम व साहित्यिक प्रमाण",
+      "label_en": "1. Ancient Names & Literary Quotes",
+      "color": "#1E3A8A",
+      "children": [
+        {
+          "id": "san2-b1a",
+          "label_hi": "अन्य नाम: पाटलिग्राम, पुष्पपुरम्, कुसुमपुरम्, अज़ीमाबाद (मध्यकाल), पटना (पतन शब्द से)",
+          "label_en": "Names: Pataligrama, Pushpapura, Kusumapura, Patna (from Pattanam)"
+        },
+        {
+          "id": "san2-b1b",
+          "label_hi": "दामोदरगुप्त (कुट्टनीमतम्): \"सरस्वतीकुलगृहं महानगरं... पुरन्दरस्थानम्\"",
+          "label_en": "Damodargupta: \"Home of Goddess Saraswati, grander than Indra’s abode\""
+        }
+      ]
+    },
+    {
+      "id": "san2-b2",
+      "label_hi": "2. बुद्ध, मौर्य व गुप्त काल",
+      "label_en": "2. Buddha, Maurya & Gupta Era",
+      "color": "#059669",
+      "children": [
+        {
+          "id": "san2-b2a",
+          "label_hi": "भगवान बुद्ध की भविष्यवाणी: महानगर होगा, पर कलह-अग्निदाह-जलपूर से भय रहेगा",
+          "label_en": "Buddha foresaw a great city threatened by feud, fire, and flood"
+        },
+        {
+          "id": "san2-b2b",
+          "label_hi": "चन्द्रगुप्त मौर्य (मेगस्थनीज वर्णन), अशोक (समृद्धि), गुप्तकाल (कौमुदीमहोत्सव — शरत्काल)",
+          "label_en": "Mauryan defense, Ashoka’s splendour, Gupta Kaumudi festival in autumn"
+        }
+      ]
+    },
+    {
+      "id": "san2-b3",
+      "label_hi": "3. राजशेखर व विश्वविख्यात विद्वान्",
+      "label_en": "3. Rajashekhara & Great Scholars",
+      "color": "#D97706",
+      "children": [
+        {
+          "id": "san2-b3a",
+          "label_hi": "राजशेखर (काव्यमीमांसा): पाणिनि, पिङ्गल, व्याडि, वररुचि, पतञ्जलि ने यहीं ख्याति पाई",
+          "label_en": "Panini, Pingala, Vyadi, Vararuchi, Patanjali were examined here"
+        },
+        {
+          "id": "san2-b3b",
+          "label_hi": "विदेशी यात्री: मेगस्थनीज (यूनान), फाह्यान, ह्वेनसांग, इत्सिंग",
+          "label_en": "Foreign visitors: Megasthenes, Fa-Hien, Xuanzang (Hiuen Tsang), I-Tsing"
+        }
+      ]
+    },
+    {
+      "id": "san2-b4",
+      "label_hi": "4. सिख धर्म व आधुनिक पटना",
+      "label_en": "4. Sikh Heritage & Modern Sites",
+      "color": "#7C3AED",
+      "children": [
+        {
+          "id": "san2-b4a",
+          "label_hi": "दशम गुरु गोविन्द सिंह जी का जन्मस्थान (गुरुद्वारा) + नगरपालन देवी: पटनदेवी",
+          "label_en": "Birthplace of 10th Guru Gobind Singh Ji + City Goddess Patan Devi"
+        },
+        {
+          "id": "san2-b4b",
+          "label_hi": "आधुनिक स्थल: संग्रहालय, उच्च न्यायालय, सचिवालय, गोलघर, तारामण्डल, गान्धीसेतु",
+          "label_en": "Patna Museum, High Court, Golghar, Planetarium, Mahatma Gandhi Setu"
+        }
+      ]
+    }
+  ]
+}$json$::jsonb,
+  $json$[
+  {
+    "id": "san2-sec1",
+    "order": 1,
+    "heading_hi": "1. बिहार का गौरव: पाटलिपुत्र का नामकरण और दो अमर संस्कृत श्लोक",
+    "heading_en": "1. Naming of Pataliputra & Two Immortal Sanskrit Verses",
+    "analogy_hi": "जब भी आप पटना जंक्शन से बाहर निकलते हैं या गंगा किनारे गांधी सेतु देखते हैं, क्या आप जानते हैं कि आप उस धरती पर खड़े हैं जिसे हज़ार साल पहले कवि **दामोदरगुप्त** ने **धरती का तिलक** और **माँ सरस्वती का कुलगृह** कहा था? आज का **पटना** नाम संस्कृत के **\"पत्तनम्\"** (बंदरगाह) शब्द से निकला है, और नगर की रक्षा करने वाली देवी **पटनदेवी** आज भी पूजी जाती हैं!",
+    "analogy_en": "Patna sits on 2,500+ years of living Sanskrit heritage! Poet **Damodargupta** hailed it as the \"forehead-ornament of the earth\" (*Mahitalatilakam*) and \"ancestral home of Goddess Saraswati\" (*Sarasvatikulagriham*). Modern \"Patna\" derives from **Pattanam** (river-port).",
+    "visual_diagram": {
+      "type": "TIMELINE",
+      "title_hi": "पाटलिपुत्र (पटना) का 2,500 वर्षीय गौरवशाली कालक्रम",
+      "title_en": "2,500-Year Historical Timeline of Pataliputra",
+      "events": [
+        {
+          "year": "बुद्ध काल",
+          "title_hi": "पाटलिग्राम और बुद्ध की भविष्यवाणी",
+          "title_en": "Pataligrama & Buddha’s Prophecy",
+          "detail_hi": "गंगा तट पर स्थित ग्राम; बुद्ध ने कहा — यह नगर महानगर बनेगा, पर कलह, आग और बाढ़ का भय सदैव रहेगा।",
+          "detail_en": "Buddha visited repeatedly and prophesied greatness alongside threats of feud, fire, and flood.",
+          "highlight": true
+        },
+        {
+          "year": "मौर्य काल",
+          "title_hi": "चन्द्रगुप्त मौर्य एवं सम्राट् अशोक",
+          "title_en": "Chandragupta Maurya & Ashoka",
+          "detail_hi": "मेगस्थनीज (यूनानी राजदूत) ने रक्षा-व्यवस्था को अति उत्कृष्ट लिखा; अशोक के समय वैभव शिखर पर था।",
+          "detail_en": "Greek envoy Megasthenes praised its defense; under Ashoka its splendour peaked.",
+          "highlight": true
+        },
+        {
+          "year": "गुप्त काल",
+          "title_hi": "कौमुदीमहोत्सव (शरत्काल)",
+          "title_en": "Kaumudi Mahotsava (Gupta Era)",
+          "detail_hi": "शरद् ऋतु में अत्यंत आनंदमयी उत्सव मनाया जाता था जैसे आज दुर्गापूजा में उत्साह दिखता है।",
+          "detail_en": "Grand autumn celebration comparable to today’s Durga Puja festivities."
+        },
+        {
+          "year": "मध्य एवं आधुनिक",
+          "title_hi": "गुरु गोविन्द सिंह जन्मस्थान और आधुनिक पटना",
+          "title_en": "Guru Gobind Singh Ji & Modern Patna",
+          "detail_hi": "सिखों के 10वें गुरु की जन्मस्थली, पटनदेवी, गोलघर, संग्रहालय व महासेतु गान्धीसेतु।",
+          "detail_en": "Takht Sri Harmandir Ji, Patan Devi, Golghar, Museum, Gandhi Setu."
+        }
+      ]
+    },
+    "concept_md_hi": "### श्लोक 1: दामोदरगुप्त विरचित \"कुट्टनीमतम्\" से\n> **अस्ति महीतलतिलकं सरस्वतीकुलगृहं महानगरम्।**\n> **नाम्ना पाटलिपुत्रं परिभूतपुरन्दरस्थानम्।।**\n- **पदच्छेद:** अस्ति **महीतल-तिलकम्** **सरस्वती-कुलगृहम्** महानगरम्। नाम्ना पाटलिपुत्रम् **परिभूत-पुरन्दर-स्थानम्**।\n- **शब्दार्थ:** महीतलतिलकम् = पृथ्वी का तिलक (सिरमौर), सरस्वतीकुलगृहम् = विद्या का मंदिर, परिभूतपुरन्दरस्थानम् = देवराज इन्द्र के स्वर्ग (अमरावती) को भी मात देने वाला।\n- **भावार्थ:** दामोदरगुप्त कहते हैं कि गंगा के किनारे बसा **पाटलिपुत्र** नामक महानगर पृथ्वी का तिलक, विद्या की देवी सरस्वती का निवास-गृह तथा इन्द्रलोक को भी लज्जित करने वाला है।\n\n### श्लोक 2: राजशेखर कृत \"काव्यमीमांसा\" से\n> **अत्रोपवर्षवर्षाविह पाणिनिपिङ्गलाविह व्याडिः।**\n> **वररुचिपतञ्जली इह परीक्षिताः ख्यातिमुपजग्मुः।।**\n- **पदच्छेद:** **अत्र + उपवर्ष-वर्षौ + इह** **पाणिनि-पिङ्गलौ + इह** व्याडिः। **वररुचि-पतञ्जली** इह परीक्षिताः **ख्यातिम् + उपजग्मुः**।\n- **भावार्थ:** राजशेखर लिखते हैं कि पाटलिपुत्र में ही **उपवर्ष, वर्ष, पाणिनि (व्याकरण), पिङ्गल (छन्द), व्याडि, वररुचि तथा पतञ्जलि (योग व महाभाष्य)** ने परीक्षा में उत्तीर्ण होकर विश्वभर में यश प्राप्त किया!",
+    "concept_md_en": "### Two Classical Verses Every Matric Student Must Know\n1. **Damodargupta (*Kuttanimatam*):** Calls Pataliputra *Mahitalatilakam* (jewel of the earth), *Sarasvatikulagriham* (seat of learning), surpassing even Indra’s heaven (*Purandarasthana*).\n2. **Rajashekhara (*Kavyamimamsa*):** Records that masters like **Upavarsha, Varsha, Panini, Pingala, Vyadi, Vararuchi, and Patanjali** proved their brilliance here and won immortal fame.",
+    "exam_tip_hi": "दो ग्रन्थ-लेखक जोड़े 100% याद रखें: **कुट्टनीमतम्** → **दामोदरगुप्त**; **काव्यमीमांसा** → **राजशेखर**!",
+    "exam_tip_en": "Locked PYQ pairs: *Kuttanimatam* = **Damodargupta**; *Kavyamimamsa* = **Rajashekhara**.",
+    "glossary_terms": [
+      {
+        "term_hi": "पुरन्दरस्थानम् (पु-र-न्द-र-स्था-नम्)",
+        "term_en": "Purandarasthanam",
+        "pronunciation_hi": "पुरन्दरस्थानम्",
+        "definition_hi": "इन्द्र का निवास-स्थान (स्वर्ग / अमरावती)।",
+        "definition_en": "Indra’s celestial capital; Purandara = Lord Indra."
+      },
+      {
+        "term_hi": "विपुलम् (वि-पु-लम्)",
+        "term_en": "Vipulam",
+        "pronunciation_hi": "विपुलम्",
+        "definition_hi": "अत्यंत विशाल / बहुत बड़ा।",
+        "definition_en": "Vast, immense, extensive."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "\"कुट्टनीमतम्\" और \"काव्यमीमांसा\" के रचनाकार कौन-कौन हैं?",
+      "q_en": "Who authored \"Kuttanimatam\" and \"Kavyamimamsa\"?",
+      "answer_hi": "**कुट्टनीमतम्** के कवि **दामोदरगुप्त** और **काव्यमीमांसा** के रचनाकार **राजशेखर** हैं।",
+      "answer_en": "**Damodargupta** wrote *Kuttanimatam*; **Rajashekhara** wrote *Kavyamimamsa*."
+    }
+  },
+  {
+    "id": "san2-sec2",
+    "order": 2,
+    "heading_hi": "2. भगवान बुद्ध की तीन भविष्यवाणियाँ एवं पाटलिपुत्र के प्राचीन नाम",
+    "heading_en": "2. Lord Buddha’s Three Warnings & Evolution of the Name Patna",
+    "analogy_hi": "क्या आप जानते हैं कि पटना के पुराने इलाके को आज भी **\"पटना सिटी\"** और **कुम्हरार** क्यों कहा जाता है? कुम्हरार में मौर्य सम्राटों के महल के स्तम्भ निकले हैं, और पटना का पुराना नाम **कुसुमपुर/पुष्पपुर** यहाँ गुलाब (पाटल) के फूलों की भरपूर खेती के कारण पड़ा था!",
+    "analogy_en": "Today’s Kumhrar still holds Mauryan pillars, and the older names **Pushpapura / Kusumapura** celebrate the abundant **Patali** (trumpet/rose) flowers once cultivated around the ancient city.",
+    "visual_diagram": {
+      "type": "FLOWCHART",
+      "title_hi": "पाटलिपुत्र नामों का ऐतिहासिक रूपांतरण",
+      "title_en": "How Pataligrama Became Modern Patna",
+      "direction": "LR",
+      "steps": [
+        {
+          "id": "pt-1",
+          "label_hi": "1. पाटलिग्राम",
+          "label_en": "1. Pataligrama",
+          "detail_hi": "बुद्ध काल में गंगा तट का ग्राम",
+          "detail_en": "Village on Ganga bank in Buddha’s time",
+          "accent": "slate"
+        },
+        {
+          "id": "pt-2",
+          "label_hi": "2. पुष्पपुर / कुसुमपुर",
+          "label_en": "2. Pushpapura / Kusumapura",
+          "detail_hi": "पाटल पुष्पों की अधिकता के कारण",
+          "detail_en": "Due to abundant Patali flower cultivation",
+          "accent": "amber"
+        },
+        {
+          "id": "pt-3",
+          "label_hi": "3. पाटलिपुत्रम्",
+          "label_en": "3. Pataliputram",
+          "detail_hi": "पाटलपुष्प की पुत्तलिका रचना से प्रचलित",
+          "detail_en": "Imperial Mauryan/Gupta capital name",
+          "accent": "indigo"
+        },
+        {
+          "id": "pt-4",
+          "label_hi": "4. पतन → पटना",
+          "label_en": "4. Pattanam -> Patna",
+          "detail_hi": "\"पतन\" (नगर/बंदरगाह) शब्द से आधुनिक पटना",
+          "detail_en": "Modern Patna derived from \"Pattanam\"",
+          "accent": "emerald"
+        }
+      ],
+      "edges": [
+        {
+          "from": "pt-1",
+          "to": "pt-2",
+          "label_hi": "पुष्प समृद्धि",
+          "label_en": "Blossoming"
+        },
+        {
+          "from": "pt-2",
+          "to": "pt-3",
+          "label_hi": "महानगर",
+          "label_en": "Capital"
+        },
+        {
+          "from": "pt-3",
+          "to": "pt-4",
+          "label_hi": "मध्य/आधुनिक",
+          "label_en": "Modern era"
+        }
+      ]
+    },
+    "concept_md_hi": "### मूल संस्कृत गद्यांश एवं हिंदी अर्थ (अति महत्त्वपूर्ण)\n- **बुद्ध-वचन:** *\"यदायं ग्रामो महानगरं भविष्यति, किन्तु कलहस्य अग्निदाहस्य जलपूरस्य च भयात् सर्वदाक्रान्तं भविष्यति।\"* — भगवान बुद्ध ने कहा था कि यह **पाटलिग्राम** भविष्य में महान नगर बनेगा, परन्तु **आपसी झगड़े (कलह), आगजनी (अग्निदाह) और बाढ़ (जलपूर)** के भय से सदैव आक्रान्त रहेगा।\n- **मेगस्थनीज का विवरण:** यूनानी राजदूत **मेगस्थनीज** ने अपने संस्मरण (इण्डिका) में लिखा कि **चन्द्रगुप्त मौर्य** के समय इस नगर की शोभा और **रक्षा-व्यवस्था (शोभा रक्षाव्यवस्था च)** अति उत्कृष्ट थी।\n- **अशोक काल:** प्रियदर्शी अशोक के समय यह नगर और अधिक समृद्ध (*सुतराम् समृद्धम्*) था।",
+    "concept_md_en": "### Key Historical Facts from the Prose\n- **Buddha’s Three Threats:** *Kalaha* (internal strife), *Agnidaha* (fire), and *Jalapura* (flooding from the Ganga).\n- **Megasthenes:** Greek ambassador under Chandragupta Maurya praised the city’s exceptional beauty and defense system.\n- **Ashoka:** Under Emperor Ashoka (*Priyadarshi*), Pataliputra attained even greater prosperity.",
+    "exam_tip_hi": "बोर्ड परीक्षा में बार-बार आता है: भगवान बुद्ध ने किस ग्राम को महानगर बनने की भविष्यवाणी की? → **पाटलिग्राम** (और कौन-से 3 भय बताए? → **कलह, अग्निदाह, जलपूर**)!",
+    "exam_tip_en": "Remember all 3 threats prophesied by Buddha: **Kalaha (feud), Agnidaha (fire), Jalapura (flood)**.",
+    "glossary_terms": [
+      {
+        "term_hi": "जलपूरः (ज-ल-पू-रः)",
+        "term_en": "Jalapurah",
+        "pronunciation_hi": "जलपूरः",
+        "definition_hi": "बाढ़ (नदी के जल का उफान)।",
+        "definition_en": "Flood / overflow of river water."
+      },
+      {
+        "term_hi": "रक्षाव्यवस्था (र-क्षा-व्य-व-स्था)",
+        "term_en": "Rakshavyavastha",
+        "pronunciation_hi": "रक्षाव्यवस्था",
+        "definition_hi": "सुरक्षा एवं सैन्य प्रशासनिक प्रबंध।",
+        "definition_en": "Defense and security system."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "यूनान का कौन-सा राजदूत चन्द्रगुप्त मौर्य के समय पाटलिपुत्र आया था?",
+      "q_en": "Which Greek ambassador visited Pataliputra during Chandragupta Maurya’s reign?",
+      "answer_hi": "**मेगस्थनीज (Megasthenes)** — यूनानी राजदूत।",
+      "answer_en": "**Megasthenes** (Greek ambassador)."
+    }
+  },
+  {
+    "id": "san2-sec3",
+    "order": 3,
+    "heading_hi": "3. कौमुदीमहोत्सव, मध्यकालीन शिथिलता, सिख धर्म और दर्शनीय पटना",
+    "heading_en": "3. Kaumudi Mahotsava, Sikh Guru Gobind Singh Ji & Modern Attractions",
+    "analogy_hi": "आज बिहार में जैसे **दुर्गापूजा** पर हर गली में मेला, रोशनी और उत्साह होता है, बिल्कुल वैसे ही गुप्त वंश के शासन में **शरद् ऋतु** में यहाँ **कौमुदीमहोत्सव** धूमधाम से मनाया जाता था! और आज **पटना साहिब** में सिख भाइयों के दसवें गुरु **श्री गुरु गोविन्द सिंह जी** की पावन जन्मस्थली पूरे विश्व को आकर्षित करती है।",
+    "analogy_en": "The textbook itself compares the ancient **Kaumudi Mahotsava** in autumn under the Guptas to today’s joyful **Durga Puja** celebrations across Bihar, alongside Patna’s global Sikh pilgrimage at Harmandir Sahib.",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "प्राचीन पाटलिपुत्र बनाम आधुनिक पटना के प्रमुख स्तम्भ",
+      "title_en": "Ancient Pataliputra vs Modern Patna — Complete Board Comparison",
+      "headers_hi": [
+        "पहलू",
+        "प्राचीन गौरव",
+        "आधुनिक / मध्यकाल"
+      ],
+      "headers_en": [
+        "Aspect",
+        "Ancient Glory",
+        "Medieval & Modern"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "प्रमुख उत्सव",
+            "कौमुदीमहोत्सव (गुप्तकाल, शरद् ऋतु)",
+            "दुर्गापूजा आदि (उसी के समान उत्साह)"
+          ],
+          "cells_en": [
+            "Festival",
+            "Kaumudi Mahotsava (Gupta, Autumn)",
+            "Durga Puja (same spirit)"
+          ]
+        },
+        {
+          "cells_hi": [
+            "धार्मिक स्थल",
+            "नगर की पालिका देवी — पटनदेवी",
+            "गुरुद्वारा (10वें गुरु गोविन्द सिंह जी जन्मस्थल)"
+          ],
+          "cells_en": [
+            "Sacred Sites",
+            "Patan Devi (City Guardian)",
+            "Gurudwara of 10th Guru Gobind Singh Ji"
+          ]
+        },
+        {
+          "cells_hi": [
+            "शिक्षा / शास्त्र",
+            "पाणिनि, पिङ्गल, व्याडि, पतञ्जलि की परीक्षा",
+            "संग्रहालय, तारामण्डल, उच्च न्यायालय, जैविक उद्यान"
+          ],
+          "cells_en": [
+            "Learning & Landmarks",
+            "Exam center of Panini, Patanjali",
+            "Museum, Planetarium, High Court, Zoo"
+          ]
+        },
+        {
+          "cells_hi": [
+            "सेतु व संरचना",
+            "गंगा तटीय दुर्ग (पाटलिग्राम)",
+            "गान्धीसेतु (एशिया का प्रमुख सेतु), गोलघर, मौर्यावशेष"
+          ],
+          "cells_en": [
+            "Engineering",
+            "Ancient river fortification",
+            "Mahatma Gandhi Setu, Golghar, Mauryan ruins"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### मध्यकाल से आधुनिक युग तक\n- **मुद्राराक्षस व पुराण:** प्राचीन संस्कृत ग्रन्थों और *मुद्राराक्षस* में पाटलिपुत्र का पुराना नाम **पुष्पपुर** या **कुसुमपुर** मिलता है।\n- **मध्यकाल में अवनति:** मध्यकाल में पाटलिपुत्र लगभग एक हजार वर्षों तक जीर्णता (पिछड़ेपन) को प्राप्त रहा। **मुगल शासनकाल** में इसका पुनः उद्धार हुआ और **आङ्ग्लशासनकाल (अंग्रेज़ी काल)** में इसका भरपूर विकास हुआ।\n- **पटनदेवी व गुरुद्वारा:** नगर की रक्षा करने वाली देवी **पटनदेवी** हैं। सिख सम्प्रदाय के दसवें गुरु **गुरु गोविन्द सिंह जी** का जन्मस्थान **गुरुद्वारा** नाम से प्रसिद्ध है, जहाँ देश-विदेश से श्रद्धालु दर्शन करने आते हैं।\n- **प्रमुख दर्शनीय स्थल:** **संग्रहालय (Museum), उच्च न्यायालय, सचिवालय, गोलघर, तारामण्डल (Planetarium), जैविक उद्यान (Zoo), मौर्यकालीन अवशेष, महावीर मन्दिर** तथा गंगा नदी के ऊपर बना एशिया प्रसिद्ध **महात्मा गान्धी सेतु**।",
+    "concept_md_en": "### Evolution from Medieval Era to Today\n- Ancient texts including *Mudrarakshasa* confirm the names **Pushpapura** and **Kusumapura**.\n- After stagnation in the early medieval period, the city revived under **Mughal** and **British rule**, emerging as modern Patna.\n- Key attractions listed in Sanskrit: *Sangrahalaya, Uchcha Nyayalaya, Sachivalaya, Golagriham, Taramandalam, Jaivikodyanam, Mauryakalikavasheshah, Mahavir Mandiram*, *Patandevi*, and *Guru Gobind Singh Ji's Gurudwara*.",
+    "exam_tip_hi": "**कौमुदीमहोत्सव** किस वंश के समय और किस ऋतु में होता था? → **गुप्तवंश शासनकाल** में **शरत्काल (शरद् ऋतु)** में! (अति-प्रचलित PYQ)",
+    "exam_tip_en": "Exact double-trap MCQ: **Kaumudi Mahotsava** was celebrated under the **Gupta dynasty** in **Sharad Ritu (autumn)**!",
+    "glossary_terms": [
+      {
+        "term_hi": "प्रभूतम् (प्र-भू-तम्)",
+        "term_en": "Prabhutam",
+        "pronunciation_hi": "प्रभूतम्",
+        "definition_hi": "अत्यधिक / बहुत अधिक मात्रा में।",
+        "definition_en": "Abundant, enormous."
+      },
+      {
+        "term_hi": "जीर्णताम् (जी-र्ण-ताम्)",
+        "term_en": "Jirnatam",
+        "pronunciation_hi": "जीर्णताम्",
+        "definition_hi": "पुरानेपन या दुर्दशा/अवनति की स्थिति को।",
+        "definition_en": "State of decay or decline."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "सिखों के कौन-से गुरु का जन्म पाटलिपुत्र (पटना) में हुआ था?",
+      "q_en": "Which Sikh Guru was born in Pataliputra (Patna)?",
+      "answer_hi": "सिखों के **दसवें गुरु — श्री गुरु गोविन्द सिंह जी**।",
+      "answer_en": "The **10th Sikh Guru — Guru Gobind Singh Ji**."
+    }
+  },
+  {
+    "id": "san2-sec4",
+    "order": 4,
+    "heading_hi": "4. पाठगत संधि-समास एवं बिहार बोर्ड 2-अंकीय व अनुच्छेद तैयारी",
+    "heading_en": "4. Grammar Highlights & Dual Prep for 2M Answers + 7M Essay (\"पाटलिपुत्रम्\")",
+    "analogy_hi": "एक मज़ेदार बात जानिए: इस एक पाठ को मन से पढ़ने पर आपकी **दोहरी जीत** होती है — पहले तो इस अध्याय से 6–8 अंक आते हैं, और दूसरा बोर्ड के **7-अंकीय अनुच्छेद-लेखन** में *\"पाटलिपुत्रम्\"* या *\"अस्माकं बिहारराज्यम्\"* अक्सर आता है — जहाँ आप इन्हीं वाक्यों का उपयोग कर सकते हैं!",
+    "analogy_en": "Smart Board strategy: Sentences you master in **Pataliputra Vaibhavam** double up directly for your **7-mark Sanskrit Paragraph Writing** on *Pataliputram*!",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "पाटलिपुत्रवैभवम् के प्रमुख संधि-विच्छेद व समास",
+      "title_en": "Important Sandhi & Samasa from Chapter 2",
+      "headers_hi": [
+        "संयुक्त पद",
+        "संधि / समास विग्रह",
+        "व्याकरण नाम"
+      ],
+      "headers_en": [
+        "Compound",
+        "Split / Dissolve",
+        "Rule"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "पञ्चाधिकद्विसहस्रवर्ष",
+            "पञ्च + अधिक + द्विसहस्रवर्ष",
+            "दीर्घ स्वर संधि (2,500+ वर्ष)"
+          ],
+          "cells_en": [
+            "Panchadhika...",
+            "Pancha + adhika...",
+            "Dirgha Sandhi (2,500 yrs)"
+          ]
+        },
+        {
+          "cells_hi": [
+            "अत्रोपवर्षवर्षौ",
+            "अत्र + उपवर्षवर्षौ",
+            "गुण स्वर संधि (अ + उ = ओ)"
+          ],
+          "cells_en": [
+            "Atropavarsha...",
+            "Atra + upavarsha...",
+            "Guna Svara Sandhi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "नगरेऽस्मिन्",
+            "नगरे + अस्मिन्",
+            "पूर्वरूप स्वर संधि (ए + अ = एऽ)"
+          ],
+          "cells_en": [
+            "Nagare-smin",
+            "Nagare + asmin",
+            "Purvarupa Sandhi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "पाटलिपुत्रवैभवम्",
+            "पाटलिपुत्रस्य वैभवम्",
+            "षष्ठी तत्पुरुष समास"
+          ],
+          "cells_en": [
+            "Pataliputra Vaibhavam",
+            "Pataliputrasya vaibhavam",
+            "Shashthi Tatpurusha"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### पाटलिपुत्रम् पर 7 स्वर्ण संस्कृत वाक्य (अनुच्छेद-लेखन के लिए भी उपयोगी)\n1. **पाटलिपुत्रं बिहारराज्यस्य राजधानी वर्तते।** (पटना बिहार राज्य की राजधानी है।)\n2. **एतत् नगरं गङ्गायाः तटे स्थितम् अस्ति।** (यह नगर गंगा के तट पर स्थित है।)\n3. **अस्य प्राचीनं नाम पुष्पपुरं कुसुमपुरं वा आसीत्।** (इसका पुराना नाम पुष्पपुर या कुसुमपुर था।)\n4. **भगवान् बुद्धः अत्र बहुकृत्वः समागतः।** (भगवान बुद्ध यहाँ अनेक बार पधारे।)\n5. **अत्र सरस्वतीकुलगृहं विद्वानः ख्यातिं प्राप्नुवन्।** (इस विद्या-केंद्र में विद्वानों ने यश पाया।)\n6. **अत्र पटनदेवी मन्दिरं गुरुद्वारा च दर्शनीयम् अस्ति।** (यहाँ पटनदेवी मंदिर व गुरुद्वारा दर्शनीय हैं।)\n7. **गोलगृहं तारामण्डलं गान्धीसेतुश्च अस्य वैभवं वर्धयन्ति।** (गोलघर, तारामंडल और गांधी सेतु इसका वैभव बढ़ाते हैं।)",
+    "concept_md_en": "### 7 Golden Sanskrit Sentences (Chapter + 7M Essay Ready)\n- Memorizing these 7 short lines prepares you for both chapter questions AND the 7-mark *Pataliputram* essay in Section B of the board exam.",
+    "exam_tip_hi": "संस्कृत में \"गंगा के किनारे\" के लिए **गङ्गायाः तटे** (षष्ठी + सप्तमी) लिखें, \"गंगा में\" नहीं!",
+    "exam_tip_en": "Use **Gangayah tate** (genitive + locative) for \"on the bank of the Ganga\".",
+    "glossary_terms": [
+      {
+        "term_hi": "बहुकृत्वः (ब-हु-कृ-त्वः)",
+        "term_en": "Bahukritvah",
+        "pronunciation_hi": "बहुकृत्वः",
+        "definition_hi": "अनेक बार (many times)।",
+        "definition_en": "Many times / repeatedly."
+      },
+      {
+        "term_hi": "सुतराम् (सु-त-राम्)",
+        "term_en": "Sutaram",
+        "pronunciation_hi": "सुतराम्",
+        "definition_hi": "अत्यन्त / भलीभाँति (अशोक के समय नगर सुतराम् समृद्ध था)।",
+        "definition_en": "Exceedingly, vastly."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "प्राचीन संस्कृत ग्रन्थों और \"मुद्राराक्षस\" नाटक में पाटलिपुत्र का क्या नाम मिलता है?",
+      "q_en": "What earlier names of Pataliputra appear in ancient texts and Mudrarakshasa?",
+      "answer_hi": "**पुष्पपुरम्** या **कुसुमपुरम्**।",
+      "answer_en": "**Pushpapuram** or **Kusumapuram**."
+    }
+  }
+]$json$::jsonb,
+  $json${
+  "important_formulas": [],
+  "key_dates_or_facts": [
+    {
+      "tag": "इतिहास अवधि",
+      "fact_hi": "पाटलिपुत्र का इतिहास लगभग 2,500 वर्ष प्राचीन है।",
+      "fact_en": "About 2,500 years of continuous history."
+    },
+    {
+      "tag": "काव्य सन्दर्भ",
+      "fact_hi": "दामोदरगुप्त → कुट्टनीमतम् (सरस्वतीकुलगृहम्) | राजशेखर → काव्यमीमांसा।",
+      "fact_en": "Damodargupta (Kuttanimatam) | Rajashekhara (Kavyamimamsa)."
+    },
+    {
+      "tag": "बुद्ध की चेतावनी",
+      "fact_hi": "पाटलिग्राम महानगर बनेगा, पर कलह, अग्निदाह व जलपूर (बाढ़) से सदा भय रहेगा।",
+      "fact_en": "Great city threatened by feud, fire, and flood."
+    },
+    {
+      "tag": "कौमुदीमहोत्सव",
+      "fact_hi": "गुप्तवंश शासनकाल में शरत्काल (शरद् ऋतु) में मनाया जाता था।",
+      "fact_en": "Celebrated in autumn during Gupta rule."
+    },
+    {
+      "tag": "सिख व देवी स्थल",
+      "fact_hi": "गुरु गोविन्द सिंह जी (10वें गुरु) का जन्मस्थल + नगरपालन देवी पटनदेवी।",
+      "fact_en": "Birthplace of 10th Guru Gobind Singh Ji & Patan Devi."
+    },
+    {
+      "tag": "प्राचीन नाम",
+      "fact_hi": "पाटलिग्राम, पुष्पपुरम्, कुसुमपुरम्; \"पतन\" शब्द से आधुनिक \"पटना\"।",
+      "fact_en": "Pushpapura, Kusumapura; \"Patna\" from \"Pattanam\"."
+    }
+  ],
+  "common_bseb_mistakes": [
+    {
+      "mistake_hi": "कौमुदीमहोत्सव को \"मौर्यकाल\" या \"वसंत ऋतु\" से जोड़ देना।",
+      "mistake_en": "Assigning Kaumudi Mahotsava to Mauryan rule or spring.",
+      "fix_hi": "सटीक याद रखें: **गुप्तवंश शासनकाल** + **शरत्काल (शरद् ऋतु)** — बिल्कुल आधुनिक दुर्गापूजा जैसा!",
+      "fix_en": "Correct pair: **Gupta period** + **Sharad Ritu (autumn)**."
+    },
+    {
+      "mistake_hi": "दामोदरगुप्त और राजशेखर के ग्रन्थों को आपस में बदल देना।",
+      "mistake_en": "Swapping Kuttanimatam and Kavyamimamsa.",
+      "fix_hi": "दामोदरगुप्त = **कुट्टनीमतम्** (\"अस्ति महीतलतिलकं...\"); राजशेखर = **काव्यमीमांसा** (\"अत्रोपवर्ष...\")!",
+      "fix_en": "Damodargupta -> Kuttanimatam; Rajashekhara -> Kavyamimamsa."
+    }
+  ],
+  "high_yield_pyq_topics": [
+    {
+      "topic_hi": "भगवान बुद्ध की पाटलिग्राम के संबंध में भविष्यवाणी",
+      "topic_en": "Buddha’s Prophecy About Pataligrama",
+      "years": [
+        "2021",
+        "2023",
+        "2024"
+      ],
+      "expected_marks": 2
+    },
+    {
+      "topic_hi": "दामोदरगुप्त, राजशेखर व पाटलिपुत्र के प्रमुख दर्शनीय स्थल",
+      "topic_en": "Classical Citations & Modern Landmarks",
+      "years": [
+        "2020",
+        "2022",
+        "2024"
+      ],
+      "expected_marks": 2
+    }
+  ]
+}$json$::jsonb,
+  $json${"hindi_reviewed":true,"english_reviewed":true,"visuals_count":4,"analogy_count":4,"bseb_pyq_mapped":true,"syllabus_year":"2026-27"}$json$::jsonb,
+  'PUBLISHED',
+  1
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  mindmap_json        = EXCLUDED.mindmap_json,
+  sections_json       = EXCLUDED.sections_json,
+  board_capsule_json  = EXCLUDED.board_capsule_json,
+  quality_checks_json = EXCLUDED.quality_checks_json,
+  status              = EXCLUDED.status,
+  version             = EXCLUDED.version;
+
+INSERT INTO public.lesson_plans (
+  chapter_id, duration_periods, objectives_hi, objectives_en,
+  teaching_steps_json, blackboard_points_json, classroom_activities_json, homework_json, common_student_misconceptions_json
+) VALUES (
+  'bseb-10-san-ch2',
+  2,
+  'छात्र पाटलिपुत्र के प्राचीन नाम, दामोदरगुप्त व राजशेखर के श्लोक, मौर्य-गुप्त वैभव तथा आधुनिक स्थलों का हिंदी व सरल संस्कृत में वर्णन कर सकेंगे।',
+  'Students will trace Patna’s 2,500-year evolution, cite classical Sanskrit verses, and frame 7 Sanskrit sentences for board essays.',
+  $json$[
+  {
+    "period_no": 1,
+    "duration_mins": 40,
+    "phase_hi": "बिहार गौरव परिचय, बुद्ध-भविष्यवाणी और दोनों संस्कृत श्लोक",
+    "phase_en": "Patna Pride Intro, Buddha’s Prophecy & 2 Sanskrit Verses",
+    "teacher_action_hi": "छात्रों से पूछकर बोर्ड पर पटना के प्रसिद्ध स्थान लिखें (गोलघर, गांधी सेतु, गुरुद्वारा)। फिर पाठ के माध्यम से इन्हें 2,500 वर्ष पुराने पाटलिग्राम से जोड़ें। दामोदरगुप्त व राजशेखर के श्लोकों का सस्वर वाचन कराकर \"महीतलतिलकम्\", \"सरस्वतीकुलगृहम्\" व पाणिनि-पतञ्जलि के नाम समझाएँ।",
+    "teacher_action_en": "Start with familiar Patna landmarks students know, then link them to 2,500 years of history. Chime Damodargupta & Rajashekhara verses and highlight key scholars.",
+    "student_check_hi": "पूछें: \"पाटलिपुत्र का नाम पुष्पपुर क्यों पड़ा?\" और \"बुद्ध ने कौन-से 3 भय बताए थे?\"",
+    "student_check_en": "Check: Why Pushpapura? Name the 3 threats Buddha warned of."
+  },
+  {
+    "period_no": 2,
+    "duration_mins": 40,
+    "phase_hi": "कौमुदीमहोत्सव तुलना, संधि-विच्छेद और \"पाटलिपुत्रम्\" 7-वाक्य लेखन",
+    "phase_en": "Kaumudi Festival, Sandhi Breakdown & 7-Sentence Essay Lab",
+    "teacher_action_hi": "गुप्तकाल के कौमुदीमहोत्सव की तुलना आधुनिक दुर्गापूजा से करें। बोर्ड पर अत्रोपवर्षवर्षौ = अत्र + उपवर्षवर्षौ (गुण संधि) हल कराएँ और अंत में छात्रों से \"पाटलिपुत्रम्\" पर 7 छोटे संस्कृत वाक्य कॉपी में लिखवाएँ।",
+    "teacher_action_en": "Compare Kaumudi festival with Durga Puja, solve chapter Sandhi splits, and guide students to draft 7 simple Sanskrit sentences on Pataliputram.",
+    "student_check_hi": "दो छात्रों से अपने लिखे 2-2 शुद्ध संस्कृत वाक्य बोर्ड पर पढ़वाएँ।",
+    "student_check_en": "Have students read aloud 2 Sanskrit sentences each from their notebooks."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "heading_hi": "ब्लैकबोर्ड पाटलिपुत्रवैभवम् सारांश",
+    "heading_en": "Blackboard Chapter 2 Summary",
+    "points_hi": [
+      "इतिहास: 2,500 वर्ष | प्राचीन नाम: पाटलिग्राम, पुष्पपुर, कुसुमपुर | आधुनिक नाम स्रोत: पतन (पत्तनम्)",
+      "दामोदरगुप्त → कुट्टनीमतम् | राजशेखर → काव्यमीमांसा | विदेशी: मेगस्थनीज, फाह्यान, ह्वेनसांग",
+      "बुद्ध के 3 भय: कलह, अग्निदाह, जलपूर | कौमुदीमहोत्सव = गुप्तकाल (शरत्काल)",
+      "प्रमुख स्थल: पटनदेवी, गुरु गोविन्द सिंह गुरुद्वारा, गोलघर, तारामण्डल, महात्मा गान्धी सेतु"
+    ],
+    "points_en": [
+      "2,500 yrs | Pushpapura/Kusumapura | Modern Patna from Pattanam",
+      "Damodargupta -> Kuttanimatam | Rajashekhara -> Kavyamimamsa",
+      "Buddha: feud, fire, flood | Kaumudi: Gupta dynasty, autumn"
+    ]
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "title_hi": "पाटलिपुत्र समय-यात्रा संवाद (मौखिक जोड़ी खेल)",
+    "title_en": "Pataliputra Time-Travel Pair Activity",
+    "materials_hi": "चार कालखण्ड की चिट: बुद्धकाल, मौर्यकाल, गुप्तकाल, आधुनिक पटना",
+    "materials_en": "4 era slips: Buddha, Maurya, Gupta, Modern Patna",
+    "steps_hi": "प्रत्येक जोड़ी एक कालखण्ड की चिट उठाए और बताए कि उस समय पाटलिपुत्र में कौन आया या क्या प्रसिद्ध था।",
+    "steps_en": "Student pairs pick one era slip and present 2 key historical facts from that age."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "level": "FOUNDATION",
+    "task_hi": "पाटलिपुत्र के 4 प्राचीन नाम और 5 आधुनिक दर्शनीय स्थलों की सूची संस्कृत में लिखें।",
+    "task_en": "List 4 ancient names and 5 modern landmarks of Patna in Sanskrit."
+  },
+  {
+    "level": "BOARD",
+    "task_hi": "भगवान बुद्ध की भविष्यवाणी और राजशेखर के श्लोक में आए पाँच विद्वानों के नाम लिखें।",
+    "task_en": "Write Buddha’s prophecy and the scholars named by Rajashekhara."
+  },
+  {
+    "level": "CHALLENGE",
+    "task_hi": "पाठ के आधार पर \"पाटलिपुत्रम्\" विषय पर 7 सरल संस्कृत वाक्यों का अनुच्छेद लिखें।",
+    "task_en": "Write a 7-sentence Sanskrit paragraph on \"Pataliputram\"."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "misconception_hi": "छात्र कौमुदीमहोत्सव को मौर्यकाल या भगवान बुद्ध के काल का मान लेते हैं।",
+    "misconception_en": "Students assign Kaumudi Mahotsava to Mauryan times.",
+    "correction_hi": "पाठ की पंक्ति दिखाएँ: \"गुप्तवंशशासनकाले अस्मिन् नगरे कौमुदीमहोत्सवः अतीव प्रचलितः\"।",
+    "correction_en": "Point to the exact Sanskrit line specifying Gupta dynasty and Sharad Ritu."
+  }
+]$json$::jsonb
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  duration_periods                   = EXCLUDED.duration_periods,
+  objectives_hi                      = EXCLUDED.objectives_hi,
+  objectives_en                      = EXCLUDED.objectives_en,
+  teaching_steps_json                = EXCLUDED.teaching_steps_json,
+  blackboard_points_json             = EXCLUDED.blackboard_points_json,
+  classroom_activities_json          = EXCLUDED.classroom_activities_json,
+  homework_json                      = EXCLUDED.homework_json,
+  common_student_misconceptions_json = EXCLUDED.common_student_misconceptions_json;
+
+INSERT INTO public.questions (
+  id, subject_id, chapter_id, topic_tag, bank_pool, question_type, difficulty_tier, exam_year_tag,
+  q_hi, q_en, options_json, correct_option, clue_hi, clue_en, explanation_hi, explanation_en,
+  model_answer_hi, model_answer_en, memory_cues_json, marking_scheme_json, visual_asset_json, is_published
+) VALUES
+  (
+    '10000008-0002-4000-8000-000000000001', 'bseb-10-sil-san', 'bseb-10-san-ch2', 'प्रमुख ग्रन्थ व कवि', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', 'BSEB 2023',
+    'कुट्टनीमतम् और काव्यमीमांसा के रचयिता कौन हैं?',
+    'Who are the authors of Kuttanimatam and Kavyamimamsa?',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "पाटलिपुत्र के प्रसंग में वर्णित दो ग्रन्थ: \"कुट्टनीमतम्\" और \"काव्यमीमांसा\" — रचयिता बताइए।",
+  "front_en": "Name the authors of Kuttanimatam and Kavyamimamsa.",
+  "back_hi": "कुट्टनीमतम् = कवि दामोदरगुप्त (\"सरस्वतीकुलगृहम्...\") · काव्यमीमांसा = राजशेखर (पाणिनि-पतञ्जलि उल्लेख)।",
+  "back_en": "Kuttanimatam = Damodargupta · Kavyamimamsa = Rajashekhara.",
+  "pronunciation_hi": "कु-ट्ट-नी-म-तम् (दा-मो-द-र-गु-प्त) · का-व्य-मी-मां-सा (रा-ज-शे-ख-र)",
+  "mnemonic_hi": "ट्रिक: दामोदर → कुट्टनीमतम्; राजशेखर → काव्यमीमांसा (रा-का)!",
+  "mnemonic_en": "Hook: Damo-Kuttani; Raja-Kavyamimamsa!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0002-4000-8000-000000000002', 'bseb-10-sil-san', 'bseb-10-san-ch2', 'प्राचीन नाम व व्युत्पत्ति', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', NULL,
+    '"पटना" शब्द किस शब्द से बना है और नगर की पालिका देवी कौन हैं?',
+    'From which word is "Patna" derived, and who is the city’s guardian deity?',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "आधुनिक \"पटना\" नाम किस शब्द से निकला है? नगर की रक्षा करने वाली देवी कौन हैं?",
+  "front_en": "Give the etymology of \"Patna\" and name the city deity.",
+  "back_hi": "मध्यकाल में \"पतन\" (पत्तनम् = बंदरगाह/नगर) शब्द से \"पटना\" नाम प्रसिद्ध हुआ; नगर की पालिका देवी \"पटनदेवी\" हैं।",
+  "back_en": "Derived from \"Pattanam\" (port city); the city’s guardian deity is Patan Devi.",
+  "pronunciation_hi": "प-त्त-नम् → प-ट-ना · प-ट-न-दे-वी",
+  "mnemonic_hi": "पत्तन (बंदरगाह) → पतन → पटना → पटनदेवी!",
+  "mnemonic_en": "Pattanam -> Patna -> Patan Devi!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0002-4000-8000-000000000003', 'bseb-10-sil-san', 'bseb-10-san-ch2', 'ऐतिहासिक मिलान', 'PRACTICE', 'MATCH_PAIRS', 'FOUNDATION', 'BSEB 2024',
+    'स्तंभ A को स्तंभ B के सही तथ्य से सुमेलित करें:',
+    'Match Column A with the correct historical detail in Column B:',
+    NULL, NULL,
+    'राजा, यात्री, उत्सव और कवि के नाम सही जोड़ें।', 'Pair ruler, ambassador, festival, and scholar correctly.',
+    'मेगस्थनीज = चन्द्रगुप्त मौर्य का समय, कौमुदीमहोत्सव = गुप्तकाल, दामोदरगुप्त = कुट्टनीमतम्, गोविन्द सिंह जी = दसवें सिख गुरु।', 'All 4 historical associations match the textbook directly.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "MATCH_PAIRS",
+  "instruction_hi": "सही जोड़े मिलाएँ",
+  "instruction_en": "Match the historical facts of Pataliputra",
+  "pairs": [
+    {
+      "id": "s2-m1",
+      "left_hi": "मेगस्थनीज",
+      "left_en": "Megasthenes",
+      "right_hi": "चन्द्रगुप्त मौर्य के समय यूनानी राजदूत",
+      "right_en": "Greek ambassador under Chandragupta Maurya"
+    },
+    {
+      "id": "s2-m2",
+      "left_hi": "कौमुदीमहोत्सवः",
+      "left_en": "Kaumudi Mahotsava",
+      "right_hi": "गुप्तवंश शासनकाल का शरद् उत्सव",
+      "right_en": "Autumn festival of the Gupta era"
+    },
+    {
+      "id": "s2-m3",
+      "left_hi": "दामोदरगुप्तः",
+      "left_en": "Damodargupta",
+      "right_hi": "कुट्टनीमतम् काव्य के रचयिता",
+      "right_en": "Author of Kuttanimatam"
+    },
+    {
+      "id": "s2-m4",
+      "left_hi": "गुरु गोविन्द सिंहः",
+      "left_en": "Guru Gobind Singh Ji",
+      "right_hi": "सिख सम्प्रदाय के दसवें गुरु (जन्मस्थान पटना)",
+      "right_en": "10th Sikh Guru born in Patna"
+    }
+  ]
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0002-4000-8000-000000000004', 'bseb-10-sil-san', 'bseb-10-san-ch2', 'संस्कृत अनुवाद-वाक्य 1', 'PRACTICE', 'SENTENCE_BUILDER', 'FOUNDATION', 'BSEB 2023',
+    'संस्कृत वाक्य बनाएँ: "पाटलिपुत्र बिहार की राजधानी है।"',
+    'Build the Sanskrit sentence: "Pataliputra is the capital of Bihar."',
+    NULL, NULL,
+    '"बिहारराज्यस्य" (षष्ठी विभक्ति — का/की) के बाद "राजधानी" और अंत में "वर्तते/अस्ति" लगाएँ।', 'Place "बिहारराज्यस्य" before "राजधानी" and end with "वर्तते".',
+    'शुद्ध वाक्य: "पाटलिपुत्रं बिहारराज्यस्य राजधानी वर्तते"।', 'Correct Sanskrit sentence: "पाटलिपुत्रं बिहारराज्यस्य राजधानी वर्तते".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "पाटलिपुत्र बिहार राज्य की राजधानी है।",
+  "prompt_en": "Build the opening Sanskrit fact from Chapter 2",
+  "grammar_formula": "कर्ता (पाटलिपुत्रम्) + षष्ठी (बिहारराज्यस्य) + पूरक (राजधानी) + क्रिया (वर्तते)",
+  "tokens": [
+    "पाटलिपुत्रं",
+    "बिहारराज्यस्य",
+    "राजधानी",
+    "वर्तते"
+  ],
+  "distractors": [
+    "बिहारराज्ये",
+    "वर्तन्ते"
+  ],
+  "correct_sentence": "पाटलिपुत्रं बिहारराज्यस्य राजधानी वर्तते",
+  "pronunciation_hi": "पा-ट-लि-पु-त्रं बि-हा-र-रा-ज्य-स्य रा-ज-धा-नी व-र्त-ते"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0002-4000-8000-000000000005', 'bseb-10-sil-san', 'bseb-10-san-ch2', 'संस्कृत श्लोकांश 2', 'PRACTICE', 'SENTENCE_BUILDER', 'BOARD', NULL,
+    'सही वाक्य सजाएँ: "यह नगर गंगा नदी के तट पर बसा है।"',
+    'Arrange the Sanskrit sentence: "This city is situated on the bank of the Ganga."',
+    NULL, NULL,
+    'कर्ता "इदं नगरं" से आरम्भ करें और अधिकरण "गङ्गायाः तटे" रखें।', 'Start with "इदं नगरं", then "गङ्गायाः तटे स्थितम् अस्ति".',
+    'सही क्रम: "इदं नगरं गङ्गायाः तटे स्थितम् अस्ति"।', 'Correct sequence: "इदं नगरं गङ्गायाः तटे स्थितम् अस्ति".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "यह नगर गंगा नदी के तट पर स्थित है।",
+  "prompt_en": "Build the Ganga-bank Sanskrit sentence for Bihar Board essays",
+  "grammar_formula": "कर्ता (इदं नगरम्) + षष्ठी (गङ्गायाः) + सप्तमी (तटे) + कृदन्त + अस्ति",
+  "tokens": [
+    "इदं",
+    "नगरं",
+    "गङ्गायाः",
+    "तटे",
+    "स्थितम्",
+    "अस्ति"
+  ],
+  "distractors": [
+    "गङ्गाम्",
+    "सन्ति"
+  ],
+  "correct_sentence": "इदं नगरं गङ्गायाः तटे स्थितम् अस्ति",
+  "pronunciation_hi": "इ-दं न-ग-रं ग-ङ्गा-याः त-टे स्थि-तम् अ-स्ति"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0002-4000-8000-000000000006', 'bseb-10-sil-san', 'bseb-10-san-ch2', 'ऐतिहासिक प्रसंग चयन', 'PRACTICE', 'SCENARIO_LAB', 'BOARD', 'BSEB 2024',
+    'नीचे दिए गए कथनों में से राजशेखर के "काव्यमीमांसा" का सही सारांश पहचानें:',
+    'Identify the accurate historical statement from Rajashekhara’s Kavyamimamsa:',
+    NULL, NULL,
+    'पाणिनि, पिङ्गल, व्याडि, वररुचि और पतञ्जलि से जुड़ा प्रसंग चुनें।', 'Look for the scholars who gained fame after examination in Pataliputra.',
+    'राजशेखर की काव्यमीमांसा बताती है कि पाणिनि, पिङ्गल, व्याडि, वररुचि व पतञ्जलि ने पाटलिपुत्र में परीक्षित होकर ख्याति पाई।', 'Kavyamimamsa credits Pataliputra as the scholarly proving ground of Panini through Patanjali.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SCENARIO_LAB",
+  "variant": "PICTURE_GRAMMAR",
+  "scene_title_hi": "साहित्यिक साक्ष्य जाँच: राजशेखर कृत \"काव्यमीमांसा\"",
+  "scene_title_en": "Literary Verification: Rajashekhara’s Kavyamimamsa",
+  "prompt_hi": "बोर्ड परीक्षा में \"पाटलिपुत्र की विद्वत्ता\" सिद्ध करने हेतु कौन-सा तथ्य लिखना सर्वोत्तम है?",
+  "prompt_en": "Choose the exact fact recorded by Rajashekhara about Pataliputra:",
+  "scene_diagram": null,
+  "choices": [
+    {
+      "id": "c1",
+      "icon": "FileText",
+      "label_hi": "काव्यमीमांसा में वर्णित है कि पाटलिपुत्र समुद्रतट पर स्थित था और यहाँ केवल व्यापार होता था।",
+      "label_en": "Pataliputra sat by the ocean solely as a trading port."
+    },
+    {
+      "id": "c2",
+      "icon": "Sparkles",
+      "label_hi": "यहाँ उपवर्ष, वर्ष, पाणिनि, पिङ्गल, व्याडि, वररुचि व पतञ्जलि ने परीक्षित होकर विश्वभर में यश प्राप्त किया।",
+      "label_en": "Upavarsha, Varsha, Panini, Pingala, Vyadi, Vararuchi, and Patanjali won fame after scholarly examination here."
+    },
+    {
+      "id": "c3",
+      "icon": "PenTool",
+      "label_hi": "यहाँ केवल गुप्त काल में बाहरी आक्रमणकारियों के भय से कोई विद्यालय नहीं खुल सका।",
+      "label_en": "No schools existed during the Gupta period."
+    },
+    {
+      "id": "c4",
+      "icon": "Search",
+      "label_hi": "दामोदरगुप्त ने इसे इन्द्रलोक से हीन तथा अज्ञानियों का नगर कहा था।",
+      "label_en": "Damodargupta called it inferior to heaven."
+    }
+  ],
+  "correct_choice_id": "c2"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0002-4000-8000-000000000007', 'bseb-10-sil-san', 'bseb-10-san-ch2', 'कवि व ग्रन्थ MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2023',
+    '"कुट्टनीमतम्" काव्य के कवि कौन हैं?',
+    'Who is the poet of the Sanskrit work "Kuttanimatam"?',
+    $json$[{"key":"A","text_hi":"दामोदरगुप्त","text_en":"Damodargupta"},{"key":"B","text_hi":"राजशेखर","text_en":"Rajashekhara"},{"key":"C","text_hi":"विशाखदत्त","text_en":"Vishakhadatta"},{"key":"D","text_hi":"कालिदास","text_en":"Kalidasa"}]$json$::jsonb, 'A',
+    'जिन्होंने पाटलिपुत्र को "सरस्वतीकुलगृहम्" कहा।', 'The poet who called Pataliputra "Sarasvatikulagriham".',
+    'कवि दामोदरगुप्त ने अपने काव्य "कुट्टनीमतम्" में पाटलिपुत्र को धरती का तिलक और सरस्वतीकुलगृह कहा है।', 'Damodargupta authored Kuttanimatam.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0002-4000-8000-000000000008', 'bseb-10-sil-san', 'bseb-10-san-ch2', 'बुद्ध काल MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2022',
+    'भगवान बुद्ध के समय पाटलिपुत्र किस नाम से प्रसिद्ध ग्राम था?',
+    'Under what village name was Patna known during Lord Buddha’s lifetime?',
+    $json$[{"key":"A","text_hi":"कुसुमग्राम","text_en":"Kusumagrama"},{"key":"B","text_hi":"पाटलिग्राम","text_en":"Pataligrama"},{"key":"C","text_hi":"पुष्पग्राम","text_en":"Pushpagrama"},{"key":"D","text_hi":"मगधग्राम","text_en":"Magadhagrama"}]$json$::jsonb, 'B',
+    '"गङ्गायास्तीरे बुद्धकाले पाटलिग्रामः स्थित आसीत्"।', 'Remember the exact word ending in "-grama" with "Patali-".',
+    'प्राचीन संस्कृत ग्रन्थों के अनुसार बुद्धकाल में गंगा के किनारे "पाटलिग्राम" स्थित था।', 'In Buddha’s time, it was the village Pataligrama on the Ganga.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0002-4000-8000-000000000009', 'bseb-10-sil-san', 'bseb-10-san-ch2', 'गुप्तकाल उत्सव MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2024',
+    'पाटलिपुत्र में "कौमुदीमहोत्सव" किस ऋतु में मनाया जाता था?',
+    'In which season was "Kaumudi Mahotsava" celebrated in Pataliputra?',
+    $json$[{"key":"A","text_hi":"वसन्त ऋतु में","text_en":"In Vasant (Spring)"},{"key":"B","text_hi":"ग्रीष्म ऋतु में","text_en":"In Grishma (Summer)"},{"key":"C","text_hi":"शरद् ऋतु में","text_en":"In Sharad (Autumn)"},{"key":"D","text_hi":"वर्षा ऋतु में","text_en":"In Varsha (Monsoon)"}]$json$::jsonb, 'C',
+    'जब आज बिहार में दुर्गापूजा मनाई जाती है।', 'Same season as Durga Puja!',
+    'गुप्तवंश के शासनकाल में **शरत्काल (शरद् ऋतु)** में कौमुदीमहोत्सव बड़े उत्साह से मनाया जाता था।', 'Kaumudi Mahotsava took place during Sharad Ritu (autumn).',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0002-4000-8000-000000000010', 'bseb-10-sil-san', 'bseb-10-san-ch2', 'मौर्य रक्षा-व्यवस्था MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2021',
+    'किसके समय पाटलिपुत्र की शोभा और रक्षा-व्यवस्था अति उत्कृष्ट थी?',
+    'During whose reign were Pataliputra’s beauty and defense system exceptionally grand?',
+    $json$[{"key":"A","text_hi":"अशोक के समय","text_en":"During Ashoka’s reign"},{"key":"B","text_hi":"समुद्रगुप्त के समय","text_en":"During Samudragupta’s reign"},{"key":"C","text_hi":"हर्षवर्धन के समय","text_en":"During Harshavardhana’s reign"},{"key":"D","text_hi":"चन्द्रगुप्त मौर्य के समय","text_en":"During Chandragupta Maurya’s reign"}]$json$::jsonb, 'D',
+    'यूनानी राजदूत मेगस्थनीज ने इनके दरबार का वर्णन किया।', 'Greek ambassador Megasthenes wrote about this ruler’s capital.',
+    'यूनानी राजदूत मेगस्थनीज के अनुसार **चन्द्रगुप्त मौर्य** के समय पाटलिपुत्र की शोभा और रक्षाव्यवस्था अति उत्कृष्ट थी।', 'Megasthenes documented its beauty and defense under Chandragupta Maurya.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0002-4000-8000-000000000011', 'bseb-10-sil-san', 'bseb-10-san-ch2', 'सिख व स्थानीय धरोहर MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2023',
+    'सिख सम्प्रदाय के दसवें गुरु का जन्म किस नगर में हुआ था?',
+    'In which city was the 10th Guru of the Sikh community born?',
+    $json$[{"key":"A","text_hi":"अमृतसर","text_en":"Amritsar"},{"key":"B","text_hi":"पटना (पाटलिपुत्र)","text_en":"Patna (Pataliputra)"},{"key":"C","text_hi":"आनन्दपुर","text_en":"Anandpur"},{"key":"D","text_hi":"वाराणसी","text_en":"Varanasi"}]$json$::jsonb, 'B',
+    'जहाँ प्रसिद्ध तख्त श्री हरिमन्दिर साहिब गुरुद्वारा है।', 'Site of the famous Patna Sahib Gurudwara.',
+    'सिख सम्प्रदाय के दसवें गुरु श्री गुरु गोविन्द सिंह जी का जन्मस्थान पटना (पाटलिपुत्र) नगर में है।', 'Guru Gobind Singh Ji was born in Patna.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0002-4000-8000-000000000012', 'bseb-10-sil-san', 'bseb-10-san-ch2', 'संधि व शब्द-विचार MCQ', 'PRACTICE', 'MCQ', 'TOPPER', 'BSEB 2024',
+    '"पुरन्दर" शब्द का अर्थ मङ्गलम्/पाटलिपुत्रवैभवम् प्रसंग में क्या है?',
+    'In Damodargupta’s verse "Paribhuta-purandara-sthanam", what does "Purandara" mean?',
+    $json$[{"key":"A","text_hi":"इन्द्र","text_en":"Indra (King of gods)"},{"key":"B","text_hi":"वरुण","text_en":"Varuna"},{"key":"C","text_hi":"कुबेर","text_en":"Kubera"},{"key":"D","text_hi":"शिव","text_en":"Shiva"}]$json$::jsonb, 'A',
+    'जिनका स्थान (अमरावती/स्वर्ग) पाटलिपुत्र के वैभव के आगे फीका पड़ गया।', 'Ruler of heaven whose abode is surpassed by Pataliputra.',
+    '"पुरन्दर" देवराज इन्द्र का पर्यायवाची है; पाटलिपुत्र इन्द्र के स्थान (स्वर्ग) को भी मात देने वाला कहा गया है।', 'Purandara is an epithet for Lord Indra.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0002-4000-8000-000000000013', 'bseb-10-sil-san', 'bseb-10-san-ch2', 'Exam Pool: काव्यादर्श/काव्यमीमांसा', 'EXAM_ONLY', 'MCQ', 'BOARD', 'BSEB 2022',
+    '"काव्यमीमांसा" नामक ग्रन्थ किसने लिखा है?',
+    'Who composed the treatise "Kavyamimamsa"?',
+    $json$[{"key":"A","text_hi":"दामोदरगुप्त","text_en":"Damodargupta"},{"key":"B","text_hi":"पाणिनि","text_en":"Panini"},{"key":"C","text_hi":"राजशेखर","text_en":"Rajashekhara"},{"key":"D","text_hi":"पतञ्जलि","text_en":"Patanjali"}]$json$::jsonb, 'C',
+    'जिन्होंने उपवर्ष, पाणिनि, पिङ्गल, व्याडि, वररुचि और पतञ्जलि का श्लोक लिखा।', 'He listed the famous grammarians examined in Pataliputra.',
+    'राजशेखर ने "काव्यमीमांसा" में पाटलिपुत्र की प्राचीन विद्वत्-परम्परा का वर्णन किया है।', 'Rajashekhara authored Kavyamimamsa.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0002-4000-8000-000000000014', 'bseb-10-sil-san', 'bseb-10-san-ch2', 'Exam Pool: पटना नाम व्युत्पत्ति', 'EXAM_ONLY', 'MCQ', 'TOPPER', 'BSEB 2024',
+    '"पटना" नगर की पालिका देवी कौन हैं?',
+    'Who is revered as the guardian goddess of Patna city?',
+    $json$[{"key":"A","text_hi":"शीतला देवी","text_en":"Sheetala Devi"},{"key":"B","text_hi":"काली देवी","text_en":"Kali Devi"},{"key":"C","text_hi":"विन्ध्यवासिनी देवी","text_en":"Vindhyavasini Devi"},{"key":"D","text_hi":"पटनदेवी","text_en":"Patan Devi"}]$json$::jsonb, 'D',
+    'नगर के ही नाम से जुड़ा पावन मन्दिर — "अद्यापि पटनदेवीति पूज्यते"।', 'The textbook specifically states she is still worshipped under the city’s name.',
+    'पाटलिपुत्रवैभवम् पाठ के अनुसार नगर की पालिका देवी **पटनदेवी** आज भी पूजी जाती हैं।', 'Patan Devi is worshipped as the guardian deity of Patna.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0002-4000-8000-000000000015', 'bseb-10-sil-san', 'bseb-10-san-ch2', 'लघु उत्तरीय (2 अंक)', 'PRACTICE', 'SHORT_2M', 'BOARD', 'BSEB 2024',
+    'भगवान बुद्ध ने पाटलिग्राम के संबंध में क्या भविष्यवाणी की थी?',
+    'What prophecy did Lord Buddha make regarding Pataligrama?',
+    NULL, NULL,
+    'महानगर बनने के साथ-साथ आने वाले तीन संकटों का नाम लिखें।', 'Mention its rise into a great city and the 3 perennial dangers.',
+    NULL, NULL,
+    'भगवान बुद्ध प्राचीन काल में अनेक बार पाटलिग्राम आए थे। उन्होंने इस गाँव को देखकर भविष्यवाणी की थी कि **यह गाँव भविष्य में एक महान् नगर बनेगा, किन्तु यह नगर सदैव आपसी कलह, अग्निदाह (आगजनी) और जलपूर (बाढ़) के भय से आक्रान्त रहेगा।**', 'Visiting Pataligrama many times, Lord Buddha prophesied that **this village would grow into a great metropolis, yet would constantly remain threatened by internal strife (kalaha), fire (agnidaha), and flood (jalapura).**',
+    $json$[{"cue_hi":"महानगर बनेगा (महानगरं भविष्यति)","cue_en":"Will become a metropolis"},{"cue_hi":"तीन भय: कलह, अग्निदाह, जलपूर","cue_en":"3 threats: feud, fire, flood"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1,"criterion_hi":"पाटलिग्राम के भविष्य में महानगर बनने की बात लिखने पर","criterion_en":"States Pataligrama becoming a great city"},{"step_no":2,"marks":1,"criterion_hi":"तीनों संकट (कलह, अग्निदाह, जलपूर/बाढ़) लिखने पर","criterion_en":"Names kalaha, agnidaha, and jalapura"}]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0002-4000-8000-000000000016', 'bseb-10-sil-san', 'bseb-10-san-ch2', 'दीर्घ / सप्रसंग वर्णन (5 अंक)', 'PRACTICE', 'LONG_5M', 'TOPPER', 'BSEB 2023',
+    'पाटलिपुत्रवैभवम् पाठ के आधार पर पटना के प्राचीन शिक्षा, उत्सव व आधुनिक गौरव का वर्णन करें।',
+    'Describe the scholarly heritage, festivals, and modern landmarks of Patna based on Pataliputra Vaibhavam.',
+    NULL, NULL,
+    'नामकरण, राजशेखर-दामोदरगुप्त, मौर्य-गुप्त उत्सव, पटनदेवी-गुरुद्वारा और आधुनिक स्थल लिखें।', 'Cover etymology, classical poets, Maurya/Gupta glory, sacred sites, and modern landmarks.',
+    NULL, NULL,
+    '**"पाटलिपुत्रवैभवम्"** पाठ बिहार की राजधानी पटना के ढाई हजार वर्षों के वैभव को दर्शाता है:
+
+1. **प्राचीन नाम व बुद्ध की भविष्यवाणी:** बुद्धकाल में इसका नाम *पाटलिग्राम* था; पुष्पों की अधिकता से *पुष्पपुर/कुसुमपुर* और मध्यकाल में *पतन* शब्द से *पटना* कहलाया।
+2. **विद्वत्ता व काव्य-प्रशंसा:** दामोदरगुप्त (*कुट्टनीमतम्*) ने इसे *सरस्वतीकुलगृहम्* कहा। राजशेखर (*काव्यमीमांसा*) के अनुसार पाणिनि, पिङ्गल, व्याडि, वररुचि और पतञ्जलि ने यहीं ख्याति पाई।
+3. **मौर्य एवं गुप्त वैभव:** मेगस्थनीज ने चन्द्रगुप्त मौर्य की रक्षा-व्यवस्था की प्रशंसा की। गुप्तकाल में शरत्काल में *कौमुदीमहोत्सव* मनाया जाता था।
+4. **धार्मिक एवं आधुनिक पटना:** यहाँ नगर देवी **पटनदेवी** तथा सिखों के दसवें गुरु **गुरु गोविन्द सिंह जी** की जन्मस्थली गुरुद्वारा है। आधुनिक आकर्षणों में **संग्रहालय, उच्च न्यायालय, गोलघर, तारामण्डल, जैविक उद्यान व महात्मा गान्धी सेतु** प्रमुख हैं।', '**"Pataliputra Vaibhavam"** showcases 2,500 years of Patna’s heritage:
+
+1. **Origins:** Once *Pataligrama* (where Buddha foresaw a great city amid feud, fire, flood), later *Pushpapura/Kusumapura*, and *Patna* from *Pattanam*.
+2. **Scholarship:** Damodargupta called it the abode of Saraswati; Rajashekhara notes Panini, Pingala, Vyadi, Vararuchi, and Patanjali gained renown here.
+3. **Dynasties:** Megasthenes praised Mauryan defense; Ashoka expanded prosperity; Gupta rulers celebrated *Kaumudi Mahotsava* each autumn.
+4. **Sacred & Modern:** Revered for Patan Devi, Guru Gobind Singh Ji’s birthplace Gurudwara, Museum, High Court, Golghar, Planetarium, Zoo, and Mahatma Gandhi Setu.',
+    $json$[{"cue_hi":"पाटलिग्राम → पुष्पपुर → पटना","cue_en":"Etymology & Buddha prophecy"},{"cue_hi":"दामोदरगुप्त (कुट्टनीमतम्) + राजशेखर (काव्यमीमांसा)","cue_en":"Literary citations & scholars"},{"cue_hi":"मेगस्थनीज, अशोक, गुप्त कौमुदीमहोत्सव","cue_en":"Maurya & Gupta splendour"},{"cue_hi":"पटनदेवी, गुरुद्वारा, गोलघर, गान्धीसेतु","cue_en":"Religious & modern Patna"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1,"criterion_hi":"प्राचीन नाम व बुद्ध की भविष्यवाणी","criterion_en":"Origins and Buddha prophecy"},{"step_no":2,"marks":1.5,"criterion_hi":"दामोदरगुप्त, राजशेखर व प्रमुख संस्कृत विद्वान्","criterion_en":"Literary sources and scholars"},{"step_no":3,"marks":1.5,"criterion_hi":"मौर्यकाल, अशोक व गुप्तकालीन कौमुदीमहोत्सव","criterion_en":"Mauryan & Gupta period highlights"},{"step_no":4,"marks":1,"criterion_hi":"पटनदेवी, गुरु गोविन्द सिंह गुरुद्वारा व आधुनिक स्थल","criterion_en":"Religious & modern landmarks"}]$json$::jsonb,
+    NULL,
+    true
+  )
+ON CONFLICT (id) DO UPDATE SET
+  subject_id          = EXCLUDED.subject_id,
+  chapter_id          = EXCLUDED.chapter_id,
+  topic_tag           = EXCLUDED.topic_tag,
+  bank_pool           = EXCLUDED.bank_pool,
+  question_type       = EXCLUDED.question_type,
+  difficulty_tier     = EXCLUDED.difficulty_tier,
+  exam_year_tag       = EXCLUDED.exam_year_tag,
+  q_hi                = EXCLUDED.q_hi,
+  q_en                = EXCLUDED.q_en,
+  options_json        = EXCLUDED.options_json,
+  correct_option      = EXCLUDED.correct_option,
+  clue_hi             = EXCLUDED.clue_hi,
+  clue_en             = EXCLUDED.clue_en,
+  explanation_hi      = EXCLUDED.explanation_hi,
+  explanation_en      = EXCLUDED.explanation_en,
+  model_answer_hi     = EXCLUDED.model_answer_hi,
+  model_answer_en     = EXCLUDED.model_answer_en,
+  memory_cues_json    = EXCLUDED.memory_cues_json,
+  marking_scheme_json = EXCLUDED.marking_scheme_json,
+  visual_asset_json   = EXCLUDED.visual_asset_json,
+  is_published        = EXCLUDED.is_published;
+
+-- #############################################################################
+-- CHAPTER 3: BSEB-10-SAN-CH3 — Alasakatha (The Tale of the Four Lazy Men — Vidyapati)
+-- #############################################################################
+
+INSERT INTO public.chapter_notes (
+  chapter_id, mindmap_json, sections_json, board_capsule_json, quality_checks_json, status, version
+) VALUES (
+  'bseb-10-san-ch3',
+  $json${
+  "title_hi": "30-सेकंड माइंडमैप: अलसकथा (विद्यापति)",
+  "title_en": "30-Second Mindmap: Alasakatha (Vidyapati)",
+  "read_time_seconds": 30,
+  "central_node": {
+    "id": "san3-root",
+    "label_hi": "अलसकथा (कथा)",
+    "label_en": "Alasakatha — Tale of Sloth",
+    "subtitle_hi": "पीयूषम्-2, पाठ 3 · लेखक: विद्यापति (ग्रन्थ: पुरुषपरीक्षा)",
+    "subtitle_en": "Piyusham-2, Ch 3 · Author: Vidyapati (Purushapariksha)"
+  },
+  "branches": [
+    {
+      "id": "san3-b1",
+      "label_hi": "1. लेखक, ग्रन्थ एवं मुख्य पात्र",
+      "label_en": "1. Author, Source & Key Lead",
+      "color": "#1E3A8A",
+      "children": [
+        {
+          "id": "san3-b1a",
+          "label_hi": "रचयिता: मैथिल कवि विद्यापति | मूल ग्रन्थ: पुरुषपरीक्षा",
+          "label_en": "Maithil poet Vidyapati | Source book: Purushapariksha"
+        },
+        {
+          "id": "san3-b1b",
+          "label_hi": "मुख्य पात्र: मिथिला के दानशील एवं कारुणिक मंत्री \"वीरेश्वर\"",
+          "label_en": "Mithila’s compassionate and charitable minister Vireshvara"
+        }
+      ]
+    },
+    {
+      "id": "san3-b2",
+      "label_hi": "2. समस्या: धूर्तों का प्रवेश",
+      "label_en": "2. The Crisis: Fake Impostors",
+      "color": "#D97706",
+      "children": [
+        {
+          "id": "san3-b2a",
+          "label_hi": "\"सजातीनां सुखं दृष्ट्वा के न धावन्ति जन्तवः\" — मुफ़्त भोजन देख धूर्त आलसी बन गए",
+          "label_en": "Seeing free meals, impostors faked laziness to exploit the shelter"
+        },
+        {
+          "id": "san3-b2b",
+          "label_hi": "असली आलसी बनाम कृत्रिम (धूर्त) आलसी पहचानने हेतु अलसशाला में आग लगाई गई",
+          "label_en": "Officers set the sleeping shelter on fire to expose the fakers"
+        }
+      ]
+    },
+    {
+      "id": "san3-b3",
+      "label_hi": "3. चारों वास्तविक आलसियों के संवाद",
+      "label_en": "3. Dialogues of the 4 True Lazy Men",
+      "color": "#059669",
+      "children": [
+        {
+          "id": "san3-b3a",
+          "label_hi": "1ला: \"अहो कथमयं कोलाहलः\" | 2रा: \"तर्क्यते यदस्मिन् गृहेऽग्निर्लग्नोऽस्ति\"",
+          "label_en": "1st: \"What noise!\" | 2nd: \"Seems fire caught this house\""
+        },
+        {
+          "id": "san3-b3b",
+          "label_hi": "3रा: \"कोऽपि धार्मिको नास्ति य आर्द्रवासोभिः प्रावृणोति\" | 4था: \"अये वाचाल! कति वचनानि...\"",
+          "label_en": "3rd: \"No pious man to cover us?\" | 4th: \"Blabbermouth! Why don’t you stay quiet?\""
+        }
+      ]
+    },
+    {
+      "id": "san3-b4",
+      "label_hi": "4. मुख्य नीति-श्लोक एवं परिणाम",
+      "label_en": "4. Moral Verse & Rescue",
+      "color": "#7C3AED",
+      "children": [
+        {
+          "id": "san3-b4a",
+          "label_hi": "रक्षा सूत्र: स्त्रियों की गति पति, बालकों की गति जननी, आलसियों की गति कारुणिक (दयालु)",
+          "label_en": "Husband protects wife, mother protects child, compassionate alone protects the lazy"
+        },
+        {
+          "id": "san3-b4b",
+          "label_hi": "चारों के केश पकड़कर (चत्वारः पुरुषाः केशेषु गृहीत्वा) बाहर निकाला गया",
+          "label_en": "Guards dragged all 4 out by their hair to save their lives"
+        }
+      ]
+    }
+  ]
+}$json$::jsonb,
+  $json$[
+  {
+    "id": "san3-sec1",
+    "order": 1,
+    "heading_hi": "1. मिथिला के विद्यापति, मंत्री वीरेश्वर और \"कृत्रिम आलसी\" की समस्या",
+    "heading_en": "1. Vidyapati of Mithila, Minister Vireshvara & The Fake-Lazy Problem",
+    "analogy_hi": "आज भी यदि किसी स्थान पर मुफ़्त भोजन और वस्त्र मिलने लगें, तो ज़रूरतमंदों के साथ-साथ बहुत से कामचोर और **बनावटी लोग (धूर्त)** भी लाइन में लग जाते हैं! बिहार के महान कवि **विद्यापति** ने अपनी पुस्तक **पुरुषपरीक्षा** में मिथिला के मंत्री **वीरेश्वर** की इसी समस्या पर एक बेहद मज़ेदार कहानी लिखी — जिसे पढ़कर हँसी भी आती है और आलस्य के बुरे नतीजे भी समझ में आते हैं।",
+    "analogy_en": "Whenever free food is distributed, able-bodied freeloaders often crowd out the truly helpless! Bihar’s beloved poet **Vidyapati** turned this timeless human weakness into a hilarious yet sharp moral story in **Purushapariksha**.",
+    "visual_diagram": {
+      "type": "FLOWCHART",
+      "title_hi": "अलसकथा की संपूर्ण कथा-शृङ्खला",
+      "title_en": "Complete Story Flowchart of Alasakatha",
+      "direction": "TB",
+      "steps": [
+        {
+          "id": "al-1",
+          "label_hi": "1. मंत्री वीरेश्वर का दान",
+          "label_en": "1. Vireshvara’s Charity",
+          "detail_hi": "मिथिला के मंत्री वीरेश्वर प्रतिदिन निर्धनों व आलसियों को इच्छाभर अन्न-वस्त्र देते थे।",
+          "detail_en": "Minister in Mithila daily gave unlimited food and clothes to the helpless.",
+          "accent": "indigo"
+        },
+        {
+          "id": "al-2",
+          "label_hi": "2. धूर्तों (कृत्रिम आलसियों) का प्रवेश",
+          "label_en": "2. Entry of Cunning Impostors",
+          "detail_hi": "बिना मेहनत भोजन देख बड़ी तोंद वाले अनेक धूर्त आलसी बनकर भोजन करने लगे।",
+          "detail_en": "Seeing free meals, lazy-acting frauds entered and caused huge expense.",
+          "accent": "amber"
+        },
+        {
+          "id": "al-3",
+          "label_hi": "3. अलसशाला में अग्नि-परीक्षा",
+          "label_en": "3. Fire Test at the Shelter",
+          "detail_hi": "योग्य नियोगी पुरुषों ने सोए हुए आलसियों के घर में आग लगा दी; सभी धूर्त भाग गए।",
+          "detail_en": "Officials lit the house at night; every faker immediately fled.",
+          "accent": "slate"
+        },
+        {
+          "id": "al-4",
+          "label_hi": "4. केवल 4 वास्तविक आलसी बचे",
+          "label_en": "4. Only 4 Genuine Lazy Men Remained",
+          "detail_hi": "चारों ने आग में भी उठने की बजाय केवल बातें कीं; अंततः केश पकड़कर बचाए गए!",
+          "detail_en": "Too lazy even to flee fire, they argued in bed until dragged out by hair!",
+          "accent": "emerald"
+        }
+      ],
+      "edges": [
+        {
+          "from": "al-1",
+          "to": "al-2",
+          "label_hi": "अपव्यय बढ़ा",
+          "label_en": "Abuse of charity"
+        },
+        {
+          "from": "al-2",
+          "to": "al-3",
+          "label_hi": "परामर्श",
+          "label_en": "Officials plan test"
+        },
+        {
+          "from": "al-3",
+          "to": "al-4",
+          "label_hi": "सच सामने आया",
+          "label_en": "Truth revealed"
+        }
+      ]
+    },
+    "concept_md_hi": "### दो महत्त्वपूर्ण संस्कृत श्लोक (भावार्थ व व्याकरण)\n1. **श्लोक 1 (मनुष्य का प्रथम शत्रु — आलस्य):**\n> **निर्गतः खलु दुर्बुद्धेः... सजातीनां सुखं दृष्ट्वा के न धावन्ति जन्तवः।।**\n- **प्रथम श्लोक — आलस्य से जठराग्नि शांत न होना:** *\"निर्गतः खलु... जठरस्यापि वह्निना न किमपि क्षमते कर्तुम्\"* — आलसी व्यक्ति स्वयं अपनी भूख की आग (पेट भरने) के लिए भी कोई परिश्रम नहीं करता (वह **आलस्य को ही सबसे बड़ा शत्रु** मानता है)।\n\n2. **श्लोक 2 (धूर्तों के प्रवेश पर व्यंग्य):**\n> **स्थितिः सौकर्यमूला हि सर्वेषामपि संहते।**\n> **सजातीनां सुखं दृष्ट्वा के न धावन्ति जन्तवः।।**\n- **भावार्थ:** सुविधाजनक जीवन सबको प्यारा होता है। अपनी ही जाति (मनुष्यों) का सुख देखकर कौन प्राणी उस ओर नहीं दौड़ता? अर्थात् मुफ़्त भोजन देखकर सब धूर्त दौड़ आए!",
+    "concept_md_en": "### Key Verses from the Opening\n- **Vidyapati** characterizes laziness as a disease where a person will not even lift a hand to feed his own stomach.\n- **Satire (*Sajatinam sukham drishtva*):** Comfort attracts everyone; seeing free luxury, impostors disguised themselves as lazy to eat without working.",
+    "exam_tip_hi": "ध्यान रखें: अलसकथा किसकी रचना है? → **विद्यापति** (यह *पुरुषपरीक्षा* का अंश है, न कि हितोपदेश का)! और मंत्री वीरेश्वर कहाँ के थे? → **मिथिला** के!",
+    "exam_tip_en": "Exact MCQ anchors: Author = **Vidyapati**, Book = **Purushapariksha**, Region = **Mithila**, Minister = **Vireshvara**.",
+    "glossary_terms": [
+      {
+        "term_hi": "कारुणिकः (का-रु-णि-कः)",
+        "term_en": "Karunikah",
+        "pronunciation_hi": "कारुणिकः",
+        "definition_hi": "दयालु (दया से भरा हुआ, जैसे वीरेश्वर)।",
+        "definition_en": "Compassionate / kind-hearted."
+      },
+      {
+        "term_hi": "तुन्दपरिमृजाः (तु-न्द-प-रि-मृ-जाः)",
+        "term_en": "Tundaparimrijah",
+        "pronunciation_hi": "तुन्दपरिमृजाः",
+        "definition_hi": "बिना काम किए बड़ा पेट बढ़ाने वाले (धूर्त लोग)।",
+        "definition_en": "Big-bellied freeloaders feeding without effort."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "मिथिला के मंत्री वीरेश्वर का स्वभाव कैसा था?",
+      "q_en": "What was the nature of Minister Vireshvara of Mithila?",
+      "answer_hi": "वे स्वभाव से **दानशील (दानी)** और **कारुणिक (दयालु)** थे।",
+      "answer_en": "He was **charitable (Danashila)** and **compassionate (Karunika)**."
+    }
+  },
+  {
+    "id": "san3-sec2",
+    "order": 2,
+    "heading_hi": "2. अलसशाला में अग्निकाण्ड एवं चारों आलसियों के वास्तविक संवाद (क्रम सहित)",
+    "heading_en": "2. The Fire Test & Exact Sequence of the 4 Lazy Men’s Dialogues",
+    "analogy_hi": "जरा कल्पना कीजिए: घर में चारों तरफ आग की लपटें उठ रही हैं, धुआँ भर गया है, सब भाग गए — पर चार महा-आलसी बिस्तर पर वस्त्र ओढ़े लेटे-लेटे आपस में ज्ञान बाँट रहे हैं! बिहार बोर्ड में **हर साल** पूछा जाता है कि **पहले, दूसरे, तीसरे और चौथे आलसी ने क्रमशः क्या कहा?** नीचे का क्रम पक्का कर लें!",
+    "analogy_en": "Imagine flames licking the roof while 4 extreme slackers refuse to get out of bed and merely comment on the noise! BSEB repeatedly asks what the **1st, 2nd, 3rd, and 4th man** each spoke in exact order.",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "चारों वास्तविक आलसियों के संस्कृत संवाद (क्रम कभी न बदलें!)",
+      "title_en": "Exact Order of Dialogues of the Four Lazy Men (BSEB Guaranteed)",
+      "headers_hi": [
+        "क्रम",
+        "संस्कृत संवाद",
+        "हिंदी अर्थ व मनोदशा"
+      ],
+      "headers_en": [
+        "Order",
+        "Original Sanskrit Line",
+        "Meaning & Attitude"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "प्रथम आलसी",
+            "\"अहो कथमयं कोलाहलः?\"",
+            "अरे! यह शोरगुल कैसा हो रहा है? (कपड़े से मुँह ढककर बोला)"
+          ],
+          "cells_en": [
+            "1st Man",
+            "\"Aho kathamayam kolahalah?\"",
+            "Oh, what is all this commotion about? (face covered)"
+          ]
+        },
+        {
+          "cells_hi": [
+            "द्वितीय आलसी",
+            "\"तर्क्यते यदस्मिन् गृहेऽग्निर्लग्नोऽस्ति।\"",
+            "लगता है कि इस घर में आग लग गई है।"
+          ],
+          "cells_en": [
+            "2nd Man",
+            "\"Tarkyate yadasmin grihe-gnirlagno-sti\"",
+            "I suspect this house has caught fire."
+          ]
+        },
+        {
+          "cells_hi": [
+            "तृतीय आलसी",
+            "\"कोऽपि तथा धार्मिको नास्ति य इदानीं जलाद्रैर्वासोभिः अस्मान् प्रावृणोति?\"",
+            "कोई ऐसा धर्मात्मा नहीं जो भीगे कपड़े से हमें ढक दे?"
+          ],
+          "cells_en": [
+            "3rd Man",
+            "\"Kopi dharmiko nasti...\"",
+            "Is there no pious man to cover us with wet blankets?"
+          ]
+        },
+        {
+          "cells_hi": [
+            "चतुर्थ आलसी",
+            "\"अये वाचाल! कति वचनानि वक्तुं शक्नुथ? तूष्णीं कथं न तिष्ठथ?\"",
+            "अरे बातूनी! कितना बक-बक करते हो? चुप क्यों नहीं रहते!"
+          ],
+          "cells_en": [
+            "4th Man",
+            "\"Aye vachala! Kati vachanani...\"",
+            "Oh chatterbox! Why can you not stay quiet?"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### आग लगाने और बचाने का प्रसंग (पूरी सच्चाई)\n- जब धूर्त आलसी अत्यधिक अन्न खाने लगे, तब अलसशाला के **नियोगी पुरुषों (कर्मचारियों)** ने परामर्श किया कि बुद्धि के द्वारा परीक्षा ली जाए।\n- रात्रि में जब सब सोए हुए थे, तब **अलसशाला में आग लगा दी गई**।\n- गृहलग्नप्रवृद्धमग्निं दृष्ट्वा **सर्वे धूर्ताः पलायिताः** (आग को बढ़ते देख सारे नकली आलसी/धूर्त भाग निकले, फिर थोड़े आलसी भी भाग गए)।\n- केवल **चार पुरुष** वहीं सोए रहे और परस्पर संवाद करने लगे।\n- जब आग की लपटें उनके ऊपर गिरने वाली थीं, तब भयभीत नियोगी पुरुषों ने दया कर **चारों के केश (बाल) पकड़कर** उन्हें बाहर खींचकर बचाया!",
+    "concept_md_en": "### How the Test Unfolded\n- Seeing excessive expenditure on impostors, the shelter’s **officials (*Niyogipurushah*)** decided to test who was genuinely helpless.\n- They set fire to the *Alasashala* while everyone slept. All cunning fakes (*dhurtah*) fled immediately, leaving only **4 real lazy men** exchanging witty excuses until guards dragged them out by their **hair (*kesheshu grihitva*)**.",
+    "exam_tip_hi": "याद करने का कोड: **1 = कोलाहल, 2 = आग लगी, 3 = धर्मात्मा (भीगा कपड़ा), 4 = अरे वाचाल चुप रह!**",
+    "exam_tip_en": "Quick sequence key: **1st = Noise -> 2nd = Fire -> 3rd = Wet blanket -> 4th = Shut up, chatterbox!**",
+    "glossary_terms": [
+      {
+        "term_hi": "प्रावृणोति (प्रा-वृ-णो-ति)",
+        "term_en": "Pravrinoti",
+        "pronunciation_hi": "प्रावृणोति",
+        "definition_hi": "ढकता है / उढ़ाता है।",
+        "definition_en": "Covers / wraps around."
+      },
+      {
+        "term_hi": "वाचालः (वा-चा-लः)",
+        "term_en": "Vachalah",
+        "pronunciation_hi": "वाचालः",
+        "definition_hi": "बहुत अधिक बोलने वाला / बातूनी।",
+        "definition_en": "Talkative person / chatterbox."
+      },
+      {
+        "term_hi": "तूष्णीम् (तू-ष्णी-म्)",
+        "term_en": "Tushnim",
+        "pronunciation_hi": "तूष्णीम्",
+        "definition_hi": "चुपचाप / मौन (अव्यय)।",
+        "definition_en": "Silently, quietly."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "आग लगने पर चार आलसियों को किस प्रकार बाहर निकाला गया?",
+      "q_en": "How were the 4 lazy men rescued from the burning shelter?",
+      "answer_hi": "नियोगी पुरुषों ने **उन चारों के केश (बाल) पकड़कर (केशेषु गृहीत्वा)** बाहर निकाला।",
+      "answer_en": "Officials pulled them out by **grabbing their hair (kesheshu grihitva)**."
+    }
+  },
+  {
+    "id": "san3-sec3",
+    "order": 3,
+    "heading_hi": "3. निष्कर्ष श्लोक (कारुणिक का महत्व) एवं जीवन की सीख",
+    "heading_en": "3. Concluding Ethical Verse & Real-Life Moral of Alasakatha",
+    "analogy_hi": "विद्यापति की कहानी हँसाती ज़रूर है, पर इसका अंतिम श्लोक दिल को छू जाता है: *\"जैसे संकट में पत्नी का रक्षक पति होता है और अबोध शिशु की रक्षक माँ होती है, वैसे ही असहाय आलसी व्यक्ति का रक्षक इस दुनिया में किसी **दयालु (कारुणिक)** मनुष्य के सिवा कोई नहीं होता!\"* पर छात्र के रूप में हमारे लिए शिक्षा यह है कि हमें आलस्य छोड़कर परिश्रमी बनना चाहिए।",
+    "analogy_en": "Vidyapati closes with a famous verse on social compassion alongside a personal warning for youth: never let laziness destroy your own potential.",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "अंतिम श्लोक के अनुसार किसकी गति (रक्षक) कौन है?",
+      "title_en": "Protectors Listed in Vidyapati’s Concluding Verse",
+      "headers_hi": [
+        "संकटग्रस्त वर्ग",
+        "रक्षक / गति (संस्कृत पद)",
+        "अर्थ"
+      ],
+      "headers_en": [
+        "Group",
+        "Guardian / Refuge",
+        "Meaning"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "स्त्रीणाम् (स्त्रियों की)",
+            "पतिरेव गतिः (पतिः + एव)",
+            "पति ही गति / सहारा है"
+          ],
+          "cells_en": [
+            "Women (Strinam)",
+            "Patireva gatih",
+            "Husband / partner"
+          ]
+        },
+        {
+          "cells_hi": [
+            "बालानाम् (बालकों की)",
+            "जननी गतिः",
+            "माँ ही सहारा है"
+          ],
+          "cells_en": [
+            "Children (Balanam)",
+            "Janani gatih",
+            "Mother"
+          ]
+        },
+        {
+          "cells_hi": [
+            "अलसानाम् (आलसियों की)",
+            "कारुणिकं विना काचित् न",
+            "संसार में दयालु व्यक्ति के बिना कोई नहीं"
+          ],
+          "cells_en": [
+            "Helpless/Lazy (Alasanam)",
+            "Karunikam vina nasti",
+            "Only a compassionate soul"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### पाठ का निष्कर्ष श्लोक\n> **पतिरेव गतिः स्त्रीणां बालानां जननी गतिः।**\n> **नालसानां गतिः काचिल्लोके कारुणिकं विना।।**\n- **पदच्छेद:** **पतिः + एव** गतिः स्त्रीणां बालानां जननी गतिः। **न + अलसानाम्** गतिः **काचित् + लोके** कारुणिकं विना।\n- **भावार्थ:** स्त्रियों की गति (रक्षक) पति है, बच्चों की रक्षक माँ होती है, किन्तु इस संसार में आलसियों की गति किसी **कारुणिक (दयालु)** व्यक्ति के बिना कोई नहीं होती।\n- इसके पश्चात् मंत्री वीरेश्वर ने उन चारों आलसियों को पहले से भी अधिक वस्तुएँ दिलवाईं — **ततोऽधिकतरं वस्तु मन्त्री दापयामास**!",
+    "concept_md_en": "### Concluding Verse\n- *Patireva gatih strinam balanam janani gatih. Nalasanam gatih kachilloke karunikam vina.* — Afterward, seeing their genuine helplessness, Minister Vireshvara ordered even more provisions for the four men.",
+    "exam_tip_hi": "सबसे ज्यादा पूछा जाने वाला श्लोक-रिक्त-स्थान: **बालानां ____ गतिः?** → **जननी** (माता), **स्त्रीणां ____ गतिः?** → **पतिः**, **अलसानां गतिः ____?** → **कारुणिकः**!",
+    "exam_tip_en": "Triple MCQ lock: Women -> **Patih**, Children -> **Janani**, Helpless/Lazy -> **Karunikah**!",
+    "glossary_terms": [
+      {
+        "term_hi": "पलायिताः (प-ला-यि-ताः)",
+        "term_en": "Palayitah",
+        "pronunciation_hi": "पलायिताः",
+        "definition_hi": "भाग गए (सभी धूर्त आग देखकर भाग गए)।",
+        "definition_en": "Fled / ran away."
+      },
+      {
+        "term_hi": "दापयामास (दा-प-या-मा-स)",
+        "term_en": "Dapayamasa",
+        "pronunciation_hi": "दापयामास",
+        "definition_hi": "दिलवाया (लिट् लकार, प्रेरणार्थक क्रिया)।",
+        "definition_en": "Caused to be given / provided."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "संसार में बच्चों का रक्षक (गति) कौन होती है?",
+      "q_en": "Who is the guardian/refuge of children according to the verse?",
+      "answer_hi": "**जननी (माता)** — *बालानां जननी गतिः*।",
+      "answer_en": "**Janani (Mother)** — *Balanam janani gatih*."
+    }
+  },
+  {
+    "id": "san3-sec4",
+    "order": 4,
+    "heading_hi": "4. अलसकथा संधि-विच्छेद, प्रत्यय और 2-अंकीय बोर्ड उत्तर",
+    "heading_en": "4. Key Sandhi/Grammar & 2-Mark Board Answer Mastery",
+    "analogy_hi": "परीक्षा में \"कृत्रिम आलसी कैसे पहचाने गए?\" या \"आलसियों को आग से कैसे बचाया गया?\" — इन प्रश्नों का उत्तर 3–4 सटीक वाक्यों में लिखना सीखें ताकि हर प्रश्न पर 2 में से 2 अंक मिलें!",
+    "analogy_en": "Crisp 3-sentence Hindi answers covering *why fire was set*, *who fled*, and *how the 4 were pulled out* guarantee full marks.",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "अलसकथा के प्रमुख संधि, समास एवं शब्द-रूप",
+      "title_en": "Important Grammar Items from Alasakatha",
+      "headers_hi": [
+        "पद",
+        "विच्छेद / विग्रह",
+        "व्याकरण नाम"
+      ],
+      "headers_en": [
+        "Word",
+        "Split / Analysis",
+        "Grammar Rule"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "पतिरेव",
+            "पतिः + एव",
+            "विसर्ग संधि (रत्व संधि — ः का र्)"
+          ],
+          "cells_en": [
+            "Patireva",
+            "Patih + eva",
+            "Visarga Ratva Sandhi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "नालसानाम्",
+            "न + अलसानाम्",
+            "दीर्घ स्वर संधि + नञ् समास"
+          ],
+          "cells_en": [
+            "Nalasanam",
+            "Na + alasanam",
+            "Dirgha Sandhi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "काचिल्लोके",
+            "काचित् + लोके",
+            "तोरलि (परसवर्ण) व्यंजन संधि"
+          ],
+          "cells_en": [
+            "Kachilloke",
+            "Kachit + loke",
+            "Torli Vyanjana Sandhi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "ततोऽधिकतरम्",
+            "ततः + अधिकतरम्",
+            "विसर्ग + पूर्वरूप संधि"
+          ],
+          "cells_en": [
+            "Tato-dhikataram",
+            "Tatah + adhikataram",
+            "Visarga + Purvarupa"
+          ]
+        },
+        {
+          "cells_hi": [
+            "गृहीत्वा / पलायितः",
+            "ग्रह्+क्त्वा / परा+अय्+क्त",
+            "क्त्वा व क्त प्रत्यय"
+          ],
+          "cells_en": [
+            "Grihitva / Palayitah",
+            "grah+ktva / pra+ay+kta",
+            "Ktva & Kta suffixes"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### 2-अंकीय मॉडल उत्तर (BSEB PYQ)\n- **प्रश्न: अलसशाला में आग क्यों लगाई गई थी?**\n  - **उत्तर:** मिथिला के मंत्री वीरेश्वर की अलसशाला में मुफ़्त भोजन व वस्त्र का लोभ देख अनेक **धूर्त (बनावटी आलसी)** भी आकर खाने लगे थे, जिससे राजकोष का अपव्यय बढ़ गया। अतः **असली और नकली आलसियों की परीक्षा लेने** के लिए नियोगी पुरुषों ने रात्रि में अलसशाला में आग लगा दी। आग लगते ही सारे धूर्त भाग गए और केवल **4 असली आलसी** सोए रह गए।",
+    "concept_md_en": "### 2-Mark Model Answer Highlights\n- State clearly: Cunning freeloaders (*kritrima alasa / dhurtah*) caused excessive expense -> officials lit the house at night as a test -> impostors fled -> 4 genuine lazy men stayed back.",
+    "exam_tip_hi": "सावधानी: **आग मंत्री वीरेश्वर ने नहीं, बल्कि अलसशाला के नियोगी पुरुषों (कर्मचारियों) ने आपसी परामर्श से लगाई थी!** यह बहुत प्रसिद्ध MCQ फँसाव है!",
+    "exam_tip_en": "Common exam trap: The fire was NOT lit by Vireshvara personally — it was lit by **Niyogipurushah** (shelter officials)!",
+    "glossary_terms": [
+      {
+        "term_hi": "अलसशाला (अ-ल-स-शा-ला)",
+        "term_en": "Alasashala",
+        "pronunciation_hi": "अलसशाला",
+        "definition_hi": "आलसियों के रहने व भोजन का भवन।",
+        "definition_en": "Shelter home built for the helpless/lazy."
+      },
+      {
+        "term_hi": "नियोगिपुरुषाः (नि-यो-गि-पु-रु-षाः)",
+        "term_en": "Niyogipurushah",
+        "pronunciation_hi": "नियोगिपुरुषाः",
+        "definition_hi": "अलसशाला के देखरेख करने वाले कर्मचारी/अधिकारी।",
+        "definition_en": "Appointed shelter officials/administrators."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "अलसशाला में आग किसने लगाई थी — वीरेश्वर ने या नियोगी पुरुषों ने?",
+      "q_en": "Who set fire to the Alasashala — Vireshvara or the officials (Niyogipurushas)?",
+      "answer_hi": "अलसशाला के **नियोगी पुरुषों (अधिकारियों)** ने परामर्श कर आग लगाई थी।",
+      "answer_en": "The **shelter officials (Niyogipurushas)** set the fire after consulting one another."
+    }
+  }
+]$json$::jsonb,
+  $json${
+  "important_formulas": [],
+  "key_dates_or_facts": [
+    {
+      "tag": "लेखक व ग्रन्थ",
+      "fact_hi": "मैथिल कवि विद्यापति कृत \"पुरुषपरीक्षा\" (कथात्मक ग्रन्थ) से संकलित।",
+      "fact_en": "By Vidyapati, from Purushapariksha."
+    },
+    {
+      "tag": "प्रमुख पात्र",
+      "fact_hi": "मिथिला का मंत्री वीरेश्वर (स्वभाव: दानशील और कारुणिक)।",
+      "fact_en": "Minister Vireshvara of Mithila (charitable & compassionate)."
+    },
+    {
+      "tag": "मुख्य शिक्षा",
+      "fact_hi": "आलस्य को सबसे बड़ा शत्रु (रिपु) माना गया है।",
+      "fact_en": "Laziness is portrayed as a man’s worst enemy."
+    },
+    {
+      "tag": "परीक्षा घटना",
+      "fact_hi": "नियोगी पुरुषों ने अलसशाला में आग लगाई → सभी धूर्त भागे → 4 असली आलसी बचे।",
+      "fact_en": "Officials lit fire -> impostors fled -> 4 real lazy men stayed."
+    },
+    {
+      "tag": "चार संवाद क्रम",
+      "fact_hi": "1. कोलाहल → 2. आग लगी → 3. कोई धर्मात्मा कपड़ा डाले → 4. अरे वाचाल चुप रह!",
+      "fact_en": "1. Noise -> 2. Fire -> 3. Wet cloth -> 4. Stay quiet!"
+    },
+    {
+      "tag": "बचाव तरीका",
+      "fact_hi": "चारों के केश पकड़कर (केशेषु गृहीत्वा) बाहर खींचा गया।",
+      "fact_en": "Dragged out by their hair to safety."
+    }
+  ],
+  "common_bseb_mistakes": [
+    {
+      "mistake_hi": "यह लिख देना कि \"मंत्री वीरेश्वर ने गुस्से में आग लगाई\"।",
+      "mistake_en": "Writing that Minister Vireshvara personally set the fire.",
+      "fix_hi": "सही तथ्य: **नियोगी पुरुषों** ने आलसियों की परीक्षा हेतु आग लगाई; वीरेश्वर ने तो बाद में उन्हें और दान दिलवाया!",
+      "fix_en": "Officials (*Niyogipurushah*) lit the fire to test them; Vireshvara rewarded the 4 afterward."
+    },
+    {
+      "mistake_hi": "तीसरे और चौथे आलसी का संवाद उलटा-सीधा लिख देना।",
+      "mistake_en": "Mixing up the 3rd and 4th lazy men’s statements.",
+      "fix_hi": "तीसरे ने **\"धर्मात्मा (भीगा कपड़ा)\"** कहा; चौथे ने **\"अरे वाचाल चुप क्यों नहीं रहते\"** कहा!",
+      "fix_en": "3rd wished for a wet cloth; 4th told the others to stop talking!"
+    }
+  ],
+  "high_yield_pyq_topics": [
+    {
+      "topic_hi": "अलसशाला में आग लगाने का कारण व चारों आलसियों के संवाद",
+      "topic_en": "Reason for Fire Test & Four Dialogues",
+      "years": [
+        "2021",
+        "2023",
+        "2024"
+      ],
+      "expected_marks": 2
+    },
+    {
+      "topic_hi": "विद्यापति, पुरुषपरीक्षा और आलसी की रक्षा कौन करता है",
+      "topic_en": "Vidyapati, Purushapariksha & Compassion",
+      "years": [
+        "2020",
+        "2022",
+        "2024"
+      ],
+      "expected_marks": 2
+    }
+  ]
+}$json$::jsonb,
+  $json${"hindi_reviewed":true,"english_reviewed":true,"visuals_count":4,"analogy_count":4,"bseb_pyq_mapped":true,"syllabus_year":"2026-27"}$json$::jsonb,
+  'PUBLISHED',
+  1
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  mindmap_json        = EXCLUDED.mindmap_json,
+  sections_json       = EXCLUDED.sections_json,
+  board_capsule_json  = EXCLUDED.board_capsule_json,
+  quality_checks_json = EXCLUDED.quality_checks_json,
+  status              = EXCLUDED.status,
+  version             = EXCLUDED.version;
+
+INSERT INTO public.lesson_plans (
+  chapter_id, duration_periods, objectives_hi, objectives_en,
+  teaching_steps_json, blackboard_points_json, classroom_activities_json, homework_json, common_student_misconceptions_json
+) VALUES (
+  'bseb-10-san-ch3',
+  2,
+  'छात्र अलसकथा का नाट्य-मंचन कर आलस्य की हानि, चारों आलसियों के क्रमबद्ध संवाद और विद्यापति की नीति-शिक्षा बता सकेंगे।',
+  'Students will dramatize the 4 lazy men’s dialogues, analyze Vidyapati’s satire, and write crisp BSEB 2-mark answers.',
+  $json$[
+  {
+    "period_no": 1,
+    "duration_mins": 40,
+    "phase_hi": "कथा-प्रस्तुति, वीरेश्वर परिचय और \"सजातीनां सुखं दृष्ट्वा\" व्याख्या",
+    "phase_en": "Storytelling Intro, Vireshvara & Satirical Verse",
+    "teacher_action_hi": "बच्चों से पूछें: \"अगर स्कूल में बिना परीक्षा सबको इनाम मिलने लगे तो क्या होगा?\" इसी उदाहरण से धूर्त आलसियों का प्रवेश समझाएँ। विद्यापति व पुरुषपरीक्षा बोर्ड पर लिखें और पतिरेव-बालानां श्लोक का लयबद्ध पाठ कराएँ।",
+    "teacher_action_en": "Engage students with a relatable example of unearned rewards, introduce Vidyapati & Purushapariksha, and recite the concluding ethical shloka.",
+    "student_check_hi": "पूछें: \"बच्चों की गति कौन होती है?\" और \"कृत्रिम आलस क्यों दिखाया गया?\"",
+    "student_check_en": "Ask: Who protects children? Why did impostors fake laziness?"
+  },
+  {
+    "period_no": 2,
+    "duration_mins": 40,
+    "phase_hi": "4-छात्र अभिनय गतिविधि (संवाद क्रम) और 2-अंकीय लेखन",
+    "phase_en": "4-Student Role-Play (Dialogue Order) & Board Writing",
+    "teacher_action_hi": "कक्षा के 4 छात्रों (विशेषकर संकोची छात्रों) को 1, 2, 3, 4 आलसी बनाकर उनके संस्कृत/हिंदी संवाद क्रम से बुलवाएँ। पूरी कक्षा ताली बजाकर क्रम याद करे। अंत में \"आग क्यों लगी?\" प्रश्न पर 3-वाक्य हिंदी उत्तर लिखवाएँ।",
+    "teacher_action_en": "Have 4 shy students enact the 4 lazy men speaking in exact sequence while the class recalls the order. Conclude with a 2-mark written practice.",
+    "student_check_hi": "अचानक किसी छात्र से पूछें: \"तीसरे आलसी ने क्या कहा था?\"",
+    "student_check_en": "Cold-call: \"What did the 3rd lazy man say?\""
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "heading_hi": "ब्लैकबोर्ड अलसकथा सार",
+    "heading_en": "Blackboard Alasakatha Summary",
+    "points_hi": [
+      "लेखक: विद्यापति | ग्रन्थ: पुरुषपरीक्षा | स्थान: मिथिला | मंत्री: वीरेश्वर (दानशील व कारुणिक)",
+      "आग किसने लगाई: नियोगी पुरुषों ने (धूर्तों की पहचान हेतु)",
+      "4 संवाद क्रम: (1) कोलाहल -> (2) घर में आग -> (3) कोई धर्मात्मा भीगा कपड़ा -> (4) अरे वाचाल चुप रह",
+      "श्लोक सूत्र: स्त्रीणां गतिः पतिः | बालानां गतिः जननी | अलसानां गतिः कारुणिकः"
+    ],
+    "points_en": [
+      "Vidyapati | Purushapariksha | Minister Vireshvara of Mithila",
+      "Fire test by Niyogipurushas -> fakes fled -> 4 genuine stayed",
+      "Sequence: Noise -> Fire -> Wet blanket -> Be quiet"
+    ]
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "title_hi": "अलसशाला नाटिका (5-मिनट कक्षा अभिनय)",
+    "title_en": "5-Minute Alasashala Role-Play",
+    "materials_hi": "केवल 4 डेस्क या दरी और 1–4 की संख्या कार्ड",
+    "materials_en": "4 benches and numbered slips 1–4",
+    "steps_hi": "4 छात्र क्रमशः 1 से 4 तक के आलसियों का संवाद अभिनय सहित बोलें; एक छात्र नियोगी पुरुष बनकर प्रश्न पूछे।",
+    "steps_en": "4 students enact the 4 characters in turn while 1 student plays the questioning official."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "level": "FOUNDATION",
+    "task_hi": "चारों आलसियों के संस्कृत संवाद और उनके हिंदी अर्थ क्रम से कॉपी में लिखें।",
+    "task_en": "Copy all 4 lazy men’s dialogues in order with Hindi meanings."
+  },
+  {
+    "level": "BOARD",
+    "task_hi": "\"अलसशाला में आग क्यों लगाई गई?\" और \"आलसियों की रक्षा कौन करता है?\" दोनों के 2-अंकीय उत्तर लिखें।",
+    "task_en": "Write 2-mark Hindi answers on why the fire was set and who protects the helpless."
+  },
+  {
+    "level": "CHALLENGE",
+    "task_hi": "\"आलस्य मनुष्य का सबसे बड़ा शत्रु है\" — इस विषय पर विद्यापति की कथा से उदाहरण देते हुए 6 वाक्य लिखें।",
+    "task_en": "Write 6 sentences explaining why laziness is humanity’s greatest enemy using this tale."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "misconception_hi": "छात्र मानते हैं कि धूर्त आलसी भी आग में रुक गए थे।",
+    "misconception_en": "Students think the impostors also stayed in the fire.",
+    "correction_hi": "स्पष्ट बताएँ: आग की लपटें देख **सभी धूर्त पहले ही भाग निकले (सर्वे धूर्ताः पलायिताः)**; केवल 4 सच्चे आलसी रुके।",
+    "correction_en": "Clarify: Every impostor fled at the first sign of flames; only the 4 real slackers remained."
+  }
+]$json$::jsonb
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  duration_periods                   = EXCLUDED.duration_periods,
+  objectives_hi                      = EXCLUDED.objectives_hi,
+  objectives_en                      = EXCLUDED.objectives_en,
+  teaching_steps_json                = EXCLUDED.teaching_steps_json,
+  blackboard_points_json             = EXCLUDED.blackboard_points_json,
+  classroom_activities_json          = EXCLUDED.classroom_activities_json,
+  homework_json                      = EXCLUDED.homework_json,
+  common_student_misconceptions_json = EXCLUDED.common_student_misconceptions_json;
+
+INSERT INTO public.questions (
+  id, subject_id, chapter_id, topic_tag, bank_pool, question_type, difficulty_tier, exam_year_tag,
+  q_hi, q_en, options_json, correct_option, clue_hi, clue_en, explanation_hi, explanation_en,
+  model_answer_hi, model_answer_en, memory_cues_json, marking_scheme_json, visual_asset_json, is_published
+) VALUES
+  (
+    '10000008-0003-4000-8000-000000000001', 'bseb-10-sil-san', 'bseb-10-san-ch3', 'लेखक व ग्रन्थ', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', 'BSEB 2023',
+    'अलसकथा के लेखक, मूल ग्रन्थ और मंत्री का नाम बताइए।',
+    'Name the author, source book, and minister in Alasakatha.',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "\"अलसकथा\" किसने लिखी, किस पुस्तक से ली गई है, और मिथिला के मंत्री कौन थे?",
+  "front_en": "Who wrote Alasakatha, from which book, and who is the Mithila minister?",
+  "back_hi": "रचयिता: मैथिल कवि विद्यापति · मूल ग्रन्थ: पुरुषपरीक्षा · मिथिला के मंत्री: वीरेश्वर (दानशील व कारुणिक)।",
+  "back_en": "Author: Vidyapati · Book: Purushapariksha · Minister: Vireshvara of Mithila.",
+  "pronunciation_hi": "वि-द्या-प-ति · पु-रु-ष-प-री-क्षा · वी-रे-श्व-र",
+  "mnemonic_hi": "वि-पु-वी: विद्यापति → पुरुषपरीक्षा → वीरेश्वर!",
+  "mnemonic_en": "Hook: Vidyapati -> Purushapariksha -> Vireshvara!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0003-4000-8000-000000000002', 'bseb-10-sil-san', 'bseb-10-san-ch3', 'नीति श्लोक शब्दावली', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', NULL,
+    'कारुणिकः, वाचालः और तूष्णीम् का अर्थ क्या है?',
+    'What do Karunikah, Vachalah, and Tushnim mean?',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "\"कारुणिकः\", \"वाचालः\" और \"तूष्णीम्\" पदों का हिंदी व अंग्रेज़ी अर्थ बताइए।",
+  "front_en": "Define Karunikah, Vachalah, and Tushnim.",
+  "back_hi": "कारुणिकः = दयालु (रक्षक) · वाचालः = बहुत बोलने वाला (बातूनी) · तूष्णीम् = चुपचाप / मौन।",
+  "back_en": "Karunikah = compassionate · Vachalah = talkative · Tushnim = silently.",
+  "pronunciation_hi": "का-रु-णि-कः · वा-चा-लः · तू-ष्णी-म्",
+  "mnemonic_hi": "चौथा आलसी तीसरे से बोला: \"अये वाचाल! तूष्णीं कथं न तिष्ठथ?\" (अरे बातूनी, चुप क्यों नहीं रहते)!",
+  "mnemonic_en": "The 4th lazy man shouted both words: \"Vachala! Why aren’t you tushnim (quiet)?\""
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0003-4000-8000-000000000003', 'bseb-10-sil-san', 'bseb-10-san-ch3', 'संवाद एवं रक्षक मिलान', 'PRACTICE', 'MATCH_PAIRS', 'FOUNDATION', 'BSEB 2024',
+    'प्रत्येक आलसी/वर्ग को उसके सही कथन या रक्षक से मिलाएँ:',
+    'Match each speaker/group with its exact statement or guardian:',
+    NULL, NULL,
+    'कोलाहल, आग, भीगा कपड़ा और वाचाल क्रम मिलाएँ।', 'Match 1st, 2nd, 3rd, and 4th man accurately.',
+    '1ला = कोलाहल, 2रा = आग लगी, 3रा = धार्मिक जो भीगे वस्त्र से ढके, 4था = अरे वाचाल चुप रह!', 'Exact order matches Vidyapati’s text 1-2-3-4.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "MATCH_PAIRS",
+  "instruction_hi": "चारों आलसियों के कथन मिलाएँ",
+  "instruction_en": "Match the 4 lazy men to their dialogues",
+  "pairs": [
+    {
+      "id": "s3-m1",
+      "left_hi": "प्रथमः पुरुषः (1ला)",
+      "left_en": "1st Lazy Man",
+      "right_hi": "अहो कथमयं कोलाहलः? (यह शोर कैसा?)",
+      "right_en": "What is this noise?"
+    },
+    {
+      "id": "s3-m2",
+      "left_hi": "द्वितीयः पुरुषः (2रा)",
+      "left_en": "2nd Lazy Man",
+      "right_hi": "तर्क्यते गृहेऽग्निर्लग्नोऽस्ति (लगता है आग लगी)",
+      "right_en": "I think the house is on fire"
+    },
+    {
+      "id": "s3-m3",
+      "left_hi": "तृतीयः पुरुषः (3रा)",
+      "left_en": "3rd Lazy Man",
+      "right_hi": "कोई धर्मात्मा भीगे वस्त्र से ढक दे",
+      "right_en": "No pious soul to bring wet cloth?"
+    },
+    {
+      "id": "s3-m4",
+      "left_hi": "चतुर्थः पुरुषः (4था)",
+      "left_en": "4th Lazy Man",
+      "right_hi": "अये वाचाल! तूष्णीं कथं न तिष्ठथ?",
+      "right_en": "O chatterbox, why not stay quiet?"
+    }
+  ]
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0003-4000-8000-000000000004', 'bseb-10-sil-san', 'bseb-10-san-ch3', 'श्लोक निर्माण 1', 'PRACTICE', 'SENTENCE_BUILDER', 'FOUNDATION', 'BSEB 2023',
+    'प्रसिद्ध श्लोकांश बनाएँ: "स्त्रियों की गति पति है और बच्चों की गति माता होती है।"',
+    'Build the Sanskrit maxim: "A woman’s refuge is her husband and a child’s refuge is its mother."',
+    NULL, NULL,
+    'पहले "पतिः एव गतिः स्त्रीणां", फिर "बालानां जननी गतिः" जोड़ें।', 'Start with "पतिः एव गतिः स्त्रीणां" followed by "बालानां जननी गतिः".',
+    'मूल पद्य: "पतिः एव गतिः स्त्रीणां बालानां जननी गतिः" (संधि रूप: पतिरेव)।', 'Exact line: "पतिः एव गतिः स्त्रीणां बालानां जननी गतिः".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "स्त्रियों की गति (रक्षक) पति है और बालकों की गति जननी (माँ) है।",
+  "prompt_en": "Assemble the first half of Vidyapati’s closing ethical verse",
+  "grammar_formula": "कर्ता (पतिः एव) + गतिः + षष्ठी (स्त्रीणाम्) | षष्ठी (बालानाम्) + जननी + गतिः",
+  "tokens": [
+    "पतिः",
+    "एव",
+    "गतिः",
+    "स्त्रीणां",
+    "बालानां",
+    "जननी",
+    "गतिः"
+  ],
+  "distractors": [
+    "पिता",
+    "शत्रुः"
+  ],
+  "correct_sentence": "पतिः एव गतिः स्त्रीणां बालानां जननी गतिः",
+  "pronunciation_hi": "प-ति-रे-व ग-तिः स्त्री-णां बा-ला-नां ज-न-नी ग-तिः"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0003-4000-8000-000000000005', 'bseb-10-sil-san', 'bseb-10-san-ch3', 'कथा वाक्य निर्माण 2', 'PRACTICE', 'SENTENCE_BUILDER', 'BOARD', NULL,
+    'सही संस्कृत वाक्य सजाएँ: "आलसी अपनी भूख की आग से भी कोई काम करने में समर्थ नहीं होता।"',
+    'Assemble the Sanskrit sentence about मंत्री वीरेश्वर: "In Mithila lived a minister named Vireshvara."',
+    NULL, NULL,
+    '"आसीत् मिथिलायां" से शुरू कर मंत्री का नाम और स्वभाव क्रमशः रखें।', 'Place "आसीत् मिथिलायां वीरेश्वरो नाम मन्त्री" in exact textbook order.',
+    'अलसकथा की प्रसिद्ध आरम्भिक पंक्ति: "आसीत् मिथिलायां वीरेश्वरो नाम मन्त्री"।', 'Opening line of the story: "आसीत् मिथिलायां वीरेश्वरो नाम मन्त्री".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "मिथिला में वीरेश्वर नामक मंत्री थे।",
+  "prompt_en": "Arrange the opening Sanskrit sentence introducing Minister Vireshvara",
+  "grammar_formula": "क्रिया (आसीत्) + सप्तमी (मिथिलायाम्) + नाम-अव्यय + कर्ता (मन्त्री)",
+  "tokens": [
+    "आसीत्",
+    "मिथिलायां",
+    "वीरेश्वरो",
+    "नाम",
+    "मन्त्री"
+  ],
+  "distractors": [
+    "मगधे",
+    "राजा"
+  ],
+  "correct_sentence": "आसीत् मिथिलायां वीरेश्वरो नाम मन्त्री",
+  "pronunciation_hi": "आ-सी-त् मि-थि-ला-यां वी-रे-श्व-रो ना-म म-न्त्री"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0003-4000-8000-000000000006', 'bseb-10-sil-san', 'bseb-10-san-ch3', 'कथा-परीक्षा परिस्थिति', 'PRACTICE', 'SCENARIO_LAB', 'BOARD', 'BSEB 2024',
+    'अलसशाला के नियोगी पुरुषों की जगह यदि आप होते, तो धूर्तों को निकालने के लिए पाठ में अपनाई गई सही युक्ति क्या थी?',
+    'Which exact intelligence test did the shelter officials apply to separate fake lazy men from genuine ones?',
+    NULL, NULL,
+    'नियोगी पुरुषों ने रात्रि में सोए हुए आलसियों की परीक्षा कैसे ली?', 'Recall what the officials did while everyone was asleep at night.',
+    'जब सभी आलसी सो रहे थे, तब नियोगी पुरुषों ने अलसशाला में आग लगा दी — जिससे सारे नकली/धूर्त आलसी भाग निकले।', 'Setting fire to the shelter while they slept instantly exposed every impostor.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SCENARIO_LAB",
+  "variant": "PICTURE_GRAMMAR",
+  "scene_title_hi": "अलसशाला में न्यायिक परीक्षा: धूर्तों बनाम वास्तविक आलसियों की पहचान",
+  "scene_title_en": "Shelter Officials’ Dilemma: Separating Impostors from Genuine Slackers",
+  "prompt_hi": "अलसशाला के खर्च को अनावश्यक बढ़ने से रोकने के लिए नियोगी पुरुषों ने क्या कदम उठाया?",
+  "prompt_en": "Select the exact test performed by the Niyogipurushas in Alasakatha:",
+  "scene_diagram": null,
+  "choices": [
+    {
+      "id": "c1",
+      "icon": "ListOrdered",
+      "label_hi": "सभी आलसियों से कठिन व्याकरण की लिखित परीक्षा ली और फेल होने पर निकाल दिया।",
+      "label_en": "Gave everyone a written grammar test."
+    },
+    {
+      "id": "c2",
+      "icon": "MessageSquare",
+      "label_hi": "भोजन पूरी तरह बंद करके अलसशाला पर स्थायी ताला लगा दिया।",
+      "label_en": "Shut down food and locked the shelter permanently."
+    },
+    {
+      "id": "c3",
+      "icon": "Sparkles",
+      "label_hi": "रात्रि में सोए आलसियों के घर (अलसशाला) में आग लगाकर वास्तविक आलसियों की परीक्षा ली।",
+      "label_en": "Lit the shelter at night while everyone slept; all impostors fled while the 4 true lazy men remained."
+    },
+    {
+      "id": "c4",
+      "icon": "Type",
+      "label_hi": "मंत्री वीरेश्वर से कहकर राज्य से बाहर जाने का आदेश जारी करवाया।",
+      "label_en": "Ordered banishment from Mithila."
+    }
+  ],
+  "correct_choice_id": "c3"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0003-4000-8000-000000000007', 'bseb-10-sil-san', 'bseb-10-san-ch3', 'कथा व लेखक MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2023',
+    '"अलसकथा" पाठ के रचयिता कौन हैं?',
+    'Who is the author of "Alasakatha"?',
+    $json$[{"key":"A","text_hi":"कालिदास","text_en":"Kalidasa"},{"key":"B","text_hi":"विष्णु शर्मा","text_en":"Vishnu Sharma"},{"key":"C","text_hi":"नारायण पण्डित","text_en":"Narayana Pandita"},{"key":"D","text_hi":"विद्यापति","text_en":"Vidyapati"}]$json$::jsonb, 'D',
+    'मिथिला के सुप्रसिद्ध कवि जिन्होंने "पुरुषपरीक्षा" की रचना की।', 'The celebrated poet of Mithila who wrote Purushapariksha.',
+    'अलसकथा लोकप्रिय मैथिल कवि **विद्यापति** द्वारा रचित "पुरुषपरीक्षा" नामक कथाग्रन्थ से संकलित है।', 'Vidyapati authored Alasakatha inside his Purushapariksha.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0003-4000-8000-000000000008', 'bseb-10-sil-san', 'bseb-10-san-ch3', 'मूल ग्रन्थ MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2022',
+    'वीरेश्वर नाम के मंत्री कहाँ रहते थे?',
+    'Where did Minister Vireshvara serve?',
+    $json$[{"key":"A","text_hi":"मगध में","text_en":"In Magadha"},{"key":"B","text_hi":"पाटलिपुत्र में","text_en":"In Pataliputra"},{"key":"C","text_hi":"मिथिला में","text_en":"In Mithila"},{"key":"D","text_hi":"अयोध्या में","text_en":"In Ayodhya"}]$json$::jsonb, 'C',
+    '"आसीत् मिथिलायां वीरेश्वरो नाम मन्त्री"।', 'Recall the opening phrase naming Vireshvara’s region.',
+    'वीरेश्वर **मिथिला** के दानशील और दयालु मंत्री थे।', 'Vireshvara was a minister in Mithila.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0003-4000-8000-000000000009', 'bseb-10-sil-san', 'bseb-10-san-ch3', 'आलसियों की संख्या MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2024',
+    'अलसशाला में आग लगने पर भी कितने वास्तविक आलसी नहीं भागे?',
+    'How many genuine lazy men stayed inside even after the shelter caught fire?',
+    $json$[{"key":"A","text_hi":"दो","text_en":"Two"},{"key":"B","text_hi":"चार","text_en":"Four"},{"key":"C","text_hi":"छह","text_en":"Six"},{"key":"D","text_hi":"आठ","text_en":"Eight"}]$json$::jsonb, 'B',
+    '"चत्वारः पुरुषाः तत्रैव सुप्ताः परस्परमालपन्ति"।', '"Chatvarah purushah..." in the text.',
+    'सभी धूर्तों के भाग जाने के बाद केवल **चार (चत्वारः)** वास्तविक आलसी वहीं सोए रहे।', 'Only four (Chatvarah) truly lazy men remained inside.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0003-4000-8000-000000000010', 'bseb-10-sil-san', 'bseb-10-san-ch3', 'संवाद क्रम MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2021',
+    '"कोऽपि तथा धार्मिको नास्ति य इदानीं जलाद्रैर्वासोभिः अस्मान् प्रावृणोति" — यह किस आलसी का कथन है?',
+    'Which lazy man asked for a pious person to cover them with wet blankets?',
+    $json$[{"key":"A","text_hi":"तीसरे आलसी का","text_en":"The third lazy man"},{"key":"B","text_hi":"पहले आलसी का","text_en":"The first lazy man"},{"key":"C","text_hi":"दूसरे आलसी का","text_en":"The second lazy man"},{"key":"D","text_hi":"चौथे आलसी का","text_en":"The fourth lazy man"}]$json$::jsonb, 'A',
+    'पहले ने शोर पूछा, दूसरे ने आग का अनुमान लगाया, और इसके बाद...', 'Right after the 1st asked about noise and the 2nd guessed it was fire...',
+    'तीसरे आलसी ने कहा कि क्या कोई धर्मात्मा नहीं जो हमें भीगे कपड़ों से ढक दे।', 'This was spoken by the third lazy man.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0003-4000-8000-000000000011', 'bseb-10-sil-san', 'bseb-10-san-ch3', 'रक्षक श्लोक MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2023',
+    'इस संसार में आलसियों की रक्षा (गति) किसके बिना संभव नहीं है?',
+    'Without whom do helpless/lazy people have no protector in this world?',
+    $json$[{"key":"A","text_hi":"धनवान के बिना","text_en":"Without a rich man"},{"key":"B","text_hi":"बलवान के बिना","text_en":"Without a strong man"},{"key":"C","text_hi":"विद्वान् के बिना","text_en":"Without a scholar"},{"key":"D","text_hi":"कारुणिक (दयालु) के बिना","text_en":"Without a compassionate person (Karunika)"}]$json$::jsonb, 'D',
+    '"नालसानां गतिः काचिल्लोके _____ विना" में रिक्त पद।', 'Fill the final line: "...loke _____ vina".',
+    'श्लोक के अनुसार आलसियों की गति किसी **कारुणिक (दयालु)** व्यक्ति के बिना नहीं होती।', 'Without a compassionate soul (Karunikam vina), they have no refuge.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0003-4000-8000-000000000012', 'bseb-10-sil-san', 'bseb-10-san-ch3', 'कथा-अन्त MCQ', 'PRACTICE', 'MCQ', 'TOPPER', 'BSEB 2024',
+    'नियोगी पुरुषों ने चारों आलसियों को जलते घर से किस प्रकार बाहर निकाला?',
+    'How did the officials rescue the 4 lazy men from the burning house?',
+    $json$[{"key":"A","text_hi":"हाथ पकड़कर","text_en":"By holding their hands"},{"key":"B","text_hi":"पैर पकड़कर","text_en":"By grabbing their feet"},{"key":"C","text_hi":"केश (बाल) पकड़कर","text_en":"By grabbing their hair (Kesheshu grihitva)"},{"key":"D","text_hi":"चारपाई उठाकर","text_en":"By lifting their cots"}]$json$::jsonb, 'C',
+    '"चत्वारोऽप्यालसास्तथैव परस्परमालपन्तो नियोगिपुरुषैः वह्निना सममेवोपरि पतिष्यतीति भयात् _____ गृहीत्वा बहिःकृताः"।', 'Recall the exact Sanskrit locative phrase "_____ grihitva bahihkritah".',
+    'आग उनके ऊपर गिर न जाए, इस भय से नियोगी पुरुषों ने चारों के **केश पकड़कर (केशेषु गृहीत्वा)** उन्हें बाहर निकाला।', 'They dragged all four out by grabbing their hair (Kesheshu grihitva).',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0003-4000-8000-000000000013', 'bseb-10-sil-san', 'bseb-10-san-ch3', 'Exam Pool: मूल ग्रन्थ', 'EXAM_ONLY', 'MCQ', 'BOARD', 'BSEB 2022',
+    'अलसकथा पाठ किस प्रसिद्ध ग्रन्थ से संकलित है?',
+    'From which book is the chapter "Alasakatha" compiled?',
+    $json$[{"key":"A","text_hi":"पुरुषपरीक्षा","text_en":"Purushapariksha"},{"key":"B","text_hi":"हितोपदेश","text_en":"Hitopadesha"},{"key":"C","text_hi":"पञ्चतन्त्र","text_en":"Panchatantra"},{"key":"D","text_hi":"नीतिशतक","text_en":"Nitishataka"}]$json$::jsonb, 'A',
+    'विद्यापति रचित सरल संस्कृत कथाग्रन्थ।', 'Vidyapati’s moral story collection.',
+    'अलसकथा मैथिल कवि विद्यापति रचित **"पुरुषपरीक्षा"** नामक ग्रन्थ का अंश है।', 'Alasakatha is an extract from Vidyapati’s Purushapariksha.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0003-4000-8000-000000000014', 'bseb-10-sil-san', 'bseb-10-san-ch3', 'Exam Pool: चौथा आलसी', 'EXAM_ONLY', 'MCQ', 'TOPPER', 'BSEB 2024',
+    '"अये वाचाल! कति वचनानि वक्तुं शक्नुथ? तूष्णीं कथं न तिष्ठथ?" — यह वाक्य किसका है?',
+    'Who scolded the others calling them chatterboxes ("Aye vachala...")?',
+    $json$[{"key":"A","text_hi":"प्रथम आलसी का","text_en":"1st lazy man"},{"key":"B","text_hi":"चतुर्थ आलसी का","text_en":"4th lazy man"},{"key":"C","text_hi":"मंत्री वीरेश्वर का","text_en":"Minister Vireshvara"},{"key":"D","text_hi":"धूर्त पुरुष का","text_en":"An impostor"}]$json$::jsonb, 'B',
+    'अंतिम (चौथे) आलसी ने तीनों की बातचीत से तंग आकर कहा।', 'Spoken by the last of the 4 men annoyed by their chatter.',
+    'चौथे आलसी ने पहले तीन आलसियों की बातचीत पर झल्लाकर कहा — "अरे वाचाल! चुप क्यों नहीं रहते?"', 'This humorous reprimand came from the 4th lazy man.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0003-4000-8000-000000000015', 'bseb-10-sil-san', 'bseb-10-san-ch3', 'लघु उत्तरीय (2 अंक)', 'PRACTICE', 'SHORT_2M', 'BOARD', 'BSEB 2024',
+    'अलसशाला में आग लगने के बाद क्या हुआ? (चारों आलसियों के प्रसंग सहित लिखें)',
+    'What happened after the Alasashala was set on fire?',
+    NULL, NULL,
+    'धूर्तों के भागने और 4 असली आलसियों के केश पकड़कर निकाले जाने का वर्णन करें।', 'Mention impostors fleeing, 4 lazy men talking, and guards pulling them out by hair.',
+    NULL, NULL,
+    'अलसशाला में आग लगते ही **सारे धूर्त (बनावटी आलसी) अपनी जान बचाकर भाग गए**, किन्तु **चार वास्तविक आलसी** वहीं बिस्तर पर लेटे रहे और आपस में *"शोर कैसा है, आग लगी है, कोई भीगे कपड़े डाल दे, अरे बातूनी चुप रह"* जैसा संवाद करते रहे। अंत में आग से बचाने के लिए नियोगी पुरुषों ने उन **चारों के केश पकड़कर उन्हें बाहर निकाला।**', 'As soon as the fire spread, **all cunning impostors fled**, while **4 genuine lazy men** stayed in bed exchanging comical remarks about the noise and flames until compassionate shelter guards **pulled them out by their hair**.',
+    $json$[{"cue_hi":"सभी धूर्त भाग निकले (सर्वे धूर्ताः पलायिताः)","cue_en":"All impostors fled"},{"cue_hi":"4 आलसी संवाद करते रहे; केश पकड़कर निकाले गए","cue_en":"4 talked; dragged out by hair"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1,"criterion_hi":"आग से धूर्तों के पलायन व 4 आलसियों के रुकने का उल्लेख","criterion_en":"Mentions impostors fleeing and 4 staying"},{"step_no":2,"marks":1,"criterion_hi":"चारों के संवाद व केश पकड़कर बचाने का वर्णन","criterion_en":"Notes dialogues and hair-pull rescue"}]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0003-4000-8000-000000000016', 'bseb-10-sil-san', 'bseb-10-san-ch3', 'दीर्घ / कथा-सारांश (5 अंक)', 'PRACTICE', 'LONG_5M', 'TOPPER', 'BSEB 2022',
+    'विद्यापति रचित "अलसकथा" का सारांश लिखते हुए इस पाठ की नीति-शिक्षा स्पष्ट करें।',
+    'Summarize Vidyapati’s "Alasakatha" and explain its moral teaching.',
+    NULL, NULL,
+    'वीरेश्वर, धूर्त प्रवेश, अग्निकाण्ड, 4 संवाद, केश-बचाव और पतिरेव-कारुणिक श्लोक शामिल करें।', 'Include Vireshvara, impostors, fire test, 4 men, rescue, and closing verse.',
+    NULL, NULL,
+    '**"अलसकथा"** मैथिल कवि **विद्यापति** के ग्रन्थ **पुरुषपरीक्षा** से ली गई एक व्यंग्यात्मक नीति-कथा है:
+
+1. **वीरेश्वर का दान:** मिथिला के दानशील एवं कारुणिक मंत्री **वीरेश्वर** प्रतिदिन निर्धनों व आलसियों को इच्छाभर अन्न-वस्त्र देते थे।
+2. **धूर्तों का प्रवेश:** मुफ़्त भोजन का सुख देखकर अनेक बनावटी आलसी (धूर्त) भी अलसशाला में खाने लगे, जिससे खर्च अत्यधिक बढ़ गया।
+3. **अग्नि-परीक्षा व 4 आलसी:** वास्तविक आलसियों की परीक्षा लेने के लिए नियोगी पुरुषों ने रात्रि में अलसशाला में आग लगा दी। सारे धूर्त भाग गए, केवल **चार आलसी** लेटे-लेटे आपस में कोलाहल, आग, भीगे कपड़े और वाचालता की बातें करते रहे।
+4. **बचाव व संदेश:** अंततः कर्मचारियों ने चारों के केश पकड़कर बाहर निकाला। कथा सिखाती है कि *संसार में आलसी की रक्षा दयालु के बिना नहीं होती*, किन्तु आलस्य एक भयंकर दोष है जिसे त्यागकर परिश्रमी बनना चाहिए।', '**"Alasakatha"** by Vidyapati (*Purushapariksha*) satirizes laziness and exposes hypocrisy:
+
+1. **Charity:** Mithila’s kind Minister Vireshvara fed the poor and helpless daily.
+2. **Fraud:** Greedy impostors posed as lazy to enjoy free meals.
+3. **Fire Test:** Shelter officials set fire at night; all fakers ran away, while 4 true slackers calmly debated the noise and flames in bed.
+4. **Moral:** Guards dragged them out by their hair. While the helpless rely on compassionate souls (*Karunika*), laziness itself is a destructive enemy that students must overcome through hard work.',
+    $json$[{"cue_hi":"विद्यापति · पुरुषपरीक्षा · मंत्री वीरेश्वर (मिथिला)","cue_en":"Author, book & Vireshvara"},{"cue_hi":"धूर्तों का प्रवेश व नियोगी पुरुषों की अग्नि-परीक्षा","cue_en":"Impostors & fire test"},{"cue_hi":"4 आलसियों के संवाद व केश पकड़कर बचाव","cue_en":"4 dialogues & hair rescue"},{"cue_hi":"कारुणिक का महत्व व आलस्य-त्याग शिक्षा","cue_en":"Moral on compassion & effort"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1,"criterion_hi":"कवि (विद्यापति), ग्रन्थ (पुरुषपरीक्षा) व मंत्री वीरेश्वर का परिचय","criterion_en":"Introduces author, book & Vireshvara"},{"step_no":2,"marks":1.5,"criterion_hi":"धूर्तों के लोभ व अलसशाला में आग लगाने की घटना","criterion_en":"Impostors entry and fire test"},{"step_no":3,"marks":1.5,"criterion_hi":"चारों आलसियों के संवाद व केश पकड़कर बाहर निकाले जाने का वर्णन","criterion_en":"4 dialogues & rescue details"},{"step_no":4,"marks":1,"criterion_hi":"अंतिम श्लोक भाव व व्यावहारिक नीति-शिक्षा","criterion_en":"Closing verse and moral takeaway"}]$json$::jsonb,
+    NULL,
+    true
+  )
+ON CONFLICT (id) DO UPDATE SET
+  subject_id          = EXCLUDED.subject_id,
+  chapter_id          = EXCLUDED.chapter_id,
+  topic_tag           = EXCLUDED.topic_tag,
+  bank_pool           = EXCLUDED.bank_pool,
+  question_type       = EXCLUDED.question_type,
+  difficulty_tier     = EXCLUDED.difficulty_tier,
+  exam_year_tag       = EXCLUDED.exam_year_tag,
+  q_hi                = EXCLUDED.q_hi,
+  q_en                = EXCLUDED.q_en,
+  options_json        = EXCLUDED.options_json,
+  correct_option      = EXCLUDED.correct_option,
+  clue_hi             = EXCLUDED.clue_hi,
+  clue_en             = EXCLUDED.clue_en,
+  explanation_hi      = EXCLUDED.explanation_hi,
+  explanation_en      = EXCLUDED.explanation_en,
+  model_answer_hi     = EXCLUDED.model_answer_hi,
+  model_answer_en     = EXCLUDED.model_answer_en,
+  memory_cues_json    = EXCLUDED.memory_cues_json,
+  marking_scheme_json = EXCLUDED.marking_scheme_json,
+  visual_asset_json   = EXCLUDED.visual_asset_json,
+  is_published        = EXCLUDED.is_published;
+
+-- #############################################################################
+-- CHAPTER 4: BSEB-10-SAN-CH4 — Sanskrit Sahitye Lekhikah (Women Scholars in Sanskrit Literature)
+-- #############################################################################
+
+INSERT INTO public.chapter_notes (
+  chapter_id, mindmap_json, sections_json, board_capsule_json, quality_checks_json, status, version
+) VALUES (
+  'bseb-10-san-ch4',
+  $json${
+  "title_hi": "30-सेकंड माइंडमैप: संस्कृतसाहित्ये लेखिकाः",
+  "title_en": "30-Second Mindmap: Women Writers in Sanskrit",
+  "read_time_seconds": 30,
+  "central_node": {
+    "id": "san4-root",
+    "label_hi": "संस्कृतसाहित्ये लेखिकाः",
+    "label_en": "Women Writers of Sanskrit",
+    "subtitle_hi": "पीयूषम्-2, पाठ 4 · रूपक: ज्ञान-रथ के दो चक्र (पुरुष व नारी)",
+    "subtitle_en": "Piyusham-2, Ch 4 · Both Men & Women Drive the Chariot of Literature"
+  },
+  "branches": [
+    {
+      "id": "san4-b1",
+      "label_hi": "1. वैदिक काल की ऋषिकाएँ",
+      "label_en": "1. Vedic Age Rishikas",
+      "color": "#1E3A8A",
+      "children": [
+        {
+          "id": "san4-b1a",
+          "label_hi": "ऋग्वेद: 24 ऋषिकाएँ | अथर्ववेद: 5 ऋषिकाएँ (यमी, अपाला, उर्वशी, इन्द्राणी, वागाम्भृणी)",
+          "label_en": "Rigveda: 24 Rishikas | Atharvaveda: 5 (Yami, Apala, Urvashi, Indrani, Vagambhrini)"
+        },
+        {
+          "id": "san4-b1b",
+          "label_hi": "बृहदारण्यकोपनिषद्: याज्ञवल्क्य की पत्नी \"मैत्रेयी\" (आत्मतत्त्व शिक्षा); जनक सभा में \"गार्गी\" (शास्त्रार्थकुशला)",
+          "label_en": "Maitreyi (taught Atmatattva by Yajnavalkya) & Gargi (at King Janaka’s court)"
+        }
+      ]
+    },
+    {
+      "id": "san4-b2",
+      "label_hi": "2. लौकिक संस्कृत (प्रथम कल्प: विजयाङ्का)",
+      "label_en": "2. Classical Age: Vijyanka",
+      "color": "#059669",
+      "children": [
+        {
+          "id": "san4-b2a",
+          "label_hi": "लौकिक संस्कृत में प्रायः 40 कवयित्रियों के 150 पद्य प्राप्त हैं",
+          "label_en": "Around 150 verses of 40 poetesses survive in classical Sanskrit"
+        },
+        {
+          "id": "san4-b2b",
+          "label_hi": "विजयाङ्का (श्यामवर्ण): दण्डी ने उन्हें \"सर्वशुक्ला सरस्वती\" कहा! (चालुक्य रानी विजयभट्टारिका भी)",
+          "label_en": "Vijyanka (dark-complexioned) hailed by Dandi as \"Sarvashukla Saraswati\""
+        }
+      ]
+    },
+    {
+      "id": "san4-b3",
+      "label_hi": "3. दक्षिण भारतीय व मध्यकालीन कवयित्रियाँ",
+      "label_en": "3. South Indian Poetesses",
+      "color": "#D97706",
+      "children": [
+        {
+          "id": "san4-b3a",
+          "label_hi": "गङ्गादेवी (14वीं शती, कम्पणराय की रानी) → महाकाव्य: \"मधुराविजयम्\"",
+          "label_en": "Gangadevi (14th c., Kampana’s queen) wrote \"Madhuravijayam\""
+        },
+        {
+          "id": "san4-b3b",
+          "label_hi": "तिरुमलाम्बा (16वीं शती, अच्युतराय की रानी) → चम्पूकाव्य: \"वरदाम्बिकापरिणय\"",
+          "label_en": "Tirumalamba (16th c., Achyutaraya’s queen) wrote \"Varadambikaparinaya\""
+        }
+      ]
+    },
+    {
+      "id": "san4-b4",
+      "label_hi": "4. आधुनिक काल की विदुषियाँ",
+      "label_en": "4. Modern Women Authors",
+      "color": "#7C3AED",
+      "children": [
+        {
+          "id": "san4-b4a",
+          "label_hi": "पण्डिता क्षमाराव (1890–1953): शङ्करचरितम्, सत्याग्रहगीता, मीरालहरी, कथामुक्तावली, ग्रामज्योतिः",
+          "label_en": "Pandita Kshamarava (1890–1953): Shankaracharitam, Satyagrahagita, Gramajyoti"
+        },
+        {
+          "id": "san4-b4b",
+          "label_hi": "वर्तमान काल: पुष्पा दीक्षित, वनमाला भवालकर, मिथिलेश कुमारी मिश्र आदि",
+          "label_en": "Contemporary: Pushpa Dikshit, Vanamala Bhavalkar, Mithilesh Kumari Mishra"
+        }
+      ]
+    }
+  ]
+}$json$::jsonb,
+  $json$[
+  {
+    "id": "san4-sec1",
+    "order": 1,
+    "heading_hi": "1. समाज रूपी गाड़ी के दो पहिए और वैदिक काल की 24 + 5 ऋषिकाएँ",
+    "heading_en": "1. Two Wheels of Society’s Chariot & Vedic Women Philosophers",
+    "analogy_hi": "क्या कोई बैलगाड़ी या साइकिल एक पहिए पर चल सकती है? नहीं! ठीक उसी तरह **संस्कृत साहित्य** और **समाज रूपी यान (गाड़ी)** को आगे बढ़ाने में पुरुषों के साथ-साथ स्त्रियों का भी बराबर योगदान रहा है। हजारों साल पहले **वेदों** के मन्त्र केवल ऋषियों ने नहीं, बल्कि **ऋषिकाओं** (मन्त्रदर्शिका महिलाओं) ने भी देखे और रचे थे!",
+    "analogy_en": "Just as a chariot cannot run on one wheel, Sanskrit’s majestic journey rests equally on men and women. Centuries ago, Vedic hymns were composed not just by Rishis, but also by **Rishikas**!",
+    "visual_diagram": {
+      "type": "TIMELINE",
+      "title_hi": "वैदिक काल से आधुनिक युग तक संस्कृत विदुषियों की गौरव-यात्रा",
+      "title_en": "Three Eras of Women Scholars in Sanskrit Literature",
+      "events": [
+        {
+          "year": "वैदिक काल",
+          "title_hi": "24 (ऋग्वेद) + 5 (अथर्ववेद) ऋषिकाएँ · मैत्रेयी · गार्गी",
+          "title_en": "Vedic Rishikas, Maitreyi & Gargi",
+          "detail_hi": "यमी, अपाला, उर्वशी, इन्द्राणी, वागाम्भृणी; याज्ञवल्क्य-पत्नी मैत्रेयी व जनक सभा की गार्गी।",
+          "detail_en": "24 in Rigveda, 5 in Atharvaveda; Maitreyi learned Atmatattva; Gargi shone in Janaka’s court.",
+          "highlight": true
+        },
+        {
+          "year": "8वीं–16वीं शती",
+          "title_hi": "विजयाङ्का, गङ्गादेवी एवं तिरुमलाम्बा",
+          "title_en": "Vijyanka, Gangadevi & Tirumalamba",
+          "detail_hi": "विजयाङ्का (प्रथम कल्प), गङ्गादेवी (मधुराविजयम्), तिरुमलाम्बा (वरदाम्बिकापरिणय)।",
+          "detail_en": "Vijyanka (\"Sarvashukla Saraswati\"), Gangadevi (Madhuravijayam), Tirumalamba (Champu Kavya).",
+          "highlight": true
+        },
+        {
+          "year": "1890–1953",
+          "title_hi": "पण्डिता क्षमाराव (आधुनिक युग की प्रमुख लेखिका)",
+          "title_en": "Pandita Kshamarava (Modern Era)",
+          "detail_hi": "पिता शङ्कर पाण्डुरङ्ग पण्डित पर \"शङ्करचरितम्\" व गांधीजी से प्रभावित \"सत्याग्रहगीता\" रची।",
+          "detail_en": "Wrote Shankaracharitam, Satyagrahagita (Gandhian), Miralabari, Gramajyoti."
+        }
+      ]
+    },
+    "concept_md_hi": "### वैदिक युग के प्रमुख तथ्य (पक्के ऑब्जेक्टिव प्रश्न)\n- **ऋग्वेद** में **चतुर्विंशतिः (24)** तथा **अथर्ववेद** में **पञ्च (5)** ऋषिकाओं का उल्लेख है।\n- **अथर्ववेद की 5 ऋषिकाएँ:** **यमी, अपाला, उर्वशी, इन्द्राणी** और **वागाम्भृणी**।\n- **बृहदारण्यकोपनिषद्:** महर्षि **याज्ञवल्क्य** की पत्नी **मैत्रेयी** दार्शनिक रूचि वाली (दार्शनिकरुचिमती) थीं, जिन्हें याज्ञवल्क्य ने **आत्मतत्त्व** की शिक्षा दी थी।\n- **जनक की सभा:** मिथिला के राजा जनक की सभा में **शास्त्रार्थकुशला गार्गी वाचकनवी** विराजमान रहती थीं।\n- **महाभारत** में भी जीवनपर्यन्त वेदान्त-अनुशीलन करने वाली **सुलभा** का वर्णन मिलता है।",
+    "concept_md_en": "### Vedic Period Highlights\n- **Rigveda** lists **24** Rishikas; **Atharvaveda** lists **5** (*Yami, Apala, Urvashi, Indrani, Vagambhrini*).\n- **Brihadaranyaka Upanishad:** Yajnavalkya taught *Atmatattva* to his philosophically inclined wife **Maitreyi**.\n- **King Janaka’s Court (Mithila):** **Gargi Vachaknavi** stood renowned in scriptural debate; **Sulabha** appears in the Mahabharata.",
+    "exam_tip_hi": "संख्या कभी न भूलें: **ऋग्वेद = 24 (चतुर्विंशतिः)** · **अथर्ववेद = 5 (पञ्च)** · **लौकिक कवयित्रियाँ = 40 (चत्वारिंशत्), पद्य = 150 (सार्धशतम्)**!",
+    "exam_tip_en": "Exact numbers: **Rigveda = 24**, **Atharvaveda = 5**, **Classical poetesses = 40 (150 verses)**.",
+    "glossary_terms": [
+      {
+        "term_hi": "चतुर्विंशतिः (च-तु-र्विं-श-तिः)",
+        "term_en": "Chaturvimshatih",
+        "pronunciation_hi": "चतुर्विंशतिः",
+        "definition_hi": "चौबीस (24) — ऋग्वेद की ऋषिकाओं की संख्या।",
+        "definition_en": "Twenty-four (24)."
+      },
+      {
+        "term_hi": "शास्त्रार्थकुशला (शा-स्त्रा-र्थ-कु-श-ला)",
+        "term_en": "Shastrarthakushala",
+        "pronunciation_hi": "शास्त्रार्थकुशला",
+        "definition_hi": "शास्त्रों के तर्क-वितर्क में निपुण (गार्गी)।",
+        "definition_en": "Skilled in philosophical/scriptural debate."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "याज्ञवल्क्य ने अपनी पत्नी मैत्रेयी को किस विषय की शिक्षा दी थी?",
+      "q_en": "What subject did Yajnavalkya teach his wife Maitreyi?",
+      "answer_hi": "**आत्मतत्त्व (Atmatattva)** की शिक्षा दी थी।",
+      "answer_en": "He taught her **Atmatattva** (knowledge of the Self)."
+    }
+  },
+  {
+    "id": "san4-sec2",
+    "order": 2,
+    "heading_hi": "2. लौकिक संस्कृत: \"सर्वशुक्ला सरस्वती\" विजयाङ्का का अमर श्लोक एवं दक्षिण की विदुषियाँ",
+    "heading_en": "2. Vijyanka (\"Sarvashukla Saraswati\") & South Indian Sanskrit Poetesses",
+    "analogy_hi": "समाज में अक्सर गोरे रंग को सुंदर और ज्ञान का प्रतीक मान लिया जाता है, लेकिन संस्कृत के प्रसिद्ध आचार्य **दण्डी** ने जब साँवले रंग वाली कवयित्री **विजयाङ्का** की अद्भुत कविताएँ पढ़ीं, तो वे बोल उठे — *\"लोग बेकार ही सरस्वती को केवल श्वेत (गोरी) कहते हैं; नीले कमल जैसी श्यामवर्ण विजयाङ्का तो स्वयं सर्वशुक्ला सरस्वती हैं!\"*",
+    "analogy_en": "When dark-complexioned poetess **Vijyanka** composed stunning Sanskrit verse, the great critic **Dandi** declared she was *Sarvashukla Saraswati* — showing genius knows zero color bias.",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "लौकिक एवं आधुनिक संस्कृत लेखिकाएँ व उनकी अमर कृतियाँ (100% बोर्ड चार्ट)",
+      "title_en": "Classical & Modern Women Authors & Their Masterworks",
+      "headers_hi": [
+        "लेखिका / कवयित्री",
+        "काल / राजा / परिचय",
+        "प्रमुख रचना / उपाधि"
+      ],
+      "headers_en": [
+        "Author",
+        "Era / Patron / Identity",
+        "Masterwork / Title"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "विजयाङ्का (प्रथम कल्प)",
+            "श्यामवर्ण · चालुक्य रानी विजयभट्टारिका रूप में मान्य",
+            "\"सर्वशुक्ला सरस्वती\" (दण्डी द्वारा प्रशंसित)"
+          ],
+          "cells_en": [
+            "Vijyanka",
+            "Dark-hued; linked with Chalukya Queen Vijayabhattarika",
+            "\"Sarvashukla Saraswati\" by Dandi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "गङ्गादेवी",
+            "14वीं शती · कम्पणराय (विजयनगर) की रानी",
+            "महाकाव्य: मधुराविजयम् (Madhuravijayam)"
+          ],
+          "cells_en": [
+            "Gangadevi",
+            "14th c., Queen of Kampanaraya",
+            "Madhuravijayam (Epic)"
+          ]
+        },
+        {
+          "cells_hi": [
+            "तिरुमलाम्बा",
+            "16वीं शती · अच्युतराय की रानी",
+            "चम्पूकाव्य: वरदाम्बिकापरिणय"
+          ],
+          "cells_en": [
+            "Tirumalamba",
+            "16th c., Queen of Achyutaraya",
+            "Varadambikaparinaya (Champu)"
+          ]
+        },
+        {
+          "cells_hi": [
+            "पण्डिता क्षमाराव",
+            "आधुनिक काल (1890–1953) · पिता: शङ्कर पाण्डुरङ्ग",
+            "शङ्करचरितम्, सत्याग्रहगीता, मीरालहरी, ग्रामज्योतिः"
+          ],
+          "cells_en": [
+            "Pandita Kshamarava",
+            "Modern (1890–1953)",
+            "Shankaracharitam, Satyagrahagita, Gramajyoti"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### विजयाङ्का-प्रशस्ति का प्रसिद्ध श्लोक\n> **नीलोत्पलदलश्यामां विजयाङ्कामजानता।**\n> **वृथैव दण्डिना प्रोक्ता सर्वशुक्ला सरस्वती।।**\n- **पदच्छेद:** **नीलोत्पल-दल-श्यामाम्** **विजयाङ्काम् + अजानता**। **वृथा + एव** दण्डिना प्रोक्ता **सर्व-शुक्ला** सरस्वती।\n- **अन्वय:** नीलोत्पलदलश्यामां विजयाङ्काम् अजानता दण्डिना सरस्वती वृथा एव सर्वशुक्ला प्रोक्ता।\n- **भावार्थ:** नीले कमल की पंखुड़ी के समान श्यामवर्ण वाली कवयित्री **विजयाङ्का** की काव्य-प्रतिभा को न जानते हुए ही आचार्य **दण्डी** ने सरस्वती को व्यर्थ ही \"पूरी तरह सफ़ेद (सर्वशुक्ला)\" कह दिया — अर्थात् विजयाङ्का स्वयं सरस्वती का स्वरूप हैं!\n\n### अन्य लौकिक कवयित्रियाँ\n- विजयाङ्का का समय **अष्टम शतक (8वीं सदी)** अनुमानित है और अनेक विद्वान् उन्हें चालुक्यवंशीय राजा चन्द्रादित्य की रानी **विजयभट्टारिका** ही मानते हैं।\n- इनके अतिरिक्त **शीला भट्टारिका, देवकुमारिका, रामभद्राम्बा** आदि दक्षिण भारतीय संस्कृत लेखिकाओं के पद्य अत्यन्त प्रसिद्ध हैं।",
+    "concept_md_en": "### The Immortal Verse on Vijyanka\n- *Nilotpaladalashyamam Vijyankamajanata. Vrithaiva Dandina prokta sarvashukla Sarasvati.* — Knowing **Vijyanka** (hued like a blue lotus petal), Dandi praised her brilliance as **Sarvashukla Saraswati**.\n- Scholars often identify her with Queen **Vijayabhattarika** of Chalukya king Chandraditya (8th century CE).\n- Other famed South Indian Sanskrit poetesses include **Shila Bhattarika, Devakumarika, and Rambhadramba**.",
+    "exam_tip_hi": "अति-प्रचलित PYQ: (1) **\"सर्वशुक्ला सरस्वती\"** किसने किसको कहा? → **दण्डी** ने **विजयाङ्का** को! (2) **\"मधुराविजयम्\"** किसकी रचना है? → **गङ्गादेवी**!",
+    "exam_tip_en": "High-yield MCQs: **Dandi** called **Vijyanka** *Sarvashukla Saraswati*; **Gangadevi** wrote *Madhuravijayam*.",
+    "glossary_terms": [
+      {
+        "term_hi": "नीलोत्पलदलश्यामा (नी-लो-त्प-ल-द-ल-श्या-मा)",
+        "term_en": "Nilotpaladalashyama",
+        "pronunciation_hi": "नीलोत्पलदलश्यामा",
+        "definition_hi": "नीले कमल (नील + उत्पल) की पंखुड़ी जैसी श्यामवर्ण वाली (विजयाङ्का)।",
+        "definition_en": "Dark-complexioned like a blue lotus petal."
+      },
+      {
+        "term_hi": "चम्पूकाव्यम् (च-म्पू-का-व्य-म्)",
+        "term_en": "Champu Kavyam",
+        "pronunciation_hi": "चम्पूकाव्यम्",
+        "definition_hi": "गद्य और पद्य दोनों के मिश्रण से बना संस्कृत काव्य (जैसे वरदाम्बिकापरिणय)।",
+        "definition_en": "Literary composition blending prose and verse."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "कम्पणराय की रानी कौन थीं और उन्होंने किस महाकाव्य की रचना की?",
+      "q_en": "Who was Kampanaraya’s queen, and which epic did she compose?",
+      "answer_hi": "**गङ्गादेवी** (14वीं शती), जिन्होंने अपने स्वामी के मधुरै विजय पर **\"मधुराविजयम्\"** महाकाव्य रचा।",
+      "answer_en": "**Gangadevi** (14th century), who composed the epic **Madhuravijayam**."
+    }
+  },
+  {
+    "id": "san4-sec3",
+    "order": 3,
+    "heading_hi": "3. आधुनिक काल की सिरमौर: पण्डिता क्षमाराव एवं समकालीन कवयित्रियाँ",
+    "heading_en": "3. Modern Giant Pandita Kshamarava & Contemporary Writers",
+    "analogy_hi": "संस्कृत केवल प्राचीन काल की भाषा नहीं है — 20वीं सदी में जब महात्मा गांधी देश की आज़ादी के लिए **सत्याग्रह** कर रहे थे, तब **पण्डिता क्षमाराव** ने आधुनिक संस्कृत में **\"सत्याग्रहगीता\"** और **\"ग्रामज्योतिः\"** जैसे अद्भुत ग्रन्थ लिख दिए!",
+    "analogy_en": "Sanskrit thrived right into India’s freedom movement: **Pandita Kshamarava** (1890–1953) turned Mahatma Gandhi’s nonviolent struggle into Sanskrit literature with **Satyagrahagita**!",
+    "visual_diagram": {
+      "type": "FLOWCHART",
+      "title_hi": "पण्डिता क्षमाराव (1890–1953) की प्रमुख आधुनिक संस्कृत कृतियाँ",
+      "title_en": "Major Modern Sanskrit Works of Pandita Kshamarava",
+      "direction": "LR",
+      "steps": [
+        {
+          "id": "pk-1",
+          "label_hi": "शङ्करचरितम्",
+          "label_en": "Shankaracharitam",
+          "detail_hi": "अपने पिता पण्डित शङ्कर पाण्डुरङ्ग का जीवन-चरित",
+          "detail_en": "Biography of her father Pandita Shankara Panduranga",
+          "accent": "indigo"
+        },
+        {
+          "id": "pk-2",
+          "label_hi": "सत्याग्रहगीता",
+          "label_en": "Satyagrahagita",
+          "detail_hi": "गांधी दर्शन (सत्याग्रह) से प्रभावित आधुनिक महाकाव्य",
+          "detail_en": "Inspired by Mahatma Gandhi’s Satyagraha",
+          "accent": "amber"
+        },
+        {
+          "id": "pk-3",
+          "label_hi": "मीरालहरी व कथामुक्तावली",
+          "label_en": "Miralabari & Kathamuktavali",
+          "detail_hi": "भक्ति काव्य एवं लघु-कथा संग्रह",
+          "detail_en": "Devotional lyric & short story anthology",
+          "accent": "emerald"
+        },
+        {
+          "id": "pk-4",
+          "label_hi": "ग्रामज्योतिः व विचित्रपरिषद्यात्रा",
+          "label_en": "Gramajyoti & Vichitraparishadyatra",
+          "detail_hi": "विविध गद्य-पद्य आधुनिक रचनाएँ",
+          "detail_en": "Modern social and travel-inspired works",
+          "accent": "slate"
+        }
+      ],
+      "edges": [
+        {
+          "from": "pk-1",
+          "to": "pk-2",
+          "label_hi": "गांधी प्रभाव",
+          "label_en": "Gandhian era"
+        },
+        {
+          "from": "pk-2",
+          "to": "pk-3",
+          "label_hi": "काव्य-कथा",
+          "label_en": "Poetry & prose"
+        },
+        {
+          "from": "pk-3",
+          "to": "pk-4",
+          "label_hi": "ग्रामोत्थान",
+          "label_en": "Social vision"
+        }
+      ]
+    },
+    "concept_md_hi": "### आधुनिक काल एवं समकालीन लेखिकाएँ\n- **पण्डिता क्षमाराव (1890–1953 ई.):** आधुनिक संस्कृत साहित्य की सर्वाधिक प्रसिद्ध लेखिका हैं। इन्होंने अपने पिता **शङ्कर पाण्डुरङ्ग पण्डित** (महान विद्वान्) के जीवन पर **शङ्करचरितम्** लिखा।\n- **गांधी-दर्शन का प्रभाव:** गांधीजी के सत्याग्रह से प्रभावित होकर उन्होंने **सत्याग्रहगीता, मीरालहरी, कथामुक्तावली, विचित्रपरिषद्यात्रा** तथा **ग्रामज्योतिः** अनेक गद्य-पद्य ग्रन्थों की रचना की।\n- **वर्तमान समय में कार्यरत प्रमुख लेखिकाएँ:** **पुष्पा दीक्षित, वनमाला भवालकर, मिथिलेश कुमारी मिश्र** आदि निरंतर संस्कृत साहित्य-भण्डार को समृद्ध कर रही हैं।",
+    "concept_md_en": "### Modern & Contemporary Sanskrit Women Authors\n- **Pandita Kshamarava (1890–1953):** Honored her scholar father with *Shankaracharitam* and composed Gandhian works (*Satyagrahagita*, *Miralabari*, *Kathamuktavali*, *Vichitraparishadyatra*, *Gramajyoti*).\n- **Contemporary Writers:** *Pushpa Dikshit, Vanamala Bhavalkar,* and *Mithilesh Kumari Mishra* actively enrich Sanskrit today.",
+    "exam_tip_hi": "बोर्ड का खास प्रश्न: **गांधी दर्शन से प्रभावित** होकर किसने **\"सत्याग्रहगीता\"** लिखी? → **पण्डिता क्षमाराव**!",
+    "exam_tip_en": "Topper MCQ: *Satyagrahagita* (inspired by Gandhi’s philosophy) was authored by **Pandita Kshamarava**.",
+    "glossary_terms": [
+      {
+        "term_hi": "गार्गी वाचकनवी (गा-र्गी वा-च-क-न-वी)",
+        "term_en": "Gargi Vachaknavi",
+        "pronunciation_hi": "गार्गी वाचकनवी",
+        "definition_hi": "राजा जनक की सभा में शास्त्रार्थ करने वाली प्रसिद्ध वैदिक विदुषी।",
+        "definition_en": "Famous Vedic philosopher who debated at King Janaka’s court."
+      },
+      {
+        "term_hi": "परिमितम् (प-रि-मि-तम्)",
+        "term_en": "Parimitam",
+        "pronunciation_hi": "परिमितम्",
+        "definition_hi": "सीमित मात्रा में (कवयित्रियों की तुलना में समकालीन लेखन अब व्यापक है)।",
+        "definition_en": "Measured / limited."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "आधुनिक संस्कृत लेखिकाओं में कौन सबसे अधिक प्रसिद्ध हैं और \"शङ्करचरितम्\" किसने लिखा?",
+      "q_en": "Who is the most celebrated modern woman Sanskrit author and composer of Shankaracharitam?",
+      "answer_hi": "**पण्डिता क्षमाराव (1890–1953)** — इन्होंने अपने पिता के जीवन पर \"शङ्करचरितम्\" लिखा।",
+      "answer_en": "**Pandita Kshamarava (1890–1953)**."
+    }
+  },
+  {
+    "id": "san4-sec4",
+    "order": 4,
+    "heading_hi": "4. पाठगत संधि-समास व बिहार बोर्ड लेखन अभ्यास",
+    "heading_en": "4. Key Sandhi, Samasa & BSEB Exam Answers",
+    "analogy_hi": "इस अध्याय में बहुत सारे संयुक्त नाम हैं — जैसे **नीलोत्पलदलश्यामा**, **चन्द्रादित्यस्य**, **सार्धशतम्**। जब आप इन्हें तोड़कर पढ़ेंगे, तो एक बार में ही याद हो जाएँगे!",
+    "analogy_en": "Breaking long Sanskrit compound names into smaller meaningful parts turns memorization into effortless logic.",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "संस्कृतसाहित्ये लेखिकाः के प्रमुख व्याकरण पद",
+      "title_en": "Sandhi & Samasa from Chapter 4",
+      "headers_hi": [
+        "शब्द",
+        "विच्छेद / विग्रह",
+        "व्याकरण भेद"
+      ],
+      "headers_en": [
+        "Term",
+        "Breakdown",
+        "Rule"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "लेखिकाः",
+            "लेखक + टाप् (इकादेश) + प्रथमा बहुवचन",
+            "स्त्री प्रत्यय (लौकिक पाठ शीर्षक)"
+          ],
+          "cells_en": [
+            "Lekhikah",
+            "Lekhaka + Tap (ika)",
+            "Feminine suffix plural"
+          ]
+        },
+        {
+          "cells_hi": [
+            "सार्धशतम्",
+            "स + अर्ध + शतम् (150)",
+            "दीर्घ स्वर संधि (डेढ़ सौ पद्य)"
+          ],
+          "cells_en": [
+            "Sardhashatam",
+            "Sa + ardha + shatam",
+            "Dirgha Sandhi (150)"
+          ]
+        },
+        {
+          "cells_hi": [
+            "विजयाङ्कामजानता",
+            "विजयाङ्काम् + अजानता",
+            "संयोग (अजानता = न जानते हुए)"
+          ],
+          "cells_en": [
+            "Vijyankamajanata",
+            "Vijyankam + ajanata",
+            "Word junction"
+          ]
+        },
+        {
+          "cells_hi": [
+            "शङ्करचरितम्",
+            "शङ्करस्य चरितम्",
+            "षष्ठी तत्पुरुष समास"
+          ],
+          "cells_en": [
+            "Shankaracharitam",
+            "Shankarasya charitam",
+            "Shashthi Tatpurusha"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### मुख्य बोर्ड टिप्पणियाँ\n- **दक्षिण भारतीय नाम कभी न उलझाएँ:**\n  1. **विजयाङ्का** ≈ विजयभट्टारिका (चन्द्रादित्य की रानी, 8वीं सदी)\n  2. **गङ्गादेवी** = कम्पणराय की रानी → *मधुराविजयम्*\n  3. **तिरुमलाम्बा** = अच्युतराय की रानी → *वरदाम्बिकापरिणय*\n- **सफलता सूत्र:** *\"समाजस्य यानं पुरुषैः नारीभिश्च चलति\"* — समाज की गाड़ी पुरुषों और नारियों दोनों के सहयोग से चलती है।",
+    "concept_md_en": "### Never Confuse These 3 Royal Queens\n- **Vijayabhattarika** -> Chandraditya’s queen (linked with Vijyanka).\n- **Gangadevi** -> Kampanaraya’s queen (*Madhuravijayam*).\n- **Tirumalamba** -> Achyutaraya’s queen (*Varadambikaparinaya*).",
+    "exam_tip_hi": "संस्कृत में **\"सरस्वतीकुलगृहम्\"** पाटलिपुत्र है (पाठ 2), और **\"सर्वशुक्ला सरस्वती\"** विजयाङ्का हैं (पाठ 4) — दोनों को अलग रखें!",
+    "exam_tip_en": "Avoid confusion: *Sarasvatikulagriham* = Pataliputra (Ch 2); *Sarvashukla Saraswati* = Vijyanka (Ch 4)!",
+    "glossary_terms": [
+      {
+        "term_hi": "विपुला (वि-पु-ला)",
+        "term_en": "Vipula",
+        "pronunciation_hi": "विपुला",
+        "definition_hi": "विशाल / अत्यंत विस्तृत (विपुलं संस्कृतसाहित्यम्)।",
+        "definition_en": "Vast / expansive."
+      },
+      {
+        "term_hi": "ऋषिकाः (ऋ-षि-काः)",
+        "term_en": "Rishikah",
+        "pronunciation_hi": "ऋषिकाः",
+        "definition_hi": "वेदमन्त्रों का दर्शन करने वाली स्त्रियाँ (महिला ऋषि)।",
+        "definition_en": "Female Vedic seers / sages."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "लौकिक संस्कृत साहित्य में लगभग कितनी कवयित्रियों के कितने पद्य मिलते हैं?",
+      "q_en": "Roughly how many poetesses and verses are found in classical Sanskrit?",
+      "answer_hi": "लगभग **40 (चत्वारिंशत्)** कवयित्रियों के **150 (सार्धशतम्)** पद्य स्फुट रूप से मिलते हैं।",
+      "answer_en": "About **40** poetesses and **150** scattered verses."
+    }
+  }
+]$json$::jsonb,
+  $json${
+  "important_formulas": [],
+  "key_dates_or_facts": [
+    {
+      "tag": "वैदिक संख्या",
+      "fact_hi": "ऋग्वेद = 24 ऋषिकाएँ | अथर्ववेद = 5 ऋषिकाएँ (यमी, अपाला, उर्वशी, इन्द्राणी, वागाम्भृणी)।",
+      "fact_en": "Rigveda = 24; Atharvaveda = 5 Rishikas."
+    },
+    {
+      "tag": "उपनिषद् व सभा",
+      "fact_hi": "याज्ञवल्क्य की पत्नी मैत्रेयी (आत्मतत्त्व); जनक की सभा में शास्त्रार्थकुशला गार्गी।",
+      "fact_en": "Maitreyi (Atmatattva); Gargi at Janaka’s court."
+    },
+    {
+      "tag": "विजयाङ्का",
+      "fact_hi": "प्रथम कल्प, नीलोत्पलदलश्यामा; दण्डी द्वारा \"सर्वशुक्ला सरस्वती\" (अष्टम शतक)।",
+      "fact_en": "Vijyanka called Sarvashukla Saraswati by Dandi."
+    },
+    {
+      "tag": "दक्षिण भारत",
+      "fact_hi": "गङ्गादेवी (मधुराविजयम्) | तिरुमलाम्बा (वरदाम्बिकापरिणय चम्पूकाव्य)।",
+      "fact_en": "Gangadevi (Madhuravijayam) | Tirumalamba (Varadambikaparinaya)."
+    },
+    {
+      "tag": "आधुनिक विदुषी",
+      "fact_hi": "पण्डिता क्षमाराव (1890–1953) — शङ्करचरितम्, सत्याग्रहगीता, मीरालहरी, ग्रामज्योतिः।",
+      "fact_en": "Pandita Kshamarava: Shankaracharitam, Satyagrahagita."
+    }
+  ],
+  "common_bseb_mistakes": [
+    {
+      "mistake_hi": "\"वरदाम्बिकापरिणय\" को गङ्गादेवी की रचना लिख देना।",
+      "mistake_en": "Attributing Varadambikaparinaya to Gangadevi.",
+      "fix_hi": "गङ्गादेवी = **मधुराविजयम्** (14वीं शती); तिरुमलाम्बा = **वरदाम्बिकापरिणय** (16वीं शती, चम्पूकाव्य)।",
+      "fix_en": "Gangadevi -> Madhuravijayam; Tirumalamba -> Varadambikaparinaya."
+    },
+    {
+      "mistake_hi": "अथर्ववेद में 24 और ऋग्वेद में 5 ऋषिकाएँ उलटा लिख देना।",
+      "mistake_en": "Reversing 24 and 5 across Rigveda and Atharvaveda.",
+      "fix_hi": "बड़ा वेद **ऋग्वेद = 24**; **अथर्ववेद = 5** ऋषिकाएँ!",
+      "fix_en": "Rigveda = 24; Atharvaveda = 5."
+    }
+  ],
+  "high_yield_pyq_topics": [
+    {
+      "topic_hi": "दण्डी ने विजयाङ्का को सर्वशुक्ला सरस्वती क्यों कहा",
+      "topic_en": "Why Dandi Praised Vijyanka",
+      "years": [
+        "2021",
+        "2023",
+        "2024"
+      ],
+      "expected_marks": 2
+    },
+    {
+      "topic_hi": "वैदिक काल की ऋषिकाएँ एवं पण्डिता क्षमाराव का योगदान",
+      "topic_en": "Vedic Rishikas & Pandita Kshamarava",
+      "years": [
+        "2022",
+        "2023",
+        "2024"
+      ],
+      "expected_marks": 2
+    }
+  ]
+}$json$::jsonb,
+  $json${"hindi_reviewed":true,"english_reviewed":true,"visuals_count":4,"analogy_count":4,"bseb_pyq_mapped":true,"syllabus_year":"2026-27"}$json$::jsonb,
+  'PUBLISHED',
+  1
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  mindmap_json        = EXCLUDED.mindmap_json,
+  sections_json       = EXCLUDED.sections_json,
+  board_capsule_json  = EXCLUDED.board_capsule_json,
+  quality_checks_json = EXCLUDED.quality_checks_json,
+  status              = EXCLUDED.status,
+  version             = EXCLUDED.version;
+
+INSERT INTO public.lesson_plans (
+  chapter_id, duration_periods, objectives_hi, objectives_en,
+  teaching_steps_json, blackboard_points_json, classroom_activities_json, homework_json, common_student_misconceptions_json
+) VALUES (
+  'bseb-10-san-ch4',
+  2,
+  'छात्र वैदिक, लौकिक और आधुनिक काल की प्रमुख संस्कृत लेखिकाओं एवं उनकी रचनाओं की कालक्रम सारणी बनाकर बोर्ड के उत्तर लिख सकेंगे।',
+  'Students will classify Vedic, Classical, and Modern women Sanskrit authors with their key works and answer BSEB 2M/5M questions.',
+  $json$[
+  {
+    "period_no": 1,
+    "duration_mins": 40,
+    "phase_hi": "दो पहियों का दृष्टांत, वैदिक ऋषिकाएँ और मैत्रेयी-गार्गी संवाद",
+    "phase_en": "Chariot Wheel Analogy, Vedic Rishikas & Maitreyi-Gargi",
+    "teacher_action_hi": "बोर्ड पर समाज रूपी रथ के दो पहिए (पुरुष व नारी) बनाकर पाठ आरम्भ करें। ऋग्वेद (24) और अथर्ववेद की 5 ऋषिकाओं के नाम उच्चारण सहित पढ़वाएँ। याज्ञवल्क्य-मैत्रेयी तथा जनक-गार्गी का प्रसंग रोचक ढंग से सुनाएँ।",
+    "teacher_action_en": "Begin by drawing two wheels of a chariot (men and women). Drill the Vedic numbers (24 & 5) and narrate Maitreyi and Gargi’s philosophical legacy.",
+    "student_check_hi": "पूछें: \"बृहदारण्यकोपनिषद् में मैत्रेयी को क्या शिक्षा मिली?\" (आत्मतत्त्व)।",
+    "student_check_en": "Ask what Yajnavalkya taught Maitreyi (Atmatattva)."
+  },
+  {
+    "period_no": 2,
+    "duration_mins": 40,
+    "phase_hi": "विजयाङ्का श्लोक वाचन, दक्षिण भारतीय व आधुनिक लेखिका सारणी",
+    "phase_en": "Vijyanka Verse Chanting, Royal Poetesses & Modern Chart",
+    "teacher_action_hi": "\"नीलोत्पलदलश्यामां विजयाङ्कामजानता...\" श्लोक का शुद्ध वाचन कर दण्डी का प्रशंसा-भाव समझाएँ। गङ्गादेवी, तिरुमलाम्बा और पण्डिता क्षमाराव की रचनाओं का मिलान-अभ्यास कराएँ।",
+    "teacher_action_en": "Chant the Vijyanka verse and teach the comparison table of Gangadevi, Tirumalamba, and Pandita Kshamarava.",
+    "student_check_hi": "कक्षा से 3-ग्रन्थ मिलान कराएँ: मधुराविजयम्, वरदाम्बिकापरिणय, सत्याग्रहगीता।",
+    "student_check_en": "Have students match the 3 works to their exact authors."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "heading_hi": "ब्लैकबोर्ड लेखिका व कृति सारणी",
+    "heading_en": "Blackboard Women Authors Matrix",
+    "points_hi": [
+      "ऋग्वेद: 24 ऋषिकाएँ | अथर्ववेद: 5 (यमी, अपाला, उर्वशी, इन्द्राणी, वागाम्भृणी)",
+      "मैत्रेयी (याज्ञवल्क्य-पत्नी, आत्मतत्त्व) | गार्गी (जनक सभा, शास्त्रार्थकुशला)",
+      "विजयाङ्का (8वीं सदी) = सर्वशुक्ला सरस्वती (दण्डी) | गङ्गादेवी = मधुराविजयम्",
+      "तिरुमलाम्बा = वरदाम्बिकापरिणय | पण्डिता क्षमाराव (1890-1953) = शङ्करचरितम्, सत्याग्रहगीता"
+    ],
+    "points_en": [
+      "Rigveda: 24 | Atharvaveda: 5 Rishikas",
+      "Maitreyi (Atmatattva) | Gargi (Janaka court)",
+      "Vijyanka -> Sarvashukla Saraswati | Gangadevi -> Madhuravijayam",
+      "Tirumalamba -> Varadambikaparinaya | Kshamarava -> Satyagrahagita"
+    ]
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "title_hi": "तीन युगों के नाम-जोड़ खेल (वैदिक, लौकिक, आधुनिक)",
+    "title_en": "Three Eras Rapid Author-Work Quiz",
+    "materials_hi": "ब्लैकबोर्ड पर तीन कॉलम: वैदिक, लौकिक, आधुनिक",
+    "materials_en": "Three era columns on the chalkboard",
+    "steps_hi": "शिक्षक किसी विदुषी या पुस्तक का नाम बोलें और छात्राएँ/छात्र आगे आकर उसे सही युग के कॉलम में जोड़ें।",
+    "steps_en": "Students place each author or book under the Vedic, Classical, or Modern column."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "level": "FOUNDATION",
+    "task_hi": "अथर्ववेद की 5 ऋषिकाओं और पण्डिता क्षमाराव की 4 रचनाओं के नाम संस्कृत में लिखें।",
+    "task_en": "Write the 5 Atharvavedic Rishikas and 4 works of Pandita Kshamarava."
+  },
+  {
+    "level": "BOARD",
+    "task_hi": "\"संस्कृतसाहित्ये लेखिकाः\" पाठ में वर्णित 4 प्रमुख कवयित्रियों व उनकी रचनाओं का तालिकाबद्ध उत्तर लिखें।",
+    "task_en": "Tabulate 4 prominent Sanskrit women authors and their works."
+  },
+  {
+    "level": "CHALLENGE",
+    "task_hi": "प्राचीन काल से आज तक समाज व साहित्य में नारियों के योगदान पर 6 वाक्यों का विचार लिखें।",
+    "task_en": "Write 6 thoughtful sentences on women’s role in literature from Vedic times to today."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "misconception_hi": "छात्र मानते हैं कि विजयाङ्का ने स्वयं \"नीलोत्पलदलश्यामां...\" श्लोक लिखा और दण्डी उनकी शिष्या थीं।",
+    "misconception_en": "Students misunderstand who praised whom in the Vijyanka verse.",
+    "correction_hi": "स्पष्ट बताएँ: आचार्य **दण्डी** ने सरस्वती को सर्वशुक्ला कहा था, जिसके सन्दर्भ में श्यामवर्ण कवयित्री **विजयाङ्का** को ही *सर्वशुक्ला सरस्वती* कहा गया।",
+    "correction_en": "Clarify: Vijyanka’s poetic brilliance earned her Dandi’s title \"Sarvashukla Saraswati\" despite her dark complexion."
+  }
+]$json$::jsonb
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  duration_periods                   = EXCLUDED.duration_periods,
+  objectives_hi                      = EXCLUDED.objectives_hi,
+  objectives_en                      = EXCLUDED.objectives_en,
+  teaching_steps_json                = EXCLUDED.teaching_steps_json,
+  blackboard_points_json             = EXCLUDED.blackboard_points_json,
+  classroom_activities_json          = EXCLUDED.classroom_activities_json,
+  homework_json                      = EXCLUDED.homework_json,
+  common_student_misconceptions_json = EXCLUDED.common_student_misconceptions_json;
+
+INSERT INTO public.questions (
+  id, subject_id, chapter_id, topic_tag, bank_pool, question_type, difficulty_tier, exam_year_tag,
+  q_hi, q_en, options_json, correct_option, clue_hi, clue_en, explanation_hi, explanation_en,
+  model_answer_hi, model_answer_en, memory_cues_json, marking_scheme_json, visual_asset_json, is_published
+) VALUES
+  (
+    '10000008-0004-4000-8000-000000000001', 'bseb-10-sil-san', 'bseb-10-san-ch4', 'वैदिक संख्याएँ', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', 'BSEB 2023',
+    'ऋग्वेद व अथर्ववेद की ऋषिकाएँ और लौकिक कवयित्रियों की संख्या बताएँ।',
+    'State the number of Rigvedic Rishikas, Atharvavedic Rishikas, and classical poetesses.',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "ऋग्वेद, अथर्ववेद और लौकिक संस्कृत साहित्य में महिलाओं की ठीक-ठीक संख्या क्या है?",
+  "front_en": "Recall the exact numbers of female seers/poetesses in Rigveda, Atharvaveda & Classical Sanskrit.",
+  "back_hi": "ऋग्वेद: 24 (चतुर्विंशतिः) · अथर्ववेद: 5 (यमी, अपाला, उर्वशी, इन्द्राणी, वागाम्भृणी) · लौकिक संस्कृत: 40 कवयित्रियाँ (150 पद्य)।",
+  "back_en": "Rigveda: 24 · Atharvaveda: 5 · Classical Sanskrit: 40 poetesses (150 verses).",
+  "pronunciation_hi": "च-तु-र्विं-श-तिः (24) · प-ञ्च (5) · च-त्वा-रिं-श-त् (40)",
+  "mnemonic_hi": "24 → 5 → 40 (150 पद्य)!",
+  "mnemonic_en": "Anchor numbers: 24 -> 5 -> 40 (150 verses)!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0004-4000-8000-000000000002', 'bseb-10-sil-san', 'bseb-10-san-ch4', 'रचना और लेखिका', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', NULL,
+    'मधुराविजयम्, वरदाम्बिकापरिणय और सत्याग्रहगीता किसकी रचनाएँ हैं?',
+    'Who wrote Madhuravijayam, Varadambikaparinaya, and Satyagrahagita?',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "तीनों प्रमुख कृतियों के लेखिका-नाम बताएँ: मधुराविजयम् · वरदाम्बिकापरिणय · सत्याग्रहगीता।",
+  "front_en": "Name the authors of Madhuravijayam, Varadambikaparinaya, and Satyagrahagita.",
+  "back_hi": "मधुराविजयम् = गङ्गादेवी · वरदाम्बिकापरिणय = तिरुमलाम्बा · सत्याग्रहगीता = पण्डिता क्षमाराव।",
+  "back_en": "Madhuravijayam = Gangadevi · Varadambikaparinaya = Tirumalamba · Satyagrahagita = Pandita Kshamarava.",
+  "pronunciation_hi": "म-धु-रा-वि-ज-यम् · व-र-दा-म्बि-का-प-रि-ण-य · स-त्या-ग्र-ह-गी-ता",
+  "mnemonic_hi": "गं-म (गङ्गादेवी-मधुरा), ति-व (तिरुमलाम्बा-वरदाम्बिका), क्ष-स (क्षमाराव-सत्याग्रह)!",
+  "mnemonic_en": "Pairs: Ganga-Madhura, Tiruma-Varadambika, Kshama-Satyagraha!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0004-4000-8000-000000000003', 'bseb-10-sil-san', 'bseb-10-san-ch4', 'लेखिका व कृति मिलान', 'PRACTICE', 'MATCH_PAIRS', 'FOUNDATION', 'BSEB 2024',
+    'स्तंभ A की संस्कृत विदुषी को स्तंभ B के सही तथ्य से मिलाएँ:',
+    'Match each Sanskrit scholar in Column A with her correct distinction in Column B:',
+    NULL, NULL,
+    'गार्गी, मैत्रेयी, विजयाङ्का और क्षमाराव को पहचानें।', 'Connect Gargi, Maitreyi, Vijyanka, and Pandita Kshamarava.',
+    'मैत्रेयी = आत्मतत्त्व (याज्ञवल्क्य-पत्नी), गार्गी = जनक सभा, विजयाङ्का = सर्वशुक्ला सरस्वती, क्षमाराव = आधुनिक (शङ्करचरितम्)।', 'All 4 match their classical/modern textbook credentials.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "MATCH_PAIRS",
+  "instruction_hi": "विदुषियों का सही मिलान करें",
+  "instruction_en": "Match the Sanskrit women scholars",
+  "pairs": [
+    {
+      "id": "s4-m1",
+      "left_hi": "मैत्रेयी",
+      "left_en": "Maitreyi",
+      "right_hi": "याज्ञवल्क्य से आत्मतत्त्व की शिक्षा प्राप्त की",
+      "right_en": "Taught Atmatattva by Yajnavalkya"
+    },
+    {
+      "id": "s4-m2",
+      "left_hi": "गार्गी वाचकनवी",
+      "left_en": "Gargi Vachaknavi",
+      "right_hi": "राजा जनक की सभा में शास्त्रार्थकुशला",
+      "right_en": "Renowned debater in King Janaka’s court"
+    },
+    {
+      "id": "s4-m3",
+      "left_hi": "विजयाङ्का",
+      "left_en": "Vijyanka",
+      "right_hi": "दण्डी द्वारा \"सर्वशुक्ला सरस्वती\" उपाधि",
+      "right_en": "Titled Sarvashukla Saraswati by Dandi"
+    },
+    {
+      "id": "s4-m4",
+      "left_hi": "पण्डिता क्षमाराव",
+      "left_en": "Pandita Kshamarava",
+      "right_hi": "आधुनिक लेखिका (शङ्करचरितम् व सत्याग्रहगीता)",
+      "right_en": "Modern author of Satyagrahagita"
+    }
+  ]
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0004-4000-8000-000000000004', 'bseb-10-sil-san', 'bseb-10-san-ch4', 'संस्कृत वाक्य निर्माण 1', 'PRACTICE', 'SENTENCE_BUILDER', 'FOUNDATION', 'BSEB 2022',
+    'सही संस्कृत वाक्य बनाएँ: "समाज की गाड़ी पुरुषों और स्त्रियों से चलती है।"',
+    'Assemble the opening maxim: "The chariot of society moves with both men and women."',
+    NULL, NULL,
+    '"समाजस्य यानं" के बाद "पुरुषैः नारीभिश्च" और अंत में "चलति" रखें।', 'Follow "समाजस्य यानं" with "पुरुषैः नारीभिश्च चलति".',
+    'पाठ का मूल सूत्र: "समाजस्य यानं पुरुषैः नारीभिश्च चलति"।', 'Exact textbook sentence: "समाजस्य यानं पुरुषैः नारीभिश्च चलति".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "समाज रूपी गाड़ी पुरुषों और स्त्रियों दोनों से चलती है।",
+  "prompt_en": "Build the opening metaphor from Chapter 4",
+  "grammar_formula": "षष्ठी (समाजस्य) + कर्ता (यानम्) + तृतीया (पुरुषैः नारीभिश्च) + क्रिया (चलति)",
+  "tokens": [
+    "समाजस्य",
+    "यानं",
+    "पुरुषैः",
+    "नारीभिश्च",
+    "चलति"
+  ],
+  "distractors": [
+    "पुरुषाः",
+    "चलन्ति"
+  ],
+  "correct_sentence": "समाजस्य यानं पुरुषैः नारीभिश्च चलति",
+  "pronunciation_hi": "स-मा-ज-स्य या-नं पु-रु-षैः ना-री-भि-श्च च-ल-ति"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0004-4000-8000-000000000005', 'bseb-10-sil-san', 'bseb-10-san-ch4', 'संस्कृत श्लोकांश 2', 'PRACTICE', 'SENTENCE_BUILDER', 'BOARD', NULL,
+    'संस्कृत वाक्य सजाएँ: "राजा जनक की सभा में शास्त्रार्थकुशल गार्गी रहती थीं।"',
+    'Arrange the Sanskrit line about Gargi at King Janaka’s assembly:',
+    NULL, NULL,
+    '"जनकस्य सभायां" (सप्तमी) के साथ "शास्त्रार्थकुशला गार्गी वाचकनवी तिष्ठति स्म"।', 'Place "जनकस्य सभायां शास्त्रार्थकुशला गार्गी वाचकनवी तिष्ठति स्म".',
+    'सही वाक्य: "जनकस्य सभायां शास्त्रार्थकुशला गार्गी वाचकनवी तिष्ठति स्म"।', 'Exact line: "जनकस्य सभायां शास्त्रार्थकुशला गार्गी वाचकनवी तिष्ठति स्म".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "राजा जनक की सभा में शास्त्रार्थकुशल गार्गी वाचकनवी रहती थीं।",
+  "prompt_en": "Build the classical line honoring Gargi at King Janaka’s court",
+  "grammar_formula": "षष्ठी (जनकस्य) + सप्तमी (सभायाम्) + विशेषण + कर्ता + भूतकाल (तिष्ठति स्म)",
+  "tokens": [
+    "जनकस्य",
+    "सभायां",
+    "शास्त्रार्थकुशला",
+    "गार्गी",
+    "वाचकनवी",
+    "तिष्ठति",
+    "स्म"
+  ],
+  "distractors": [
+    "गृहे",
+    "गच्छति"
+  ],
+  "correct_sentence": "जनकस्य सभायां शास्त्रार्थकुशला गार्गी वाचकनवी तिष्ठति स्म",
+  "pronunciation_hi": "ज-न-क-स्य स-भा-यां शा-स्त्रा-र्थ-कु-श-ला गा-र्गी वा-च-क-न-वी ति-ष्ठ-ति स्म"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0004-4000-8000-000000000006', 'bseb-10-sil-san', 'bseb-10-san-ch4', 'कालक्रम पहचान लैब', 'PRACTICE', 'SCENARIO_LAB', 'BOARD', 'BSEB 2024',
+    'आधुनिक संस्कृत लेखिका "पण्डिता क्षमाराव" से जुड़ा पूर्णतः सत्य परिचय विकल्प चुनें:',
+    'Choose the 100% accurate scholarly profile of Pandita Kshamarava:',
+    NULL, NULL,
+    'उनके जीवनकाल (1890–1953), पिता और गांधी-दर्शन से प्रभावित रचना को देखें।', 'Verify her lifespan, father’s biography, and Satyagraha-inspired work.',
+    'पण्डिता क्षमाराव (1890–1953) ने पिता पर शङ्करचरितम् तथा गांधीजी से प्रभावित होकर सत्याग्रहगीता, मीरालहरी, कथामुक्तावली व ग्रामज्योतिः लिखे।', 'Pandita Kshamarava (1890–1953) authored Shankaracharitam and Satyagrahagita.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SCENARIO_LAB",
+  "variant": "WRITING_TEMPLATE",
+  "scene_title_hi": "लेखिका प्रोफ़ाइल जाँच: आधुनिक काल की पण्डिता क्षमाराव",
+  "scene_title_en": "Author Profile Audit: Pandita Kshamarava",
+  "prompt_hi": "पण्डिता क्षमाराव (1890–1953) के विषय में कौन-सा विवरण पूर्णतः शुद्ध है?",
+  "prompt_en": "Select the completely accurate biography of Pandita Kshamarava:",
+  "scene_diagram": null,
+  "choices": [
+    {
+      "id": "c1",
+      "icon": "FileText",
+      "label_hi": "वे 14वीं सदी में विजयनगर के राजा कम्पणराय की रानी थीं और मधुराविजयम् लिखी।",
+      "label_en": "She was 14th-century queen of Kampanaraya and wrote Madhuravijayam."
+    },
+    {
+      "id": "c2",
+      "icon": "PenTool",
+      "label_hi": "वे चालुक्य राजा चन्द्रादित्य की पत्नी थीं जिन्हें दण्डी ने सर्वशुक्ला सरस्वती कहा।",
+      "label_en": "She was Chandraditya’s Chalukya queen praised by Dandi."
+    },
+    {
+      "id": "c3",
+      "icon": "MessageSquare",
+      "label_hi": "वे वैदिक काल की ऋषिका थीं जिन्होंने अथर्ववेद के 5 मन्त्रों का दर्शन किया।",
+      "label_en": "She was a Vedic Rishika in Atharvaveda."
+    },
+    {
+      "id": "c4",
+      "icon": "Sparkles",
+      "label_hi": "उन्होंने अपने पिता पर \"शङ्करचरितम्\" तथा गांधीजी से प्रभावित होकर \"सत्याग्रहगीता\", \"मीरालहरी\" और \"ग्रामज्योतिः\" रचे।",
+      "label_en": "She authored Shankaracharitam on her father, plus Satyagrahagita, Miralabari, and Gramajyoti."
+    }
+  ],
+  "correct_choice_id": "c4"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0004-4000-8000-000000000007', 'bseb-10-sil-san', 'bseb-10-san-ch4', 'विजयाङ्का उपाधि MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2023',
+    'आचार्य दण्डी ने "सर्वशुक्ला सरस्वती" किसे कहा है?',
+    'Whom did Acharya Dandi call "Sarvashukla Saraswati"?',
+    $json$[{"key":"A","text_hi":"मैत्रेयी को","text_en":"Maitreyi"},{"key":"B","text_hi":"गार्गी को","text_en":"Gargi"},{"key":"C","text_hi":"विजयाङ्का को","text_en":"Vijyanka"},{"key":"D","text_hi":"गङ्गादेवी को","text_en":"Gangadevi"}]$json$::jsonb, 'C',
+    'श्यामवर्ण होते हुए भी अद्भुत काव्य-प्रतिभा की धनी प्रथम कल्प कवयित्री।', 'The dark-complexioned poetess of Nilotpaladalashyamam fame.',
+    'श्यामवर्ण की होने पर भी अद्वितीय काव्य-प्रतिभा के कारण दण्डी ने विजयाङ्का को "सर्वशुक्ला सरस्वती" कहा।', 'Dandi hailed Vijyanka as Sarvashukla Saraswati.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0004-4000-8000-000000000008', 'bseb-10-sil-san', 'bseb-10-san-ch4', 'वैदिक संख्या MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2022',
+    'अथर्ववेद में कितनी ऋषिकाओं का उल्लेख मिलता है?',
+    'How many Rishikas are mentioned in the Atharvaveda?',
+    $json$[{"key":"A","text_hi":"5 (पञ्च)","text_en":"5 (Pancha)"},{"key":"B","text_hi":"24 (चतुर्विंशतिः)","text_en":"24"},{"key":"C","text_hi":"10","text_en":"10"},{"key":"D","text_hi":"40","text_en":"40"}]$json$::jsonb, 'A',
+    'यमी, अपाला, उर्वशी, इन्द्राणी और वागाम्भृणी — गिनिए!', 'Count Yami, Apala, Urvashi, Indrani, Vagambhrini.',
+    'अथर्ववेद में पञ्च (5) तथा ऋग्वेद में चतुर्विंशतिः (24) ऋषिकाओं का उल्लेख है।', 'Atharvaveda lists 5 Rishikas (while Rigveda lists 24).',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0004-4000-8000-000000000009', 'bseb-10-sil-san', 'bseb-10-san-ch4', 'जनक सभा MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2024',
+    'राजा जनक की सभा में शास्त्रार्थ में निपुण कौन विदुषी रहती थीं?',
+    'Which woman scholar skilled in philosophical debate adorned King Janaka’s court?',
+    $json$[{"key":"A","text_hi":"मैत्रेयी","text_en":"Maitreyi"},{"key":"B","text_hi":"गार्गी","text_en":"Gargi"},{"key":"C","text_hi":"सुलभा","text_en":"Sulabha"},{"key":"D","text_hi":"अपाला","text_en":"Apala"}]$json$::jsonb, 'B',
+    '"जनकस्य सभायां शास्त्रार्थकुशला _____ वाचकनवी तिष्ठति स्म"।', 'Fill her name before "Vachaknavi".',
+    'जनक की सभा में शास्त्रार्थकुशला गार्गी वाचकनवी विराजमान रहती थीं।', 'Gargi Vachaknavi was famed in King Janaka’s assembly.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0004-4000-8000-000000000010', 'bseb-10-sil-san', 'bseb-10-san-ch4', 'महाकाव्य रचना MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2021',
+    '"मधुराविजयम्" महाकाव्य की रचना किसने की?',
+    'Who composed the Sanskrit epic "Madhuravijayam"?',
+    $json$[{"key":"A","text_hi":"तिरुमलाम्बा","text_en":"Tirumalamba"},{"key":"B","text_hi":"विजयाङ्का","text_en":"Vijyanka"},{"key":"C","text_hi":"गङ्गादेवी","text_en":"Gangadevi"},{"key":"D","text_hi":"पुष्पा दीक्षित","text_en":"Pushpa Dikshit"}]$json$::jsonb, 'C',
+    '14वीं सदी में कम्पणराय की रानी, जिन्होंने अपने स्वामी के मधुरै विजय पर महाकाव्य लिखा।', '14th-century queen of Kampanaraya.',
+    'कम्पणराय की रानी गङ्गादेवी ने अपने पति की मधुरै विजय पर "मधुराविजयम्" महाकाव्य रचा।', 'Gangadevi authored the epic Madhuravijayam.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0004-4000-8000-000000000011', 'bseb-10-sil-san', 'bseb-10-san-ch4', 'आधुनिक लेखिका MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2023',
+    'गांधीजी के सत्याग्रह दर्शन से प्रभावित होकर "सत्याग्रहगीता" किसने लिखी?',
+    'Who composed "Satyagrahagita" inspired by Mahatma Gandhi’s philosophy?',
+    $json$[{"key":"A","text_hi":"मिथिलेश कुमारी मिश्र","text_en":"Mithilesh Kumari Mishra"},{"key":"B","text_hi":"वनमाला भवालकर","text_en":"Vanamala Bhavalkar"},{"key":"C","text_hi":"गङ्गादेवी","text_en":"Gangadevi"},{"key":"D","text_hi":"पण्डिता क्षमाराव","text_en":"Pandita Kshamarava"}]$json$::jsonb, 'D',
+    'शङ्करचरितम्, मीरालहरी व ग्रामज्योतिः की सुप्रसिद्ध लेखिका।', 'The modern scholar (1890–1953) who also wrote Shankaracharitam.',
+    'आधुनिक काल की विदुषी पण्डिता क्षमाराव ने गांधी दर्शन से प्रभावित होकर सत्याग्रहगीता की रचना की।', 'Pandita Kshamarava authored Satyagrahagita.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0004-4000-8000-000000000012', 'bseb-10-sil-san', 'bseb-10-san-ch4', 'चम्पूकाव्य MCQ', 'PRACTICE', 'MCQ', 'TOPPER', 'BSEB 2024',
+    'अच्युतराय की रानी तिरुमलाम्बा ने किस प्रौढ़ चम्पूकाव्य की रचना की?',
+    'Which mature Champu Kavya was authored by King Achyutaraya’s queen Tirumalamba?',
+    $json$[{"key":"A","text_hi":"वरदाम्बिकापरिणय","text_en":"Varadambikaparinaya"},{"key":"B","text_hi":"मधुराविजयम्","text_en":"Madhuravijayam"},{"key":"C","text_hi":"शङ्करचरितम्","text_en":"Shankaracharitam"},{"key":"D","text_hi":"मीरा लहरी","text_en":"Miralabari"}]$json$::jsonb, 'A',
+    '16वीं शती का गद्य-पद्य मिश्रित काव्य।', 'A 16th-century Sanskrit Champu blending ornate prose and verse.',
+    'अच्युतराय की रानी तिरुमलाम्बा ने 16वीं शताब्दी में "वरदाम्बिकापरिणय" नामक चम्पूकाव्य लिखा।', 'Tirumalamba composed Varadambikaparinaya.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0004-4000-8000-000000000013', 'bseb-10-sil-san', 'bseb-10-san-ch4', 'Exam Pool: याज्ञवल्क्य-मैत्रेयी', 'EXAM_ONLY', 'MCQ', 'BOARD', 'BSEB 2022',
+    'याज्ञवल्क्य ने अपनी पत्नी मैत्रेयी को किसकी शिक्षा दी थी?',
+    'What philosophy did Sage Yajnavalkya teach his wife Maitreyi?',
+    $json$[{"key":"A","text_hi":"राजनीति की","text_en":"Politics"},{"key":"B","text_hi":"आत्मतत्त्व की","text_en":"Atmatattva (Knowledge of the Self)"},{"key":"C","text_hi":"अर्थशास्त्र की","text_en":"Economics"},{"key":"D","text_hi":"आयुर्वेद की","text_en":"Ayurveda"}]$json$::jsonb, 'B',
+    'बृहदारण्यकोपनिषद् में वर्णित परम आध्यात्मिक तत्त्व।', 'Recorded in the Brihadaranyaka Upanishad.',
+    'बृहदारण्यकोपनिषद् में याज्ञवल्क्य की दार्शनिक पत्नी मैत्रेयी को **आत्मतत्त्व** की शिक्षा देने का वर्णन है।', 'Yajnavalkya taught Maitreyi the supreme truth of Atmatattva.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0004-4000-8000-000000000014', 'bseb-10-sil-san', 'bseb-10-san-ch4', 'Exam Pool: लौकिक कवयित्रियाँ', 'EXAM_ONLY', 'MCQ', 'TOPPER', 'BSEB 2024',
+    'लौकिक संस्कृत साहित्य में लगभग कितनी कवयित्रियों के पद्य स्पष्ट रूप से प्राप्त हैं?',
+    'Approximately how many poetesses have verses recorded in Classical (Laukika) Sanskrit?',
+    $json$[{"key":"A","text_hi":"5","text_en":"5"},{"key":"B","text_hi":"24","text_en":"24"},{"key":"C","text_hi":"150","text_en":"150"},{"key":"D","text_hi":"40 (चत्वारिंशत्)","text_en":"40"}]$json$::jsonb, 'D',
+    '"प्रायेण चत्वारिंशत् कवयित्रीणां सार्धशतं पद्यानि..." — कवयित्रियाँ 40 और पद्य 150!', 'Careful: 150 is the count of verses, not poetesses!',
+    'लौकिक संस्कृत में लगभग **40 कवयित्रियों** के लगभग 150 पद्य प्राप्त होते हैं।', 'Around 40 poetesses (and 150 verses) are preserved.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0004-4000-8000-000000000015', 'bseb-10-sil-san', 'bseb-10-san-ch4', 'लघु उत्तरीय (2 अंक)', 'PRACTICE', 'SHORT_2M', 'BOARD', 'BSEB 2024',
+    'आचार्य दण्डी ने विजयाङ्का को "सर्वशुक्ला सरस्वती" क्यों कहा है? (हिंदी में लिखें)',
+    'Why did Acharya Dandi praise Vijyanka as "Sarvashukla Saraswati"?',
+    NULL, NULL,
+    'उनके नीलकमल समान श्याम वर्ण और अद्वितीय काव्य-प्रतिभा का उल्लेख करें।', 'Contrast her dark complexion with the traditional pure-white symbol of Saraswati.',
+    NULL, NULL,
+    'प्रथम कल्पा कवयित्री **विजयाङ्का** का वर्ण नीले कमल की पंखुड़ी जैसा श्याम (*नीलोत्पलदलश्यामा*) था, परन्तु उनकी **काव्य-प्रतिभा और विद्वत्ता अद्वितीय** थी। इसी कारण आचार्य दण्डी ने परंपरागत रूप से सरस्वती को केवल श्वेत वर्ण बताने वालों का खंडन करते हुए विजयाङ्का को स्वयं **"सर्वशुक्ला सरस्वती"** कहकर सम्मानित किया।', 'Although poetess **Vijyanka** had a dark complexion like a blue lotus petal, her Sanskrit poetry shone with unmatched brilliance. Praising her genius, critic **Dandi** rejected the cliché that Saraswati is purely white and hailed Vijyanka as **Sarvashukla Saraswati**.',
+    $json$[{"cue_hi":"श्यामवर्ण: नीलोत्पलदलश्यामा विजयाङ्का","cue_en":"Blue-lotus dark complexion"},{"cue_hi":"अद्भुत काव्य प्रतिभा के कारण दण्डी ने उपाधि दी","cue_en":"Brilliant poetry earned Dandi’s praise"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1,"criterion_hi":"विजयाङ्का के श्यामवर्ण (नीलोत्पलदलश्यामा) का उल्लेख","criterion_en":"Mentions dark complexion"},{"step_no":2,"marks":1,"criterion_hi":"काव्य प्रतिभा के आधार पर दण्डी के सम्मान का वर्णन","criterion_en":"Explains Dandi’s tribute to her literary genius"}]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0004-4000-8000-000000000016', 'bseb-10-sil-san', 'bseb-10-san-ch4', 'दीर्घ / निबन्धात्मक (5 अंक)', 'PRACTICE', 'LONG_5M', 'TOPPER', 'BSEB 2023',
+    'वैदिक काल से आधुनिक युग तक संस्कृत साहित्य में महिलाओं के योगदान का सविस्तार वर्णन करें।',
+    'Trace the contribution of women writers to Sanskrit literature from Vedic times to the modern era.',
+    NULL, NULL,
+    'वैदिक ऋषिकाएँ (24, 5), मैत्रेयी-गार्गी, विजयाङ्का-गङ्गादेवी-तिरुमलाम्बा और पण्डिता क्षमाराव लिखें।', 'Organize chronologically across Vedic, Classical, and Modern ages.',
+    NULL, NULL,
+    'संस्कृत साहित्य के संवर्धन में पुरुषों के साथ स्त्रियों का भी ऐतिहासिक योगदान रहा है:
+
+1. **वैदिक युग:** ऋग्वेद में **24** तथा अथर्ववेद में **5** ऋषिकाओं (यमी, अपाला, उर्वशी, इन्द्राणी, वागाम्भृणी) ने मन्त्रदर्शन किया। बृहदारण्यकोपनिषद् में **मैत्रेयी** ने याज्ञवल्क्य से आत्मतत्त्व की शिक्षा पाई तथा जनक की सभा में **गार्गी वाचकनवी** शास्त्रार्थ में निपुण थीं।
+2. **लौकिक एवं मध्यकाल:** लगभग 40 कवयित्रियों के 150 पद्य प्रसिद्ध हैं। इनमें **विजयाङ्का** (सर्वशुक्ला सरस्वती, 8वीं सदी), कम्पणराय की रानी **गङ्गादेवी** (*मधुराविजयम्*, 14वीं सदी) तथा अच्युतराय की रानी **तिरुमलाम्बा** (*वरदाम्बिकापरिणय* चम्पूकाव्य, 16वीं सदी) प्रमुख हैं।
+3. **आधुनिक काल:** **पण्डिता क्षमाराव (1890–1953)** ने *शङ्करचरितम्, सत्याग्रहगीता, मीरालहरी, कथामुक्तावली* व *ग्रामज्योतिः* रचकर तथा वर्तमान में पुष्पा दीक्षित, वनमाला भवालकर आदि ने संस्कृत की गौरवशाली परम्परा को जीवित रखा है।', 'Women scholars have enriched Sanskrit across every historical epoch:
+
+1. **Vedic Era:** 24 Rishikas in the Rigveda and 5 in the Atharvaveda; Maitreyi mastered Atmatattva from Yajnavalkya; Gargi excelled at King Janaka’s court.
+2. **Classical & Medieval Era:** Around 40 poetesses including Vijyanka (praised by Dandi as *Sarvashukla Saraswati*), Gangadevi (*Madhuravijayam*), and Tirumalamba (*Varadambikaparinaya* Champu).
+3. **Modern Era:** Pandita Kshamarava (1890–1953) authored *Shankaracharitam*, Gandhian *Satyagrahagita*, and *Gramajyoti*, continued today by Pushpa Dikshit and others.',
+    $json$[{"cue_hi":"वैदिक: 24 (ऋग्वेद), 5 (अथर्ववेद), मैत्रेयी, गार्गी","cue_en":"Vedic: 24, 5, Maitreyi, Gargi"},{"cue_hi":"लौकिक: विजयाङ्का (सर्वशुक्ला सरस्वती)","cue_en":"Vijyanka & 40 poetesses"},{"cue_hi":"मध्यकाल: गङ्गादेवी (मधुराविजयम्), तिरुमलाम्बा","cue_en":"Gangadevi & Tirumalamba"},{"cue_hi":"आधुनिक: पण्डिता क्षमाराव (सत्याग्रहगीता)","cue_en":"Pandita Kshamarava & modern"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1.5,"criterion_hi":"वैदिक युग की ऋषिकाओं, मैत्रेयी व गार्गी का विवरण","criterion_en":"Covers Vedic Rishikas, Maitreyi, and Gargi"},{"step_no":2,"marks":1.5,"criterion_hi":"लौकिक काल की विजयाङ्का, गङ्गादेवी व तिरुमलाम्बा व कृतियाँ","criterion_en":"Covers Vijyanka, Gangadevi, Tirumalamba"},{"step_no":3,"marks":1,"criterion_hi":"पण्डिता क्षमाराव व समकालीन लेखिकाओं का उल्लेख","criterion_en":"Includes Kshamarava and contemporary writers"},{"step_no":4,"marks":1,"criterion_hi":"सुव्यवस्थित निष्कर्ष व शुद्ध प्रस्तुति","criterion_en":"Clear structure and accurate terminology"}]$json$::jsonb,
+    NULL,
+    true
+  )
+ON CONFLICT (id) DO UPDATE SET
+  subject_id          = EXCLUDED.subject_id,
+  chapter_id          = EXCLUDED.chapter_id,
+  topic_tag           = EXCLUDED.topic_tag,
+  bank_pool           = EXCLUDED.bank_pool,
+  question_type       = EXCLUDED.question_type,
+  difficulty_tier     = EXCLUDED.difficulty_tier,
+  exam_year_tag       = EXCLUDED.exam_year_tag,
+  q_hi                = EXCLUDED.q_hi,
+  q_en                = EXCLUDED.q_en,
+  options_json        = EXCLUDED.options_json,
+  correct_option      = EXCLUDED.correct_option,
+  clue_hi             = EXCLUDED.clue_hi,
+  clue_en             = EXCLUDED.clue_en,
+  explanation_hi      = EXCLUDED.explanation_hi,
+  explanation_en      = EXCLUDED.explanation_en,
+  model_answer_hi     = EXCLUDED.model_answer_hi,
+  model_answer_en     = EXCLUDED.model_answer_en,
+  memory_cues_json    = EXCLUDED.memory_cues_json,
+  marking_scheme_json = EXCLUDED.marking_scheme_json,
+  visual_asset_json   = EXCLUDED.visual_asset_json,
+  is_published        = EXCLUDED.is_published;
+
+-- #############################################################################
+-- CHAPTER 5: BSEB-10-SAN-CH5 — Bharatamahima (Glory of India — Puranic & Modern Sanskrit Verses)
+-- #############################################################################
+
+INSERT INTO public.chapter_notes (
+  chapter_id, mindmap_json, sections_json, board_capsule_json, quality_checks_json, status, version
+) VALUES (
+  'bseb-10-san-ch5',
+  $json${
+  "title_hi": "30-सेकंड माइंडमैप: भारतमहिमा",
+  "title_en": "30-Second Mindmap: Glory of India (Bharatamahima)",
+  "read_time_seconds": 30,
+  "central_node": {
+    "id": "san5-root",
+    "label_hi": "भारतमहिमा (5 पद्य)",
+    "label_en": "Bharatamahima — 5 Verses",
+    "subtitle_hi": "पीयूषम्-2, पाठ 5 · 2 पौराणिक (विष्णु, भागवत) + 3 आधुनिक पद्य",
+    "subtitle_en": "Piyusham-2, Ch 5 · 2 Puranic + 3 Modern Stanzas"
+  },
+  "branches": [
+    {
+      "id": "san5-b1",
+      "label_hi": "1. पद्य 1 (विष्णु पुराण)",
+      "label_en": "1. Verse 1 (Vishnu Purana)",
+      "color": "#1E3A8A",
+      "children": [
+        {
+          "id": "san5-b1a",
+          "label_hi": "\"गायन्ति देवाः किल गीतकानि धन्यास्तु ते भारतभूमिभागे\"",
+          "label_en": "Even the gods sing praising those born on Bharata’s soil"
+        },
+        {
+          "id": "san5-b1b",
+          "label_hi": "भारतभूमि स्वर्ग और मोक्ष (अपवर्ग) देने का मार्ग है (स्वर्गापवर्गास्पदमार्गभूते)",
+          "label_en": "Bharata is the gateway to both heaven and final liberation (Moksha)"
+        }
+      ]
+    },
+    {
+      "id": "san5-b2",
+      "label_hi": "2. पद्य 2 (भागवत पुराण)",
+      "label_en": "2. Verse 2 (Bhagavata Purana)",
+      "color": "#059669",
+      "children": [
+        {
+          "id": "san5-b2a",
+          "label_hi": "\"अहो अमीषां किमकारि शोभनं... येषां इदं जन्म भारताजिरे मुकुन्दसेवौपयिकं\"",
+          "label_en": "What noble deeds they performed to earn birth here fit for Hari-seva!"
+        },
+        {
+          "id": "san5-b2b",
+          "label_hi": "स्वयं श्रीहरि (मुकुन्द) भी भारत में जन्म लेने को तरसते (स्पृहा) हैं!",
+          "label_en": "Even Lord Mukunda (Hari) delights in birth in Bharata’s courtyard"
+        }
+      ]
+    },
+    {
+      "id": "san5-b3",
+      "label_hi": "3. पद्य 3–5 (आधुनिक पद्य)",
+      "label_en": "3. Verses 3–5 (Modern Patriotism)",
+      "color": "#D97706",
+      "children": [
+        {
+          "id": "san5-b3a",
+          "label_hi": "पद्य 3: \"इयं निर्मला वत्सला मातृभूमिः\" — जाति-धर्म के भेद बिना एकता में निवास",
+          "label_en": "Pure, affectionate Motherland uniting diverse faiths & castes without enmity"
+        },
+        {
+          "id": "san5-b3b",
+          "label_hi": "पद्य 4: सागर, पर्वत, झरनों, वनों व भव्य नदियों से सेवित विशाल धरा",
+          "label_en": "Served by oceans, mountains, waterfalls, forests, and sacred rivers"
+        },
+        {
+          "id": "san5-b3c",
+          "label_hi": "पद्य 5: \"जगद्गौरवं भारतं शोभनीयम्\" — सबकी देशभक्ति (परा देशभक्तिः) आदर्शनीय हो",
+          "label_en": "Bharata is the pride of the world; may supreme patriotism inspire all"
+        }
+      ]
+    },
+    {
+      "id": "san5-b4",
+      "label_hi": "4. प्रमुख संधि व शब्दार्थ",
+      "label_en": "4. Key Sandhi & Meanings",
+      "color": "#7C3AED",
+      "children": [
+        {
+          "id": "san5-b4a",
+          "label_hi": "धन्यास्तु = धन्याः + तु | स्वर्गापवर्ग = स्वर्ग + अपवर्ग (दीर्घ संधि)",
+          "label_en": "Dhanyastu = Dhanyah + tu | Svargapavarga = Svarga + apavarga"
+        },
+        {
+          "id": "san5-b4b",
+          "label_hi": "जगद्गौरवम् = जगत् + गौरवम् (जश्त्व व्यंजन संधि)",
+          "label_en": "Jagadgauravam = Jagat + gauravam (Jashtva Sandhi)"
+        }
+      ]
+    }
+  ]
+}$json$::jsonb,
+  $json$[
+  {
+    "id": "san5-sec1",
+    "order": 1,
+    "heading_hi": "1. पौराणिक पद्य (विष्णु पुराण व भागवत पुराण): जब देवता भी भारत का गुणगान करें!",
+    "heading_en": "1. The Two Puranic Verses: When Even the Gods Sing of Bharata",
+    "analogy_hi": "हम अक्सर विदेशों की चमक देखकर चकित होते हैं, लेकिन प्राचीन **विष्णु पुराण** और **भागवत पुराण** में लिखा है कि **स्वर्ग में बैठे देवता भी भारत की धरती पर जन्म लेने के लिए तरसते हैं!** क्योंकि स्वर्ग में केवल पिछले पुण्यों का फल भोगा जाता है, पर नया पुण्य और **मोक्ष (अपवर्ग)** कमाने की कर्मभूमि तो केवल हमारा भारतवर्ष है!",
+    "analogy_en": "Unlike heaven where one merely consumes past merit, ancient Puranas celebrate **Bharata-bhumi** as the supreme *Karma-bhumi* — so noble that even celestial gods long for human birth on Indian soil!",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "भारतमहिमा के सभी 5 श्लोक: स्रोत एवं मुख्य भाव (बोर्ड तालिका)",
+      "title_en": "All 5 Verses of Bharatamahima — Source & Core Message",
+      "headers_hi": [
+        "पद्य क्रम",
+        "स्रोत / वर्ग",
+        "प्रमुख संस्कृत चरण",
+        "संदेश"
+      ],
+      "headers_en": [
+        "Verse",
+        "Source",
+        "Key Sanskrit Phrase",
+        "Message"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "श्लोक 1",
+            "विष्णु पुराण (पौराणिक)",
+            "गायन्ति देवाः किल गीतकानि...",
+            "देवता गीत गाते हैं; भारत स्वर्ग व मोक्ष का मार्ग है"
+          ],
+          "cells_en": [
+            "Verse 1",
+            "Vishnu Purana",
+            "Gayanti devah kila gitakani...",
+            "Gods sing praise; India leads to heaven & Moksha"
+          ]
+        },
+        {
+          "cells_hi": [
+            "श्लोक 2",
+            "भागवत पुराण (पौराणिक)",
+            "अहो अमीषां किमकारि शोभनम्...",
+            "मुकुन्द (हरि) सेवा के योग्य जन्म पर स्वयं ईश्वर भी प्रसन्न"
+          ],
+          "cells_en": [
+            "Verse 2",
+            "Bhagavata Purana",
+            "Aho amisham kimakari...",
+            "Birth in India is envied even by deities for Hari-seva"
+          ]
+        },
+        {
+          "cells_hi": [
+            "श्लोक 3",
+            "आधुनिक पद्य 1",
+            "इयं निर्मला वत्सला मातृभूमिः...",
+            "विभिन्न जाति-धर्म वाले एक होकर निर्मल मातृभूमि में बसते हैं"
+          ],
+          "cells_en": [
+            "Verse 3",
+            "Modern 1",
+            "Iyam nirmala vatsala matribhumih...",
+            "Unity across faiths and communities in harmony"
+          ]
+        },
+        {
+          "cells_hi": [
+            "श्लोक 4",
+            "आधुनिक पद्य 2",
+            "विशालास्मदीया धरा भारतीया...",
+            "सागर, पर्वत, वन, झरने व नदियों से शोभित विशाल धरती"
+          ],
+          "cells_en": [
+            "Verse 4",
+            "Modern 2",
+            "Vishalasmadiya dhara bharatiya...",
+            "Blessed with oceans, mountains, rivers & forests"
+          ]
+        },
+        {
+          "cells_hi": [
+            "श्लोक 5",
+            "आधुनिक पद्य 3",
+            "जगद्गौरवं भारतं शोभनीयम्...",
+            "विश्व-गौरव भारत की रक्षा में सबकी श्रेष्ठ देशभक्ति"
+          ],
+          "cells_en": [
+            "Verse 5",
+            "Modern 3",
+            "Jagadgauravam bharatam...",
+            "Supreme patriotism for the world’s pride Bharata"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### श्लोक 1 (विष्णु पुराण — सस्वर वाचन, पदच्छेद व भावार्थ)\n> **गायन्ति देवाः किल गीतकानि धन्यास्तु ते भारतभूमिभागे।**\n> **स्वर्गापवर्गास्पदमार्गभूते भवन्ति भूयः पुरुषाः सुरत्वात्।।**\n- **पदच्छेद:** गायन्ति देवाः किल गीतकानि **धन्याः + तु** ते भारत-भूमि-भागे। **स्वर्ग + अपवर्ग + आस्पद-मार्ग-भूते** भवन्ति भूयः पुरुषाः सुरत्वात्।\n- **भावार्थ:** देवतागण निश्चय ही गीत गाते हुए कहते हैं कि वे मनुष्य धन्य हैं जो स्वर्ग और मोक्ष (अपवर्ग) प्रदान करने के मार्ग रूप इस भारतभूमि पर देवत्व (स्वर्ग सुख) समाप्त होने पर पुनः जन्म लेते हैं।\n\n### श्लोक 2 (भागवत पुराण)\n> **अहो अमीषां किमकारि शोभनं प्रसन्न एषां स्विदुत स्वयं हरिः।**\n> **यैर्जन्म लब्धं नृषु भारताजिरे मुकुन्दसेवौपयिकं स्पृहा हि नः।।**\n- **पदच्छेद:** अहो अमीषां **किम् + अकारि** शोभनम्, प्रसन्नः एषां **स्वित् + उत** स्वयं हरिः। **यैः + जन्म** लब्धं नृषु **भारत + अजिरे** **मुकुन्द-सेवा + औपयिकम्** स्पृहा हि नः।\n- **भावार्थ:** देवगण आश्चर्य से कहते हैं — *\"अहो! इन लोगों के द्वारा ऐसा क्या शुभ कर्म किया गया अथवा स्वयं श्रीहरि इन पर प्रसन्न हुए हैं, जिनको भारतभूमि के आँगन में श्रीहरि (मुकुन्द) की सेवा के योग्य यह मानव जन्म मिला है! इसकी तो हमें भी प्रबल इच्छा (स्पृहा) रहती है!\"*",
+    "concept_md_en": "### Puranic Verses Decoded\n- **Verse 1 (Vishnu Purana):** Gods sing (*Gayanti devah*) that mortals born on India’s sacred earth — gateway (*margabhuta*) to both heaven (*Svarga*) and liberation (*Apavarga*) — are truly blessed (*dhanyah*).\n- **Verse 2 (Bhagavata Purana):** Deities marvel (*Aho amisham*): What pious karma did these people perform, or did Lord Hari himself smile upon them, that they obtained human birth in the courtyard of Bharata (*Bharat-ajire*), fit to serve Mukunda?",
+    "exam_tip_hi": "पक्का बिहार बोर्ड ट्रिक: **\"गायन्ति देवाः किल गीतकानि...\"** किस पुराण से है? → **विष्णु पुराण**! **\"अहो अमीषां किमकारि शोभनम्...\"** → **भागवत पुराण**!",
+    "exam_tip_en": "Memorize exact Puranic pairing: *Gayanti devah* -> **Vishnu Purana**; *Aho amisham* -> **Bhagavata Purana**.",
+    "glossary_terms": [
+      {
+        "term_hi": "अपवर्गः (अ-प-व-र्गः)",
+        "term_en": "Apavargah",
+        "pronunciation_hi": "अपवर्गः",
+        "definition_hi": "मोक्ष / परम मुक्ति (स्वर्ग + अपवर्ग)।",
+        "definition_en": "Moksha / final spiritual liberation."
+      },
+      {
+        "term_hi": "स्पृहा (स्पृ-हा)",
+        "term_en": "Spriha",
+        "pronunciation_hi": "स्पृहा",
+        "definition_hi": "प्रबल इच्छा / अभिलाषा (देवताओं को भी भारत-जन्म की स्पृहा है)।",
+        "definition_en": "Keen longing / heartfelt desire."
+      },
+      {
+        "term_hi": "अजिरम् (अ-जि-रम्)",
+        "term_en": "Ajiram",
+        "pronunciation_hi": "अजिरम्",
+        "definition_hi": "आँगन (भारताजिरे = भारत के आँगन में)।",
+        "definition_en": "Courtyard."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "कौन गीत गाते हैं और भारतभूमि किसकी प्राप्ति का मार्ग है?",
+      "q_en": "Who sings songs praising India, and what two goals does Indian soil lead to?",
+      "answer_hi": "**देवता (देवाः)** गीत गाते हैं; भारतभूमि **स्वर्ग और अपवर्ग (मोक्ष)** की प्राप्ति का मार्ग है।",
+      "answer_en": "The **gods (Devah)** sing; Bharata leads to **heaven (Svarga) and liberation (Apavarga/Moksha)**."
+    }
+  },
+  {
+    "id": "san5-sec2",
+    "order": 2,
+    "heading_hi": "2. तीन आधुनिक पद्य: अनेकता में एकता, प्राकृतिक वैभव और राष्ट्रभक्ति",
+    "heading_en": "2. Modern Verses (3–5): Unity in Diversity, Nature & Supreme Patriotism",
+    "analogy_hi": "सोचिए हमारा देश कैसा है — उत्तर में बर्फीला हिमालय, दक्षिण में विशाल महासागर, बीच में गंगा-गंडक जैसी पावन नदियाँ, और अलग-अलग भाषा-धर्म-जाति के करोड़ों लोग फिर भी एक परिवार की तरह रहते हैं! अंतिम तीनों आधुनिक पद्य भारत की इसी सुंदरता और **देशभक्ति (परा देशभक्तिः)** का सजीव वर्णन करते हैं।",
+    "analogy_en": "Framed by the Himalayas and oceans, nourished by great rivers, and home to diverse religions living together — Verses 3 to 5 turn India’s unity and geography into uplifting patriotic poetry.",
+    "visual_diagram": {
+      "type": "FLOWCHART",
+      "title_hi": "भारतवर्ष की विशेषताएँ (आधुनिक पद्य 3, 4 और 5 का सार)",
+      "title_en": "Three Pillars of Modern Bharata (Verses 3–5)",
+      "direction": "LR",
+      "steps": [
+        {
+          "id": "bh-1",
+          "label_hi": "1. निर्मल व वात्सल्यमयी माँ",
+          "label_en": "1. Loving Motherland",
+          "detail_hi": "निर्मला वत्सला मातृभूमि — विविध धर्म-जाति में एकता का भाव",
+          "detail_en": "Pure, caring land uniting diverse faiths & castes",
+          "accent": "indigo"
+        },
+        {
+          "id": "bh-2",
+          "label_hi": "2. विशाल प्राकृतिक संपदा",
+          "label_en": "2. Natural Grandeur",
+          "detail_hi": "सागरों (सागरैः), पर्वतों, झरनों (निर्झरैः) और बहती नदियों से सेवित",
+          "detail_en": "Served by seas, forests, mountains, waterfalls & rivers",
+          "accent": "emerald"
+        },
+        {
+          "id": "bh-3",
+          "label_hi": "3. विश्वगौरव व आदर्श देशभक्ति",
+          "label_en": "3. World Pride & Duty",
+          "detail_hi": "जगद्गौरवं भारतम् — सबकी देशभक्ति सदा श्रेष्ठ व अनुकरणीय हो",
+          "detail_en": "Pride of the world; inspiring noble patriotism in all",
+          "accent": "amber"
+        }
+      ],
+      "edges": [
+        {
+          "from": "bh-1",
+          "to": "bh-2",
+          "label_hi": "भूगोल",
+          "label_en": "Geography"
+        },
+        {
+          "from": "bh-2",
+          "to": "bh-3",
+          "label_hi": "कर्तव्य",
+          "label_en": "Civic Ideal"
+        }
+      ]
+    },
+    "concept_md_hi": "### आधुनिक पद्य 3, 4 और 5 का सस्वर भावार्थ\n- **पद्य 3 (*इयं निर्मला वत्सला मातृभूमिः...*):** हमारी यह भारतभूमि अत्यंत **निर्मल (पवित्र)** और **वत्सला (ममतामयी)** है, जो संसार भर में प्रसिद्ध है। यहाँ विभिन्न जाति और धर्मों के लोग आपसी भेदभाव भूलकर **एकता के भाव (एकत्वभावं वहन्तः)** से निवास करते हैं।\n- **पद्य 4 (*विशालास्मदीया धरा भारतीया...*):** हमारी यह भारतीय धरती अत्यंत विशाल, सदा रमणीय और कल्याणकारी है। यह सागरों, पर्वतों, झरनों, सुन्दर वनों तथा बहती हुई **शुभ नदियों (वहन्तीभिरिषा शुभा चापगाभिः)** द्वारा निरंतर सेवित है।\n- **पद्य 5 (*जगद्गौरवं भारतं शोभनीयम्...*):** संपूर्ण विश्व का गौरव यह शोभनीय भारत हमारे द्वारा सदा पूजनीय है। यहाँ के सभी निवासियों में श्रेष्ठ, आकर्षक और दूसरों के लिए अनुकरणीय (**सदैवास्माभिरेतत् तथा पूजनीयम्, भवेद्देशभक्तिः समेषां जनानाम् परादर्षरूपा सदावर्जनीया**) देशभक्ति की भावना होनी चाहिए।",
+    "concept_md_en": "### Essence of Verses 3–5\n- **Verse 3:** Our pure (*nirmala*), affectionate (*vatsala*) motherland is world-renowned; people of diverse castes and faiths dwell here in unity (*ekatvabhava*).\n- **Verse 4:** Vast and auspicious, India is graced by seas, forests, mountains, waterfalls (*nirjharaih*), and pure flowing rivers (*apagabhih*).\n- **Verse 5:** World-pride Bharata deserves our constant reverence, and supreme, exemplary patriotism (*deshabhaktih*) should shine in every citizen.",
+    "exam_tip_hi": "श्लोक 3 के दो प्रमुख विशेषण हमेशा पूछे जाते हैं: भारत की मातृभूमि कैसी है? → **निर्मला** (स्वच्छ/पवित्र) और **वत्सला** (ममतामयी)!",
+    "exam_tip_en": "Key adjectives from Verse 3: **Nirmala** (pure) and **Vatsala** (affectionate/caring).",
+    "glossary_terms": [
+      {
+        "term_hi": "वत्सला (व-त्स-ला)",
+        "term_en": "Vatsala",
+        "pronunciation_hi": "वत्सला",
+        "definition_hi": "संतान से प्रेम करने वाली / ममतामयी (मातृभूमि)।",
+        "definition_en": "Loving, nurturing like a mother."
+      },
+      {
+        "term_hi": "आपगाभिः (आ-प-गा-भिः)",
+        "term_en": "Apagabhih",
+        "pronunciation_hi": "आपगाभिः",
+        "definition_hi": "नदियों के द्वारा (\"आपगा\" = नदी, तृतीया बहुवचन)।",
+        "definition_en": "By rivers (apaga = river)."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "विभिन्न धर्मों और जातियों के लोग भारत में किस भाव से रहते हैं?",
+      "q_en": "In what spirit do people of diverse castes and religions live together in India?",
+      "answer_hi": "आपसी भेदभाव भुलाकर **एकता के भाव (एकत्वभावम्)** से रहते हैं।",
+      "answer_en": "In a spirit of **oneness and unity (Ekatvabhavam)**."
+    }
+  },
+  {
+    "id": "san5-sec3",
+    "order": 3,
+    "heading_hi": "3. भारतमहिमा के प्रमुख संधि-विच्छेद, प्रत्यय एवं विभक्ति-निरीक्षण",
+    "heading_en": "3. Sandhi, Samasa & Word-Formation Inside Bharatamahima",
+    "analogy_hi": "भारतमहिमा के श्लोकों में विसर्ग संधि और व्यंजन संधि के कई शानदार बोर्ड प्रश्न छिपे हैं — जैसे **धन्यास्तु**, **यैर्जन्म**, **जगद्गौरवम्**, **विशालास्मदीया**। एक बार इन्हें तोड़ना सीख लिया तो व्याकरण के 3–4 अंक पक्के समझिए!",
+    "analogy_en": "Master the chapter’s Sandhi splits like *Dhanyastu*, *Jagadgauravam*, and *Vishalasmadiya* to score double in both literature and grammar MCQs.",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "भारतमहिमा पाठ के प्रमुख संधि-विच्छेद व व्याकरण नियम",
+      "title_en": "Key Sandhi & Grammar Rules from Chapter 5",
+      "headers_hi": [
+        "संयुक्त पद",
+        "संधि-विच्छेद",
+        "संधि का नाम / नियम"
+      ],
+      "headers_en": [
+        "Word",
+        "Split",
+        "Grammar Rule"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "धन्यास्तु",
+            "धन्याः + तु",
+            "सत्व विसर्ग संधि (ः का स्)"
+          ],
+          "cells_en": [
+            "Dhanyastu",
+            "Dhanyah + tu",
+            "Visarga Satva Sandhi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "स्वर्गापवर्ग",
+            "स्वर्ग + अपवर्ग",
+            "दीर्घ स्वर संधि (अ + अ = आ)"
+          ],
+          "cells_en": [
+            "Svargapavarga",
+            "Svarga + apavarga",
+            "Dirgha Svara Sandhi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "यैर्जन्म",
+            "यैः + जन्म",
+            "रत्व विसर्ग संधि (ः का र्)"
+          ],
+          "cells_en": [
+            "Yairjanma",
+            "Yaih + janma",
+            "Visarga Ratva Sandhi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "भारताजिरे",
+            "भारत + अजिरे",
+            "दीर्घ स्वर संधि + सप्तमी एकवचन"
+          ],
+          "cells_en": [
+            "Bharat-ajire",
+            "Bharata + ajire",
+            "Dirgha Sandhi + Locative"
+          ]
+        },
+        {
+          "cells_hi": [
+            "जगद्गौरवम्",
+            "जगत् + गौरवम्",
+            "जश्त्व व्यंजन संधि (त् का द्)"
+          ],
+          "cells_en": [
+            "Jagadgauravam",
+            "Jagat + gauravam",
+            "Jashtva Consonant Sandhi"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### पाठ की मुख्य प्रकृति-प्रत्यय टिप्पणियाँ\n- **सेविता** = सेव् + क्त + टाप् (सेवा की हुई)\n- **शोभनीयम् / पूजनीयम् / रक्षणीयम् / आकर्षणीया** = धातु + **अनीयर्** प्रत्यय (\"चाहिए / योग्य\" अर्थ में — जैसे पूजनीयम् = पूजने योग्य!)\n- **धन्याः, देवाः, पुरुषाः** = अकारान्त पुल्लिंग प्रथमा बहुवचन।",
+    "concept_md_en": "### High-Yield Pratyaya Pattern\n- Notice the cluster of **Aniyar** suffixes in Verse 5 (*Shobhaniyam, Pujaniyam, Akarshaniya, Avarjaniya*) — all meaning \"worthy of / ought to be\"!",
+    "exam_tip_hi": "**पूजनीयम्** और **शोभनीयम्** के अंत में **\"अनीयम् / अनीया\"** दिखे तो तुरंत **अनीयर् प्रत्यय** पहचानें!",
+    "exam_tip_en": "Recognize the ending **-aniya / -aniyam** in words like *Pujaniyam* as **Aniyar Pratyaya**!",
+    "glossary_terms": [
+      {
+        "term_hi": "पुरुषाः सुरत्वात् (पु-रु-षाः सु-र-त्वा-त्)",
+        "term_en": "Purushah suratvat",
+        "pronunciation_hi": "सुरत्वात्",
+        "definition_hi": "देवत्व (स्वर्ग) से / देवता की अवस्था से (पञ्चमी विभक्ति)।",
+        "definition_en": "From divine/celestial status (ablative)."
+      },
+      {
+        "term_hi": "विभिन्नजातिधर्मप्रभेदैः",
+        "term_en": "Vibhinna-jati-dharma...",
+        "pronunciation_hi": "विभिन्नजातिधर्मप्रभेदैः",
+        "definition_hi": "अलग-अलग जाति व धर्म के भेदभावों से रहित होकर।",
+        "definition_en": "Despite varied castes and faiths."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "\"जगद्गौरवम्\" शब्द का सही संधि-विच्छेद क्या है?",
+      "q_en": "What is the correct Sandhi split of \"Jagadgauravam\"?",
+      "answer_hi": "**जगत् + गौरवम्** (त् का द् — जश्त्व व्यंजन संधि)।",
+      "answer_en": "**Jagat + gauravam** (Jashtva consonant sandhi)."
+    }
+  },
+  {
+    "id": "san5-sec4",
+    "order": 4,
+    "heading_hi": "4. बिहार बोर्ड 2-अंकीय व 7-वाक्य संस्कृत अनुच्छेद (\"अस्माकं भारतवर्षम्\")",
+    "heading_en": "4. BSEB 2-Mark Hindi Answers & 7-Sentence Essay on \"India\"",
+    "analogy_hi": "यदि बोर्ड की परीक्षा में \"भारतमहिमा पाठ से हमें क्या संदेश मिलता है?\" आए या अनुच्छेद-लेखन में \"भारतवर्षम् / अस्माकं देशः\" आ जाए — दोनों का जवाब इसी एक अनुभाग से पूरी तरह तैयार हो जाता है!",
+    "analogy_en": "Prepare once and score twice: master the 2-mark chapter summary alongside 7 crisp Sanskrit lines on our country.",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "भारतमहिमा पाठ के सटीक 2-अंकीय हिंदी उत्तर बिंदु",
+      "title_en": "2-Mark Question-Answer Framework for Chapter 5",
+      "headers_hi": [
+        "प्रमुख बोर्ड प्रश्न",
+        "मुख्य 2 उत्तर-बिंदु"
+      ],
+      "headers_en": [
+        "Board Question",
+        "2 Key Scoring Points"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "देवता लोग किस देश का गुणगान करते हैं और क्यों?",
+            "1. भारतवर्ष का। 2. क्योंकि यह स्वर्ग व मोक्ष का मार्ग है और हरि-सेवा के योग्य कर्मभूमि है।"
+          ],
+          "cells_en": [
+            "Which country do gods praise & why?",
+            "1. Bharata. 2. Gateway to heaven/Moksha and ideal for serving Hari."
+          ]
+        },
+        {
+          "cells_hi": [
+            "भारतमहिमा पाठ से हमें क्या शिक्षा मिलती है?",
+            "1. मातृभूमि से निस्वार्थ प्रेम व देशभक्ति। 2. जाति-धर्म के भेद से ऊपर उठकर एकता।"
+          ],
+          "cells_en": [
+            "What message does Bharatamahima give?",
+            "1. Patriotic devotion. 2. Unity beyond caste and religious barriers."
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### \"अस्माकं देशः भारतवर्षम्\" पर 7 आसान संस्कृत वाक्य (7 अंक)\n1. **अस्माकं देशः भारतवर्षम् अस्ति।** (हमारा देश भारतवर्ष है।)\n2. **इयं निर्मला वत्सला च मातृभूमिः वर्तते।** (यह पवित्र और ममतामयी मातृभूमि है।)\n3. **अस्य उत्तरस्यां दिशि हिमालयः पर्वतः स्थितः।** (इसके उत्तर में हिमालय पर्वत स्थित है।)\n4. **अत्र गङ्गा-यमुना-सरस्वती प्रभृतयः नद्यः वहन्ति।** (यहाँ गंगा-यमुना आदि नदियाँ बहती हैं।)\n5. **विविधधर्मावलम्बिनः जनाः अत्र एकत्वभावेन वसन्ति।** (यहाँ विविध धर्मों के लोग एकता से रहते हैं।)\n6. **देवाः अपि अस्य भूमिभागे जन्म लब्धुम् इच्छन्ति।** (देवता भी इस भूमि पर जन्म लेना चाहते हैं।)\n7. **अतः अस्माकं देशभक्तिः सदा आदर्शा भवेत्।** (अतः हमारी देशभक्ति सदा आदर्श होनी चाहिए।)",
+    "concept_md_en": "### Bonus 7-Sentence Essay Template\n- These 7 clean Sanskrit lines earn 7/7 on *Asmakam Deshah / Bharatavarsham* in Section B.",
+    "exam_tip_hi": "ध्यान रखें: भारतमहिमा पाठ में कुल **5 पद्य** हैं — पहले **2 पौराणिक** (विष्णु पुराण व भागवत पुराण) और अंतिम **3 आधुनिक**!",
+    "exam_tip_en": "Count lock: Total verses = **5** (**2 Puranic** + **3 Modern**).",
+    "glossary_terms": [
+      {
+        "term_hi": "एकत्वभावः (ए-क-त्व-भा-वः)",
+        "term_en": "Ekatvabhavah",
+        "pronunciation_hi": "एकत्वभावः",
+        "definition_hi": "एकता की भावना / राष्ट्रीय अखंडता।",
+        "definition_en": "Spirit of unity and brotherhood."
+      },
+      {
+        "term_hi": "निर्झरैः (नि-र्झ-रैः)",
+        "term_en": "Nirjharaih",
+        "pronunciation_hi": "निर्झरैः",
+        "definition_hi": "झरनों के द्वारा (पहाड़ी झरने)।",
+        "definition_en": "By mountain waterfalls."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "भारतमहिमा पाठ में कुल कितने पौराणिक और कितने आधुनिक पद्य संकलित हैं?",
+      "q_en": "How many Puranic and how many modern verses are included in Bharatamahima?",
+      "answer_hi": "कुल 5 पद्य हैं — **2 पौराणिक** (विष्णु पुराण व भागवत पुराण) तथा **3 आधुनिक पद्य**।",
+      "answer_en": "**2 Puranic** verses (Vishnu & Bhagavata Puranas) and **3 Modern** verses (5 total)."
+    }
+  }
+]$json$::jsonb,
+  $json${
+  "important_formulas": [],
+  "key_dates_or_facts": [
+    {
+      "tag": "पद्य संरचना",
+      "fact_hi": "कुल 5 पद्य = 2 पौराणिक (विष्णु व भागवत पुराण) + 3 आधुनिक पद्य।",
+      "fact_en": "5 verses = 2 Puranic + 3 Modern."
+    },
+    {
+      "tag": "प्रथम पद्य",
+      "fact_hi": "विष्णु पुराण: \"गायन्ति देवाः किल गीतकानि...\" (स्वर्ग व अपवर्ग का मार्ग)।",
+      "fact_en": "Vishnu Purana: Gods sing of Bharata."
+    },
+    {
+      "tag": "द्वितीय पद्य",
+      "fact_hi": "भागवत पुराण: \"अहो अमीषां किमकारि शोभनं...\" (मुकुन्द सेवा हेतु जन्म की स्पृहा)।",
+      "fact_en": "Bhagavata Purana: Birth for Hari-seva."
+    },
+    {
+      "tag": "मातृभूमि गुण",
+      "fact_hi": "भारत की धरती को \"निर्मला\" और \"वत्सला\" तथा सागर-पर्वत-वन-नदी सेवित कहा गया है।",
+      "fact_en": "Described as Nirmala & Vatsala, served by seas & rivers."
+    },
+    {
+      "tag": "राष्ट्रीय संदेश",
+      "fact_hi": "विभिन्न धर्म-जाति के लोग \"एकत्वभाव\" से रहते हैं; \"देशभक्ति\" आदर्श होनी चाहिए।",
+      "fact_en": "Unity in diversity & exemplary patriotism."
+    }
+  ],
+  "common_bseb_mistakes": [
+    {
+      "mistake_hi": "विष्णु पुराण और भागवत पुराण के श्लोकों को आपस में बदल देना।",
+      "mistake_en": "Swapping the Vishnu Purana and Bhagavata Purana verses.",
+      "fix_hi": "पद्य 1 **\"गायन्ति देवाः...\" = विष्णु पुराण**; पद्य 2 **\"अहो अमीषां... मुकुन्दसेवौपयिकम्\" = भागवत पुराण**।",
+      "fix_en": "Verse 1 (Gayanti devah) = Vishnu Purana; Verse 2 (Aho amisham) = Bhagavata Purana."
+    },
+    {
+      "mistake_hi": "\"अपवर्ग\" का अर्थ \"स्वर्ग\" ही समझ लेना।",
+      "mistake_en": "Confusing Apavarga with Svarga.",
+      "fix_hi": "स्वर्ग = देव लोक का सुख; **अपवर्ग = मोक्ष (परम मुक्ति)**!",
+      "fix_en": "Svarga = heaven; **Apavarga = Moksha (liberation)**!"
+    }
+  ],
+  "high_yield_pyq_topics": [
+    {
+      "topic_hi": "देवता किसका गुणगान करते हैं व विष्णु-भागवत पुराण श्लोक",
+      "topic_en": "Gods Praising India & Puranic Sources",
+      "years": [
+        "2021",
+        "2023",
+        "2024"
+      ],
+      "expected_marks": 2
+    },
+    {
+      "topic_hi": "भारतमहिमा के अनुसार भारत की प्राकृतिक व सांस्कृतिक विशेषताएँ",
+      "topic_en": "Natural & Cultural Features of Bharata",
+      "years": [
+        "2020",
+        "2022",
+        "2024"
+      ],
+      "expected_marks": 2
+    }
+  ]
+}$json$::jsonb,
+  $json${"hindi_reviewed":true,"english_reviewed":true,"visuals_count":4,"analogy_count":4,"bseb_pyq_mapped":true,"syllabus_year":"2026-27"}$json$::jsonb,
+  'PUBLISHED',
+  1
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  mindmap_json        = EXCLUDED.mindmap_json,
+  sections_json       = EXCLUDED.sections_json,
+  board_capsule_json  = EXCLUDED.board_capsule_json,
+  quality_checks_json = EXCLUDED.quality_checks_json,
+  status              = EXCLUDED.status,
+  version             = EXCLUDED.version;
+
+INSERT INTO public.lesson_plans (
+  chapter_id, duration_periods, objectives_hi, objectives_en,
+  teaching_steps_json, blackboard_points_json, classroom_activities_json, homework_json, common_student_misconceptions_json
+) VALUES (
+  'bseb-10-san-ch5',
+  2,
+  'छात्र भारतमहिमा के पाँचों पद्यों का लयबद्ध सस्वर पाठ कर पुराण-स्रोत, शब्दार्थ और राष्ट्रभक्ति का संदेश लिख सकेंगे।',
+  'Students will chant all 5 verses with rhythm, identify Puranic vs modern stanzas, and draft 7-sentence country essays.',
+  $json$[
+  {
+    "period_no": 1,
+    "duration_mins": 40,
+    "phase_hi": "सस्वर श्लोक गान तथा विष्णु-भागवत पुराण के दो पद्य",
+    "phase_en": "Chorus Recitation & the 2 Puranic Verses",
+    "teacher_action_hi": "\"गायन्ति देवाः किल गीतकानि\" का लयबद्ध सस्वर पाठ कराएँ। समझाएँ कि देवता क्यों भारत में जन्म चाहते हैं (कर्मभूमि व मुकुन्द-सेवा)। स्वर्गापवर्ग और अहो अमीषां का पदच्छेद बोर्ड पर तोड़ें।",
+    "teacher_action_en": "Lead rhythmic chanting of Verse 1 & 2, explaining why deities value earthly Karma-bhumi in India, and split key Sandhi terms on board.",
+    "student_check_hi": "पूछें: \"अपवर्ग का क्या अर्थ है?\" और \"पहला व दूसरा पद्य किन पुराणों से हैं?\"",
+    "student_check_en": "Ask the meaning of Apavarga and the exact Puranic sources of Verses 1–2."
+  },
+  {
+    "period_no": 2,
+    "duration_mins": 40,
+    "phase_hi": "आधुनिक पद्य 3–5, विविधता में एकता और अनुच्छेद लेखन",
+    "phase_en": "Modern Verses 3–5, Unity in Diversity & 7-Line Paragraph",
+    "teacher_action_hi": "भारत के मानचित्र से हिमालय, सागर व नदियों को दिखाते हुए पद्य 4 की व्याख्या करें। संकोची छात्रों से \"अस्माकं देशः\" के 7 वाक्य जोर से पढ़वाएँ।",
+    "teacher_action_en": "Connect Verse 4’s natural geography to a sketch map of India, and practice reading the 7-sentence Sanskrit paragraph aloud.",
+    "student_check_hi": "प्रत्येक छात्र से एक संस्कृत वाक्य (\"अस्माकं देशः भारतवर्षम् अस्ति\") शुद्ध बोलवाएँ।",
+    "student_check_en": "Have each student speak one clean Sanskrit sentence praising India."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "heading_hi": "ब्लैकबोर्ड भारतमहिमा सारांश",
+    "heading_en": "Blackboard Chapter 5 Key Box",
+    "points_hi": [
+      "कुल पद्य = 5 (2 पौराणिक + 3 आधुनिक)",
+      "पद्य 1 (विष्णु पुराण): गायन्ति देवाः... → स्वर्ग + अपवर्ग (मोक्ष) का मार्ग",
+      "पद्य 2 (भागवत पुराण): अहो अमीषां... → श्रीहरि (मुकुन्द) की सेवा हेतु जन्म की स्पृहा",
+      "पद्य 3–5: निर्मला वत्सला मातृभूमि | एकत्वभाव | सागर-पर्वत-वन-नदी | आदर्श देशभक्ति"
+    ],
+    "points_en": [
+      "5 Verses: 2 Puranic + 3 Modern",
+      "Vishnu Purana: Gods sing | Bhagavata: Born to serve Mukunda",
+      "Modern: Nirmala, Vatsala, Ekatvabhava, Natural riches, Deshabhakti"
+    ]
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "title_hi": "भारत-वर्णन शब्द-श्रृंखला (5-मिनट वर्ग खेल)",
+    "title_en": "Bharata Adjectives Relay Game",
+    "materials_hi": "चॉक व डस्टर",
+    "materials_en": "Chalkboard only",
+    "steps_hi": "हर पंक्ति के छात्र भारत की एक विशेषता या नदी/पर्वत का संस्कृत शब्द बोलें (\"निर्मला\", \"वत्सला\", \"हिमालयः\", \"गङ्गा\", \"एकत्वम्\", \"देशभक्तिः\")।",
+    "steps_en": "Teams take turns naming authentic Sanskrit words from Chapter 5 describing India."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "level": "FOUNDATION",
+    "task_hi": "\"गायन्ति देवाः...\" श्लोक को सुंदर अक्षरों में लिखकर उसका हिंदी भावार्थ लिखें।",
+    "task_en": "Copy the \"Gayanti devah...\" shloka neatly with its Hindi meaning."
+  },
+  {
+    "level": "BOARD",
+    "task_hi": "धन्यास्तु, स्वर्गापवर्ग, यैर्जन्म और जगद्गौरवम् का संधि-विच्छेद करें तथा देवता भारत की प्रशंसा क्यों करते हैं — लिखें।",
+    "task_en": "Split the 4 Sandhi words and explain why gods sing of Bharata."
+  },
+  {
+    "level": "CHALLENGE",
+    "task_hi": "\"अस्माकं देशः भारतवर्षम्\" विषय पर 7 शुद्ध संस्कृत वाक्यों का अनुच्छेद तैयार करें।",
+    "task_en": "Compose a clean 7-sentence Sanskrit paragraph on \"Asmakam Deshah\"."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "misconception_hi": "छात्र सभी 5 पद्यों को किसी एक ही पुराण (या एक आधुनिक कवि) की रचना मान लेते हैं।",
+    "misconception_en": "Students think all 5 verses share one single source.",
+    "correction_hi": "स्पष्ट बताएँ: पहले **दो पद्य क्रमशः विष्णु पुराण व भागवत पुराण** से हैं, और शेष **तीन पद्य आधुनिक** संकलन हैं।",
+    "correction_en": "Distinguish clearly: Verses 1–2 are from Vishnu & Bhagavata Puranas; Verses 3–5 are modern."
+  }
+]$json$::jsonb
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  duration_periods                   = EXCLUDED.duration_periods,
+  objectives_hi                      = EXCLUDED.objectives_hi,
+  objectives_en                      = EXCLUDED.objectives_en,
+  teaching_steps_json                = EXCLUDED.teaching_steps_json,
+  blackboard_points_json             = EXCLUDED.blackboard_points_json,
+  classroom_activities_json          = EXCLUDED.classroom_activities_json,
+  homework_json                      = EXCLUDED.homework_json,
+  common_student_misconceptions_json = EXCLUDED.common_student_misconceptions_json;
+
+INSERT INTO public.questions (
+  id, subject_id, chapter_id, topic_tag, bank_pool, question_type, difficulty_tier, exam_year_tag,
+  q_hi, q_en, options_json, correct_option, clue_hi, clue_en, explanation_hi, explanation_en,
+  model_answer_hi, model_answer_en, memory_cues_json, marking_scheme_json, visual_asset_json, is_published
+) VALUES
+  (
+    '10000008-0005-4000-8000-000000000001', 'bseb-10-sil-san', 'bseb-10-san-ch5', 'पौराणिक स्रोत', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', 'BSEB 2023',
+    'भारतमहिमा पाठ के प्रथम और द्वितीय श्लोक किन पुराणों से लिए गए हैं?',
+    'Which Puranas are the first and second verses of Bharatamahima taken from?',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "श्लोक 1 (\"गायन्ति देवाः...\") और श्लोक 2 (\"अहो अमीषां...\") के मूल पुराण बताएँ।",
+  "front_en": "Name the Puranas of Verses 1 and 2 in Bharatamahima.",
+  "back_hi": "श्लोक 1 = विष्णु पुराण · श्लोक 2 = भागवत पुराण (दोनों पौराणिक पद्य; शेष 3 आधुनिक पद्य हैं)।",
+  "back_en": "Verse 1 = Vishnu Purana · Verse 2 = Bhagavata Purana (plus 3 modern verses).",
+  "pronunciation_hi": "वि-ष्णु पु-रा-ण · भा-ग-व-त पु-रा-ण",
+  "mnemonic_hi": "ट्रिक याद रखें: वि-भा (1 विष्णु, 2 भागवत — भारत-महिमा)!",
+  "mnemonic_en": "Initial hook: Vi-Bha (1st Vishnu, 2nd Bhagavata)!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0005-4000-8000-000000000002', 'bseb-10-sil-san', 'bseb-10-san-ch5', 'कठिन शब्दार्थ व संधि', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', NULL,
+    'अपवर्गः, वत्सला और स्पृहा शब्दों का सही अर्थ क्या है?',
+    'What are the meanings of Apavargah, Vatsala, and Spriha?',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "अपवर्गः · वत्सला · स्पृहा — इन तीन मुख्य शब्दों का अर्थ बताइए।",
+  "front_en": "Define Apavargah, Vatsala, and Spriha.",
+  "back_hi": "अपवर्गः = मोक्ष (मुक्ति) · वत्सला = ममतामयी / स्नेहमयी · स्पृहा = प्रबल इच्छा या अभिलाषा।",
+  "back_en": "Apavargah = Liberation (Moksha) · Vatsala = Affectionate motherly · Spriha = Keen longing.",
+  "pronunciation_hi": "अ-प-व-र्गः · व-त्स-ला · स्पृ-हा",
+  "mnemonic_hi": "स्वर्गापवर्ग = स्वर्ग और मोक्ष; निर्मला वत्सला मातृभूमि = पवित्र ममतामयी माँ!",
+  "mnemonic_en": "Pair them with lines: Svarga + Apavarga; Nirmala + Vatsala Matribhumi!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0005-4000-8000-000000000003', 'bseb-10-sil-san', 'bseb-10-san-ch5', 'श्लोक-अर्थ मिलान', 'PRACTICE', 'MATCH_PAIRS', 'FOUNDATION', 'BSEB 2024',
+    'स्तंभ A के संस्कृत पद को स्तंभ B के सही अर्थ/स्रोत से मिलाएँ:',
+    'Match each Sanskrit expression in Column A with its right source/meaning in Column B:',
+    NULL, NULL,
+    'पुराण नाम, अनीयर् व शब्दार्थ सही जोड़ें।', 'Pair Purana source, river synonym, and sandhi properly.',
+    'गायन्ति देवाः = विष्णु पुराण, अहो अमीषाम् = भागवत पुराण, आपगाभिः = नदियों से, जगत् + गौरवम् = जगद्गौरवम्।', 'All 4 matches reflect Chapter 5 directly.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "MATCH_PAIRS",
+  "instruction_hi": "सही जोड़े मिलाएँ",
+  "instruction_en": "Match the Bharatamahima phrases",
+  "pairs": [
+    {
+      "id": "s5-m1",
+      "left_hi": "गायन्ति देवाः किल गीतकानि",
+      "left_en": "Gayanti devah kila gitakani",
+      "right_hi": "विष्णु पुराण (प्रथम पद्य)",
+      "right_en": "Vishnu Purana (Verse 1)"
+    },
+    {
+      "id": "s5-m2",
+      "left_hi": "अहो अमीषां किमकारि शोभनम्",
+      "left_en": "Aho amisham kimakari",
+      "right_hi": "भागवत पुराण (द्वितीय पद्य)",
+      "right_en": "Bhagavata Purana (Verse 2)"
+    },
+    {
+      "id": "s5-m3",
+      "left_hi": "शुभाभिः आपगाभिः सेविता",
+      "left_en": "Shubhabhih apagabhih",
+      "right_hi": "पवित्र नदियों के द्वारा सेवित",
+      "right_en": "Served by auspicious rivers"
+    },
+    {
+      "id": "s5-m4",
+      "left_hi": "जगत् + गौरवम्",
+      "left_en": "Jagat + gauravam",
+      "right_hi": "जगद्गौरवम् (जश्त्व संधि)",
+      "right_en": "Jagadgauravam (world-pride)"
+    }
+  ]
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0005-4000-8000-000000000004', 'bseb-10-sil-san', 'bseb-10-san-ch5', 'पद्य निर्माण 1', 'PRACTICE', 'SENTENCE_BUILDER', 'FOUNDATION', 'BSEB 2023',
+    'सही श्लोकांश सजाएँ: "देवता लोग निश्चय ही गीत गाते हैं।"',
+    'Arrange the famous opening verse words: "Deities surely sing songs..."',
+    NULL, NULL,
+    'क्रिया "गायन्ति", कर्ता "देवाः", अव्यय "किल" और कर्म "गीतकानि" क्रम से रखें।', 'Follow "गायन्ति देवाः किल गीतकानि" in verse meter.',
+    'विष्णु पुराण का प्रथम चरण: "गायन्ति देवाः किल गीतकानि"।', 'Opening line: "गायन्ति देवाः किल गीतकानि".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "देवतागण निश्चय ही गीत गाते हैं (भारतभूमि की महिमा में)।",
+  "prompt_en": "Assemble the opening Sanskrit line of Bharatamahima",
+  "grammar_formula": "क्रिया (गायन्ति) + कर्ता बहुवचन (देवाः) + निश्चयाव्यय (किल) + कर्म (गीतकानि)",
+  "tokens": [
+    "गायन्ति",
+    "देवाः",
+    "किल",
+    "गीतकानि"
+  ],
+  "distractors": [
+    "गायति",
+    "नराः"
+  ],
+  "correct_sentence": "गायन्ति देवाः किल गीतकानि",
+  "pronunciation_hi": "गा-य-न्ति दे-वाः कि-ल गी-त-का-नि"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0005-4000-8000-000000000005', 'bseb-10-sil-san', 'bseb-10-san-ch5', 'अनुच्छेद वाक्य 2', 'PRACTICE', 'SENTENCE_BUILDER', 'BOARD', NULL,
+    'संस्कृत अनुच्छेद वाक्य बनाएँ: "यह भारतभूमि निर्मल और ममतामयी है।"',
+    'Build the textbook sentence: "This Motherland India is pure and affectionate."',
+    NULL, NULL,
+    'स्त्रीलिंग सर्वनाम "इयं" से शुरू करें और "निर्मला वत्सला मातृभूमिः" जोड़ें।', 'Order: "इयं निर्मला वत्सला मातृभूमिः प्रसिद्धा सदा भारती वर्षमेतत्" starter phrase.',
+    'श्लोक 3 का आरम्भ: "इयं निर्मला वत्सला मातृभूमिः"।', 'Verse 3 opening: "इयं निर्मला वत्सला मातृभूमिः".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "यह पवित्र और ममतामयी भारत मातृभूमि है।",
+  "prompt_en": "Arrange the opening words of Verse 3 praising the Motherland",
+  "grammar_formula": "सर्वनाम स्त्री. (इयम्) + विशेषण 1 (निर्मला) + विशेषण 2 (वत्सला) + संज्ञा (मातृभूमिः)",
+  "tokens": [
+    "इयं",
+    "निर्मला",
+    "वत्सला",
+    "मातृभूमिः"
+  ],
+  "distractors": [
+    "अयं",
+    "नराः"
+  ],
+  "correct_sentence": "इयं निर्मला वत्सला मातृभूमिः",
+  "pronunciation_hi": "इ-यं नि-र्म-ला व-त्स-ला मा-तृ-भू-मिः"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0005-4000-8000-000000000006', 'bseb-10-sil-san', 'bseb-10-san-ch5', 'भावार्थ चयन लैब', 'PRACTICE', 'SCENARIO_LAB', 'BOARD', 'BSEB 2024',
+    'विष्णु पुराण के प्रथम श्लोक ("गायन्ति देवाः...") का शुद्ध और पूर्ण भावार्थ पहचानें:',
+    'Select the accurate meaning of the Vishnu Purana opening verse of Bharatamahima:',
+    NULL, NULL,
+    '"स्वर्गापवर्गास्पदमार्गभूते" और "सुरत्वात्" शब्दों के अर्थ पर ध्यान दें।', 'Look for Svarga, Apavarga (Moksha), and gods singing about rebirth in Bharata.',
+    'देवता गीत गाकर कहते हैं कि जो मनुष्य देवत्व (स्वर्ग सुख) से पुनः स्वर्ग व मोक्ष के मार्ग रूप भारतभूमि पर जन्म लेते हैं, वे धन्य हैं।', 'Deities praise humans fortunate enough to take birth on India’s path to heaven and Moksha.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SCENARIO_LAB",
+  "variant": "WRITING_TEMPLATE",
+  "scene_title_hi": "श्लोक भावार्थ परीक्षण: \"स्वर्गापवर्गास्पदमार्गभूते...\"",
+  "scene_title_en": "Verse Interpretation Check: Vishnu Purana Shloka 1",
+  "prompt_hi": "नीचे दिए गए 4 भावार्थों में से कौन-सा भावार्थ बोर्ड परीक्षा के लिए सर्वाधिक सटीक है?",
+  "prompt_en": "Pick the fully accurate translation of the opening Vishnu Purana stanza:",
+  "scene_diagram": null,
+  "choices": [
+    {
+      "id": "c1",
+      "icon": "Sparkles",
+      "label_hi": "देवता गीत गाते हैं कि वे मनुष्य धन्य हैं जो स्वर्ग और मोक्ष (अपवर्ग) देने वाली इस भारतभूमि पर जन्म लेते हैं।",
+      "label_en": "Gods sing that humans born on Bharata’s soil — gateway to heaven and liberation — are truly blessed."
+    },
+    {
+      "id": "c2",
+      "icon": "FileText",
+      "label_hi": "देवता कहते हैं कि भारत में जन्म लेने वाले लोगों को कभी स्वर्ग नहीं मिलता।",
+      "label_en": "Deities claim Indians cannot attain heaven."
+    },
+    {
+      "id": "c3",
+      "icon": "PenTool",
+      "label_hi": "केवल समुद्र पार रहने वाले लोग ही देवता के गीत सुन सकते हैं।",
+      "label_en": "Only people across the oceans hear divine songs."
+    },
+    {
+      "id": "c4",
+      "icon": "MessageSquare",
+      "label_hi": "भारत में किसी नदी या पर्वत का वर्णन पुराणों में नहीं किया गया है।",
+      "label_en": "Puranas never describe India’s sacred geography."
+    }
+  ],
+  "correct_choice_id": "c1"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0005-4000-8000-000000000007', 'bseb-10-sil-san', 'bseb-10-san-ch5', 'पद्य संख्या MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2023',
+    'भारतमहिमा पाठ में कुल कितने पद्य (श्लोक) संकलित हैं?',
+    'How many verses in total are compiled in the chapter "Bharatamahima"?',
+    $json$[{"key":"A","text_hi":"तीन","text_en":"Three"},{"key":"B","text_hi":"पाँच","text_en":"Five"},{"key":"C","text_hi":"सात","text_en":"Seven"},{"key":"D","text_hi":"दस","text_en":"Ten"}]$json$::jsonb, 'B',
+    '2 पौराणिक + 3 आधुनिक पद्य जोड़ें।', 'Add 2 Puranic + 3 Modern stanzas.',
+    'भारतमहिमा पाठ में कुल **पाँच (5)** पद्य संकलित हैं (2 पौराणिक तथा 3 आधुनिक)।', 'Total 5 verses (2 Puranic + 3 Modern).',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0005-4000-8000-000000000008', 'bseb-10-sil-san', 'bseb-10-san-ch5', 'प्रथम पद्य स्रोत MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2022',
+    '"गायन्ति देवाः किल गीतकानि..." श्लोक किस पुराण से उद्धृत है?',
+    'From which Purana is "Gayanti devah kila gitakani..." taken?',
+    $json$[{"key":"A","text_hi":"मत्स्य पुराण से","text_en":"Matsya Purana"},{"key":"B","text_hi":"भागवत पुराण से","text_en":"Bhagavata Purana"},{"key":"C","text_hi":"गरुड़ पुराण से","text_en":"Garuda Purana"},{"key":"D","text_hi":"विष्णु पुराण से","text_en":"Vishnu Purana"}]$json$::jsonb, 'D',
+    'यह पाठ का पहला पद्य है।', 'Recall the source of the very first stanza.',
+    'भारतमहिमा पाठ का प्रथम पद्य **विष्णु पुराण** से उद्धृत है।', 'Verse 1 is quoted from the Vishnu Purana.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0005-4000-8000-000000000009', 'bseb-10-sil-san', 'bseb-10-san-ch5', 'द्वितीय पद्य स्रोत MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2024',
+    'किसकी महिमा सर्वत्र गाई जाती है?',
+    'Whose glory is sung everywhere by gods and humans alike?',
+    $json$[{"key":"A","text_hi":"श्रीलंका की","text_en":"Sri Lanka"},{"key":"B","text_hi":"नेपाल की","text_en":"Nepal"},{"key":"C","text_hi":"भारत की","text_en":"India (Bharata)"},{"key":"D","text_hi":"पाकिस्तान की","text_en":"Pakistan"}]$json$::jsonb, 'C',
+    '"इयं निर्मला वत्सला मातृभूमिः प्रसिद्धा सदा भारती वर्षमेतत्"।', 'Look at the chapter title itself!',
+    'भारतवर्ष की महिमा सर्वत्र गाई जाती है — देवता भी इसका गुणगान करते हैं।', 'The glory of Bharata (India) is sung everywhere.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0005-4000-8000-000000000010', 'bseb-10-sil-san', 'bseb-10-san-ch5', 'मातृभूमि विशेषण MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2021',
+    'भारतभूमि किससे सेवित है?',
+    'By what natural features is the land of Bharata served according to Verse 4?',
+    $json$[{"key":"A","text_hi":"सागर, पर्वत, निर्झर और नदियों से","text_en":"Oceans, mountains, waterfalls, and rivers"},{"key":"B","text_hi":"केवल मरुस्थल से","text_en":"Only deserts"},{"key":"C","text_hi":"केवल बर्फ से","text_en":"Only ice"},{"key":"D","text_hi":"केवल मैदानों से","text_en":"Only plains"}]$json$::jsonb, 'A',
+    '"सागरैः रम्यरूपा वनैः पर्वतैर्निर्झरैर्भव्यभूतिः वहन्तीभिरिषा शुभा चापगाभिः"।', 'Count all four: sagaraih, vanaih/parvataih, nirjharaih, apagabhih.',
+    'भारत की भूमि सागर, पर्वत, वन, झरनों (निर्झर) और शुभ नदियों (आपगा) से सेवित है।', 'It is graced by oceans, mountains, forests, waterfalls, and rivers.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0005-4000-8000-000000000011', 'bseb-10-sil-san', 'bseb-10-san-ch5', 'सामाजिक एकता MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2023',
+    'विभिन्न धर्म और जाति के लोग भारत में किस भाव का वहन करते हुए निवास करते हैं?',
+    'Bearing what spirit do people of various castes and religions live in India?',
+    $json$[{"key":"A","text_hi":"वैरभाव का","text_en":"Enmity"},{"key":"B","text_hi":"एकत्वभाव (एकता) का","text_en":"Unity / Oneness (Ekatvabhava)"},{"key":"C","text_hi":"कलह का","text_en":"Strife"},{"key":"D","text_hi":"भय का","text_en":"Fear"}]$json$::jsonb, 'B',
+    '"विभिन्नजातिधर्मप्रभेदैः _____ वहन्तो वसन्ति"।', 'Recall "_____ vahanto vasanti" in Verse 3.',
+    'यहाँ विविध धर्म-जाति के लोग **एकत्वभाव (एकता का भाव)** वहन करते हुए निवास करते हैं।', 'They live together carrying the spirit of unity (ekatvabhava).',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0005-4000-8000-000000000012', 'bseb-10-sil-san', 'bseb-10-san-ch5', 'व्याकरण संधि MCQ', 'PRACTICE', 'MCQ', 'TOPPER', 'BSEB 2024',
+    '"भवेद्देशभक्तिः" / "जगद्गौरवम्" में कौन-सी संधि प्रयुक्त हुई है?',
+    'Which Sandhi operates in "Jagadgauravam" (जगत् + गौरवम्)?',
+    $json$[{"key":"A","text_hi":"दीर्घ स्वर संधि","text_en":"Dirgha Svara Sandhi"},{"key":"B","text_hi":"वृद्धि स्वर संधि","text_en":"Vriddhi Svara Sandhi"},{"key":"C","text_hi":"विसर्ग संधि","text_en":"Visarga Sandhi"},{"key":"D","text_hi":"व्यंजन संधि (जश्त्व)","text_en":"Consonant (Jashtva) Sandhi"}]$json$::jsonb, 'D',
+    'प्रथम वर्ण "त्" अपने ही वर्ग के तृतीय वर्ण "द्" में बदला है!', 'First consonant "त" changes to third consonant "द" before "ग"!',
+    'जगत् + गौरवम् में झलां जशोऽन्ते सूत्र से त् का द् होकर "जगद्गौरवम्" बना — यह जश्त्व व्यंजन संधि है।', 'त -> द before voiced ग is Jashtva Consonant Sandhi.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0005-4000-8000-000000000013', 'bseb-10-sil-san', 'bseb-10-san-ch5', 'Exam Pool: भागवत पुराण', 'EXAM_ONLY', 'MCQ', 'BOARD', 'BSEB 2022',
+    '"अहो अमीषां किमकारि शोभनं..." पद्य किस पुराण से संकलित है?',
+    'From which Purana is "Aho amisham kimakari shobhanam..." quoted?',
+    $json$[{"key":"A","text_hi":"भागवत पुराण","text_en":"Bhagavata Purana"},{"key":"B","text_hi":"विष्णु पुराण","text_en":"Vishnu Purana"},{"key":"C","text_hi":"स्कन्द पुराण","text_en":"Skanda Purana"},{"key":"D","text_hi":"वामन पुराण","text_en":"Vamana Purana"}]$json$::jsonb, 'A',
+    'भारतमहिमा पाठ का दूसरा पद्य जिसमें मुकुन्द-सेवा का उल्लेख है।', 'The second stanza mentioning Mukunda-seva.',
+    '"अहो अमीषां..." पद्य **भागवत पुराण** से उद्धृत है।', 'Verse 2 comes from the Bhagavata Purana.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0005-4000-8000-000000000014', 'bseb-10-sil-san', 'bseb-10-san-ch5', 'Exam Pool: देशभक्ति लक्ष्य', 'EXAM_ONLY', 'MCQ', 'TOPPER', 'BSEB 2024',
+    'भारतमहिमा पाठ के अंतिम पद्य के अनुसार सभी लोगों की देशभक्ति कैसी होनी चाहिए?',
+    'According to Verse 5, what kind of patriotism should all citizens possess?',
+    $json$[{"key":"A","text_hi":"स्वार्थपूर्ण","text_en":"Selfish"},{"key":"B","text_hi":"सीमित","text_en":"Limited"},{"key":"C","text_hi":"आदर्श व आकर्षक (परादर्शरूपा)","text_en":"Exemplary and inspiring (Paradarsharupa)"},{"key":"D","text_hi":"निष्क्रिय","text_en":"Passive"}]$json$::jsonb, 'C',
+    '"भवेद्देशभक्तिः समेषां जनानां परादर्शरूपा सदावर्जनीया"।', 'Translate "paradarsharupa sada avarjaniya".',
+    'सभी जनों की देशभक्ति दूसरों के लिए **आदर्श (परादर्शरूपा)** और सर्वदा प्रशंसनीय होनी चाहिए।', 'Citizens’ patriotism should be an inspiring ideal (Paradarsharupa).',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0005-4000-8000-000000000015', 'bseb-10-sil-san', 'bseb-10-san-ch5', 'लघु उत्तरीय (2 अंक)', 'PRACTICE', 'SHORT_2M', 'BOARD', 'BSEB 2024',
+    'देवता लोग भारत देश का गुणगान क्यों करते हैं? (पौराणिक श्लोकों के आधार पर लिखें)',
+    'Why do even the gods sing the praise of Bharata (India)?',
+    NULL, NULL,
+    'स्वर्ग-मोक्ष (अपवर्ग) मार्ग और श्रीहरि (मुकुन्द) की सेवा का अवसर लिखें।', 'Mention path to Svarga/Moksha and birth fit for serving Lord Hari.',
+    NULL, NULL,
+    'विष्णु पुराण और भागवत पुराण के अनुसार देवता लोग भारतवर्ष का गुणगान इसलिए करते हैं क्योंकि **भारत की भूमि स्वर्ग और अपवर्ग (मोक्ष) प्रदान करने का मार्ग** है। इस पावन धरा पर जन्म लेने वाले मनुष्य **श्रीहरि (मुकुन्द) की सेवा करने तथा सत्कर्म द्वारा मोक्ष पाने के योग्य** बन जाते हैं, इसलिए स्वयं देवता भी यहाँ जन्म लेने की इच्छा (स्पृहा) रखते हैं।', 'According to the Vishnu and Bhagavata Puranas, gods praise India because **Bharata-bhumi is the direct gateway to both heaven (Svarga) and final liberation (Apavarga/Moksha)**. Human birth here offers the blessed privilege of serving Lord Mukunda, which even deities desire.',
+    $json$[{"cue_hi":"स्वर्ग और मोक्ष (अपवर्ग) का मार्ग","cue_en":"Gateway to Svarga & Moksha"},{"cue_hi":"मुकुन्द (हरि) सेवा के योग्य जन्म की स्पृहा","cue_en":"Fit for Hari-seva"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1,"criterion_hi":"स्वर्ग व मोक्ष का मार्ग होने का उल्लेख (विष्णु पुराण)","criterion_en":"States India as path to heaven and Moksha"},{"step_no":2,"marks":1,"criterion_hi":"श्रीहरि-सेवा व देवताओं की जन्म-इच्छा लिखने पर","criterion_en":"Mentions Hari-seva & gods’ longing"}]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0005-4000-8000-000000000016', 'bseb-10-sil-san', 'bseb-10-san-ch5', 'दीर्घ / निबन्धात्मक (5 अंक)', 'PRACTICE', 'LONG_5M', 'TOPPER', 'BSEB 2022',
+    '"भारतमहिमा" पाठ के पाँचों पद्यों का मुख्य संदेश लिखते हुए भारत की प्राकृतिक एवं सांस्कृतिक विशेषताओं का वर्णन करें।',
+    'Summarize all 5 verses of Bharatamahima and describe India’s natural and cultural greatness.',
+    NULL, NULL,
+    '2 पौराणिक श्लोक, निर्मला-वत्सला एकता, सागर-पर्वत-नदी और आदर्श देशभक्ति स्पष्ट करें।', 'Cover Puranic glory, cultural unity, geography, and patriotism.',
+    NULL, NULL,
+    '**"भारतमहिमा"** पाठ में दो पौराणिक एवं तीन आधुनिक पद्यों द्वारा भारत की दिव्य महिमा गाई गई है:
+
+1. **पौराणिक गौरव (विष्णु व भागवत पुराण):** देवता गीत गाते हैं कि वे मनुष्य धन्य हैं जो स्वर्ग और मोक्ष के मार्ग इस भारतभूमि पर जन्म लेते हैं। श्रीहरि की सेवा के योग्य इस जन्म के लिए स्वयं देवगण भी तरसते हैं।
+2. **सांस्कृतिक एकता:** यह *निर्मला* और *वत्सला* मातृभूमि है, जहाँ विविध धर्म, जाति और भाषाओं के लोग भेदभाव भुलाकर **एकत्वभाव** से रहते हैं।
+3. **प्राकृतिक वैभव:** हमारी विशाल धरा सागरों, पर्वतों, सुन्दर वनों, झरनों और बहती नदियों से सदैव सेवित है।
+4. **आदर्श देशभक्ति:** विश्व के गौरव इस भारतवर्ष की रक्षा व सेवा हेतु प्रत्येक नागरिक में **सर्वोत्कृष्ट, अनुकरणीय देशभक्ति** होनी चाहिए।', '**"Bharatamahima"** celebrates India through 2 Puranic and 3 modern verses:
+
+1. **Puranic Blessings:** Gods declare human birth on Indian soil blessed because it leads to heaven, Moksha, and the service of Lord Hari.
+2. **Unity in Diversity:** Our pure (*Nirmala*) and loving (*Vatsala*) Motherland unites diverse castes and faiths in harmony (*Ekatvabhava*).
+3. **Natural Splendour:** Oceans, mountains, forests, waterfalls, and pure rivers adorn India.
+4. **Patriotic Duty:** Every citizen should uphold exemplary, selfless patriotism for India, the pride of the world.',
+    $json$[{"cue_hi":"विष्णु पुराण: गायन्ति देवाः (स्वर्ग व मोक्ष)","cue_en":"Vishnu Purana: Gods sing"},{"cue_hi":"भागवत पुराण: मुकुन्द सेवा जन्म","cue_en":"Bhagavata: Hari-seva"},{"cue_hi":"निर्मला वत्सला एकता + सागर-पर्वत-नदियाँ","cue_en":"Unity & rich geography"},{"cue_hi":"जगद्गौरव भारत व आदर्श देशभक्ति","cue_en":"Exemplary patriotism"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1.5,"criterion_hi":"दोनों पौराणिक श्लोकों का अर्थ व स्रोत","criterion_en":"Explains both Puranic verses & sources"},{"step_no":2,"marks":1.5,"criterion_hi":"विविधता में एकता (निर्मला, वत्सला, एकत्वभाव)","criterion_en":"Describes cultural unity"},{"step_no":3,"marks":1,"criterion_hi":"प्राकृतिक शोभा (सागर, पर्वत, वन, झरने, नदियाँ)","criterion_en":"Mentions geography"},{"step_no":4,"marks":1,"criterion_hi":"विश्वगौरव व आदर्श देशभक्ति निष्कर्ष","criterion_en":"Concludes with patriotism ideal"}]$json$::jsonb,
+    NULL,
+    true
+  )
+ON CONFLICT (id) DO UPDATE SET
+  subject_id          = EXCLUDED.subject_id,
+  chapter_id          = EXCLUDED.chapter_id,
+  topic_tag           = EXCLUDED.topic_tag,
+  bank_pool           = EXCLUDED.bank_pool,
+  question_type       = EXCLUDED.question_type,
+  difficulty_tier     = EXCLUDED.difficulty_tier,
+  exam_year_tag       = EXCLUDED.exam_year_tag,
+  q_hi                = EXCLUDED.q_hi,
+  q_en                = EXCLUDED.q_en,
+  options_json        = EXCLUDED.options_json,
+  correct_option      = EXCLUDED.correct_option,
+  clue_hi             = EXCLUDED.clue_hi,
+  clue_en             = EXCLUDED.clue_en,
+  explanation_hi      = EXCLUDED.explanation_hi,
+  explanation_en      = EXCLUDED.explanation_en,
+  model_answer_hi     = EXCLUDED.model_answer_hi,
+  model_answer_en     = EXCLUDED.model_answer_en,
+  memory_cues_json    = EXCLUDED.memory_cues_json,
+  marking_scheme_json = EXCLUDED.marking_scheme_json,
+  visual_asset_json   = EXCLUDED.visual_asset_json,
+  is_published        = EXCLUDED.is_published;
+
+-- #############################################################################
+-- CHAPTER 6: BSEB-10-SAN-CH6 — Bharatiya Sanskarah (The Sixteen Sacred Hindu Samskaras)
+-- #############################################################################
+
+INSERT INTO public.chapter_notes (
+  chapter_id, mindmap_json, sections_json, board_capsule_json, quality_checks_json, status, version
+) VALUES (
+  'bseb-10-san-ch6',
+  $json${
+  "title_hi": "30-सेकंड माइंडमैप: भारतीयसंस्काराः (षोडश = 16)",
+  "title_en": "30-Second Mindmap: The 16 Bharatiya Samskaras",
+  "read_time_seconds": 30,
+  "central_node": {
+    "id": "san6-root",
+    "label_hi": "भारतीयसंस्काराः (16)",
+    "label_en": "16 Samskaras (5 Stages)",
+    "subtitle_hi": "पीयूषम्-2, पाठ 6 · अर्थ: परिमार्जन (दोष दूर करना व गुण जोड़ना)",
+    "subtitle_en": "Piyusham-2, Ch 6 · Meaning: Purification & Personality Refinement"
+  },
+  "branches": [
+    {
+      "id": "san6-b1",
+      "label_hi": "1. जन्मपूर्व (3) व शैशव (6)",
+      "label_en": "1. Pre-Birth (3) & Childhood (6)",
+      "color": "#1E3A8A",
+      "children": [
+        {
+          "id": "san6-b1a",
+          "label_hi": "जन्मपूर्व (3): गर्भाधान, पुंसवन, सीमन्तोन्नयन",
+          "label_en": "Pre-Birth (3): Garbhadhana, Pumsavana, Simantonnayana"
+        },
+        {
+          "id": "san6-b1b",
+          "label_hi": "शैशव (6): जातकर्म, नामकरण, निष्क्रमण, अन्नप्राशन, चूड़ाकर्म, कर्णवेध",
+          "label_en": "Childhood (6): Jatakarma, Namakarana, Nishkramana, Annaprashana, Chudakarma, Karnavedha"
+        }
+      ]
+    },
+    {
+      "id": "san6-b2",
+      "label_hi": "2. शैक्षणिक संस्कार (5)",
+      "label_en": "2. Education Samskaras (5)",
+      "color": "#059669",
+      "children": [
+        {
+          "id": "san6-b2a",
+          "label_hi": "1. अक्षरारम्भ (अक्षर-अंक लिखना) · 2. उपनयन (गुरु द्वारा शिष्य को घर ले जाना)",
+          "label_en": "Akshararambha (writing), Upanayana (sacred initiation by Guru)"
+        },
+        {
+          "id": "san6-b2b",
+          "label_hi": "3. वेदारम्भ · 4. केशान्त (गोदान मुख्य कर्म) · 5. समावर्तन (गृहस्थ प्रवेश की आज्ञा)",
+          "label_en": "Vedarambha, Keshanta (Godana), Samavartana (graduation)"
+        }
+      ]
+    },
+    {
+      "id": "san6-b3",
+      "label_hi": "3. विवाह (1) व मरणोत्तर (1)",
+      "label_en": "3. Marriage (1) & Post-Death (1)",
+      "color": "#D97706",
+      "children": [
+        {
+          "id": "san6-b3a",
+          "label_hi": "विवाह = गृहस्थ जीवन का पवित्र प्रवेश (प्रमुख विधि: सप्तपदी, कन्यादान, सिन्दूरदान, लाजाहोम)",
+          "label_en": "Vivaha: Kanyadana, Panigrahana, Lajahoma, Saptapadi, Sinduradana"
+        },
+        {
+          "id": "san6-b3b",
+          "label_hi": "मरणोत्तर = अन्त्येष्टि संस्कार (1 — मृत्यु के उपरांत अन्तिम संस्कार)",
+          "label_en": "Post-Death: Antyeshti Samskara (1)"
+        }
+      ]
+    },
+    {
+      "id": "san6-b4",
+      "label_hi": "4. गणित जाँच (3+6+5+1+1 = 16)",
+      "label_en": "4. Total Check (3+6+5+1+1 = 16)",
+      "color": "#7C3AED",
+      "children": [
+        {
+          "id": "san6-b4a",
+          "label_hi": "वेद-गुरु व बड़ों के आशीर्वाद से \"संस्कार\" गुणों का आधान व दोषों का परिमार्जन करते हैं",
+          "label_en": "Root concept: Samskaras cultivate virtues and remove flaws"
+        },
+        {
+          "id": "san6-b4b",
+          "label_hi": "पक्का बोर्ड सूत्र: 3 + 6 + 5 + 1 + 1 = 16 संस्कार (5 मुख्य वर्ग)",
+          "label_en": "Formula: 3 + 6 + 5 + 1 + 1 = 16 Samskaras across 5 categories"
+        }
+      ]
+    }
+  ]
+}$json$::jsonb,
+  $json$[
+  {
+    "id": "san6-sec1",
+    "order": 1,
+    "heading_hi": "1. संस्कार क्या है? जीवन के 5 वर्गों में 16 संस्कारों का संपूर्ण मानचित्र",
+    "heading_en": "1. Meaning of \"Samskara\" & Visual Map of All 16 Across 5 Life Stages",
+    "analogy_hi": "बिहार के हर घर में बच्चे के जन्म से पहले **सधौर (सीमन्तोन्नयन)**, छठी के बाद **नामकरण**, पहली बार खीर खिलाने का **अन्नप्राशन**, फिर **मुण्डन (चूड़ाकर्म)**, **जनेऊ (उपनयन)**, और **विवाह में मण्डप-कन्यादान-सिन्दूरदान** आज भी होता है! **संस्कार** का अर्थ ही है — जैसे कच्चे सोने को तपाकर शुद्ध गहना बनाया जाता है, वैसे ही जन्म से मृत्यु तक मनुष्य के **गुणों का विकास और दोषों की शुद्धि** करना!",
+    "analogy_en": "Bihar families live these traditions every day — *Annaprashana*, *Chudakarma (Mundan)*, *Upanayana*, and *Vivaha* (*Kanyadana, Saptapadi, Sinduradana*). Just as gold is refined by fire, the **16 Samskaras** refine human character from before birth until after death!",
+    "visual_diagram": {
+      "type": "SVG_DIAGRAM",
+      "title_hi": "षोडश संस्कार (16) = 5 जीवन-अवस्थाओं का गणितीय आरेख (3 + 6 + 5 + 1 + 1)",
+      "title_en": "Visual Architecture of the 16 Samskaras Across 5 Life Stages",
+      "caption_hi": "जन्म से पहले (3) → बचपन (6) → विद्याध्ययन (5) → गृहस्थ विवाह (1) → मरणोत्तर अन्त्येष्टि (1) = कुल 16 संस्कार।",
+      "caption_en": "3 Pre-birth + 6 Childhood + 5 Education + 1 Marriage + 1 Post-death = 16 Samskaras.",
+      "viewBox": "0 0 650 230",
+      "elements": [
+        {
+          "kind": "rect",
+          "x": 15,
+          "y": 24,
+          "width": 112,
+          "height": 150,
+          "rx": 10,
+          "fill": "#EFF6FF",
+          "stroke": "#1E3A8A",
+          "strokeWidth": 2
+        },
+        {
+          "kind": "label",
+          "x": 71,
+          "y": 50,
+          "text_hi": "1. जन्मपूर्व",
+          "text_en": "1. Pre-Birth",
+          "fill": "#1E3A8A",
+          "fontSize": 13,
+          "anchor": "middle",
+          "bold": true
+        },
+        {
+          "kind": "label",
+          "x": 71,
+          "y": 78,
+          "text_hi": "संख्या: 3",
+          "text_en": "Count: 3",
+          "fill": "#D97706",
+          "fontSize": 15,
+          "anchor": "middle",
+          "bold": true
+        },
+        {
+          "kind": "label",
+          "x": 71,
+          "y": 105,
+          "text_hi": "गर्भाधान",
+          "text_en": "Garbhadhana",
+          "fill": "#334155",
+          "fontSize": 11,
+          "anchor": "middle"
+        },
+        {
+          "kind": "label",
+          "x": 71,
+          "y": 125,
+          "text_hi": "पुंसवन",
+          "text_en": "Pumsavana",
+          "fill": "#334155",
+          "fontSize": 11,
+          "anchor": "middle"
+        },
+        {
+          "kind": "label",
+          "x": 71,
+          "y": 145,
+          "text_hi": "सीमन्तोन्नयन",
+          "text_en": "Simantonnayana",
+          "fill": "#334155",
+          "fontSize": 11,
+          "anchor": "middle"
+        },
+        {
+          "kind": "rect",
+          "x": 142,
+          "y": 24,
+          "width": 118,
+          "height": 150,
+          "rx": 10,
+          "fill": "#ECFDF5",
+          "stroke": "#059669",
+          "strokeWidth": 2
+        },
+        {
+          "kind": "label",
+          "x": 201,
+          "y": 50,
+          "text_hi": "2. शैशव",
+          "text_en": "2. Childhood",
+          "fill": "#065F46",
+          "fontSize": 13,
+          "anchor": "middle",
+          "bold": true
+        },
+        {
+          "kind": "label",
+          "x": 201,
+          "y": 78,
+          "text_hi": "संख्या: 6",
+          "text_en": "Count: 6",
+          "fill": "#D97706",
+          "fontSize": 15,
+          "anchor": "middle",
+          "bold": true
+        },
+        {
+          "kind": "label",
+          "x": 201,
+          "y": 103,
+          "text_hi": "जातकर्म, नामकरण",
+          "text_en": "Jata, Nama",
+          "fill": "#334155",
+          "fontSize": 11,
+          "anchor": "middle"
+        },
+        {
+          "kind": "label",
+          "x": 201,
+          "y": 123,
+          "text_hi": "निष्क्रमण, अन्नप्राशन",
+          "text_en": "Nishkrama, Anna",
+          "fill": "#334155",
+          "fontSize": 11,
+          "anchor": "middle"
+        },
+        {
+          "kind": "label",
+          "x": 201,
+          "y": 143,
+          "text_hi": "चूड़ाकर्म, कर्णवेध",
+          "text_en": "Chuda, Karna",
+          "fill": "#334155",
+          "fontSize": 11,
+          "anchor": "middle"
+        },
+        {
+          "kind": "rect",
+          "x": 275,
+          "y": 24,
+          "width": 124,
+          "height": 150,
+          "rx": 10,
+          "fill": "#FFFBEB",
+          "stroke": "#D97706",
+          "strokeWidth": 2
+        },
+        {
+          "kind": "label",
+          "x": 337,
+          "y": 50,
+          "text_hi": "3. शिक्षा",
+          "text_en": "3. Education",
+          "fill": "#92400E",
+          "fontSize": 13,
+          "anchor": "middle",
+          "bold": true
+        },
+        {
+          "kind": "label",
+          "x": 337,
+          "y": 78,
+          "text_hi": "संख्या: 5",
+          "text_en": "Count: 5",
+          "fill": "#1E3A8A",
+          "fontSize": 15,
+          "anchor": "middle",
+          "bold": true
+        },
+        {
+          "kind": "label",
+          "x": 337,
+          "y": 103,
+          "text_hi": "अक्षरारम्भ, उपनयन",
+          "text_en": "Akshara, Upanayan",
+          "fill": "#334155",
+          "fontSize": 11,
+          "anchor": "middle"
+        },
+        {
+          "kind": "label",
+          "x": 337,
+          "y": 123,
+          "text_hi": "वेदारम्भ, केशान्त",
+          "text_en": "Veda, Keshanta",
+          "fill": "#334155",
+          "fontSize": 11,
+          "anchor": "middle"
+        },
+        {
+          "kind": "label",
+          "x": 337,
+          "y": 143,
+          "text_hi": "समावर्तन",
+          "text_en": "Samavartana",
+          "fill": "#334155",
+          "fontSize": 11,
+          "anchor": "middle"
+        },
+        {
+          "kind": "rect",
+          "x": 414,
+          "y": 24,
+          "width": 112,
+          "height": 150,
+          "rx": 10,
+          "fill": "#F5F3FF",
+          "stroke": "#7C3AED",
+          "strokeWidth": 2
+        },
+        {
+          "kind": "label",
+          "x": 470,
+          "y": 50,
+          "text_hi": "4. गृहस्थ",
+          "text_en": "4. Marriage",
+          "fill": "#5B21B6",
+          "fontSize": 13,
+          "anchor": "middle",
+          "bold": true
+        },
+        {
+          "kind": "label",
+          "x": 470,
+          "y": 78,
+          "text_hi": "संख्या: 1",
+          "text_en": "Count: 1",
+          "fill": "#D97706",
+          "fontSize": 15,
+          "anchor": "middle",
+          "bold": true
+        },
+        {
+          "kind": "label",
+          "x": 470,
+          "y": 105,
+          "text_hi": "विवाह संस्कार",
+          "text_en": "Vivaha",
+          "fill": "#334155",
+          "fontSize": 11,
+          "anchor": "middle"
+        },
+        {
+          "kind": "label",
+          "x": 470,
+          "y": 125,
+          "text_hi": "कन्यादान, सप्तपदी",
+          "text_en": "Kanyadan, Saptapadi",
+          "fill": "#334155",
+          "fontSize": 11,
+          "anchor": "middle"
+        },
+        {
+          "kind": "label",
+          "x": 470,
+          "y": 145,
+          "text_hi": "सिन्दूरदान आदि",
+          "text_en": "Sinduradana",
+          "fill": "#334155",
+          "fontSize": 11,
+          "anchor": "middle"
+        },
+        {
+          "kind": "rect",
+          "x": 541,
+          "y": 24,
+          "width": 96,
+          "height": 150,
+          "rx": 10,
+          "fill": "#F8FAFC",
+          "stroke": "#475569",
+          "strokeWidth": 2
+        },
+        {
+          "kind": "label",
+          "x": 589,
+          "y": 50,
+          "text_hi": "5. मरणोत्तर",
+          "text_en": "5. Final",
+          "fill": "#334155",
+          "fontSize": 13,
+          "anchor": "middle",
+          "bold": true
+        },
+        {
+          "kind": "label",
+          "x": 589,
+          "y": 78,
+          "text_hi": "संख्या: 1",
+          "text_en": "Count: 1",
+          "fill": "#D97706",
+          "fontSize": 15,
+          "anchor": "middle",
+          "bold": true
+        },
+        {
+          "kind": "label",
+          "x": 589,
+          "y": 115,
+          "text_hi": "अन्त्येष्टि",
+          "text_en": "Antyeshti",
+          "fill": "#1E293B",
+          "fontSize": 12,
+          "anchor": "middle",
+          "bold": true
+        },
+        {
+          "kind": "label",
+          "x": 589,
+          "y": 138,
+          "text_hi": "अंतिम संस्कार",
+          "text_en": "Funeral rite",
+          "fill": "#475569",
+          "fontSize": 11,
+          "anchor": "middle"
+        },
+        {
+          "kind": "label",
+          "x": 325,
+          "y": 206,
+          "text_hi": "कुल षोडश संस्कार = 3 + 6 + 5 + 1 + 1 = 16",
+          "text_en": "Total 16 Samskaras = 3 + 6 + 5 + 1 + 1",
+          "fill": "#1E3A8A",
+          "fontSize": 14,
+          "anchor": "middle",
+          "bold": true
+        }
+      ]
+    },
+    "concept_md_hi": "### \"संस्कार\" का मौलिक अर्थ और उद्देश्य\n- भारतीय संस्कृति की सबसे बड़ी विशेषता यह है कि जीवन में समय-समय पर **संस्कार** अनुष्ठित होते हैं।\n- **संस्कार का अर्थ:** **परिमार्जन** (दोषों को दूर करना) और **गुणाधान** (नए सद्गुणों को जोड़ना) — जिससे मानव का व्यक्तित्व (व्यक्तित्वरचना) निखरता है।\n- प्राचीन ऋषियों का मानना था कि संस्कारों से जीवन **पवित्र (पावनम्)** होता है, वेदमन्त्रों का पाठ, बड़ों का आशीर्वाद, हवन व परिवार-समाज का मिलन होता है।",
+    "concept_md_en": "### Why Samskaras Matter in Indian Culture\n- Sanskrit literature often describes India through its living Samskaras, which perform **dosha-apanayana** (removing flaws) and **gunadhana** (cultivating virtues) throughout life.",
+    "exam_tip_hi": "सारा संख्या-गणित याद रखें: **जन्मपूर्व = 3**, **शैशव = 6**, **शिक्षा = 5**, **विवाह = 1**, **मरणोत्तर = 1**, कुल = **16 (षोडश)**!",
+    "exam_tip_en": "Exact 5-stage formula: **Pre-birth 3 + Childhood 6 + Education 5 + Marriage 1 + Death 1 = 16**.",
+    "glossary_terms": [
+      {
+        "term_hi": "षोडश (षो-ड-श)",
+        "term_en": "Shodasha",
+        "pronunciation_hi": "षोडश",
+        "definition_hi": "सोलह (16) — भारतीय संस्कारों की कुल संख्या।",
+        "definition_en": "Sixteen (16)."
+      },
+      {
+        "term_hi": "परिमार्जनम् (प-रि-मा-र्ज-नम्)",
+        "term_en": "Parimarjanam",
+        "pronunciation_hi": "परिमार्जनम्",
+        "definition_hi": "दोषों को साफ कर शुद्ध बनाना (संस्कार का मुख्य कार्य)।",
+        "definition_en": "Refinement / cleansing of flaws."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "भारतीय जीवन में कुल कितने संस्कार हैं और उन्हें कितने वर्गों में बाँटा गया है?",
+      "q_en": "How many total Samskaras exist, divided into how many broad categories?",
+      "answer_hi": "कुल **16 (षोडश)** संस्कार हैं, जिन्हें **5 मुख्य वर्गों** में बाँटा गया है।",
+      "answer_en": "Total **16** Samskaras grouped into **5** categories."
+    }
+  },
+  {
+    "id": "san6-sec2",
+    "order": 2,
+    "heading_hi": "2. जन्मपूर्व (3) एवं शैशव (6) संस्कारों की विस्तृत जानकारी",
+    "heading_en": "2. Deep Dive: Pre-Birth (3) & Childhood (6) Samskaras",
+    "analogy_hi": "माता के गर्भ में शिशु आते ही उसकी रक्षा, अच्छी बुद्धि और माता की प्रसन्नता के लिए तीन **जन्मपूर्व संस्कार** किए जाते हैं। फिर जन्म होते ही घी-शहद चटाने से लेकर छठी/नामकरण, बाहर सूर्य-दर्शन और छह महीने पर पहली बार अन्न चखाने तक छह **शैशव संस्कार** मनाए जाते हैं!",
+    "analogy_en": "Even before birth, parents nurture the unborn child with 3 pre-natal rites, followed after birth by 6 loving childhood milestones ending with ear-piercing (*Karnavedha*).",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "प्रथम 9 संस्कार: जन्मपूर्व (3) एवं शैशव (6) — नाम व उद्देश्य",
+      "title_en": "First 9 Samskaras (Pre-Birth & Childhood)",
+      "headers_hi": [
+        "वर्ग",
+        "संस्कार नाम",
+        "मुख्य उद्देश्य / अर्थ"
+      ],
+      "headers_en": [
+        "Stage",
+        "Samskara Name",
+        "Core Purpose"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "जन्मपूर्व 1–3",
+            "गर्भाधान, पुंसवन, सीमन्तोन्नयन",
+            "गर्भ रक्षा, गर्भस्थ शिशु में संस्कारारोपण व गर्भवती की प्रसन्नता"
+          ],
+          "cells_en": [
+            "Pre-birth 1–3",
+            "Garbhadhana, Pumsavana, Simantonnayana",
+            "Protection, prenatal character, mother’s joy"
+          ]
+        },
+        {
+          "cells_hi": [
+            "शैशव 1–2",
+            "जातकर्म एवं नामकरण",
+            "जन्म पर मंगल कार्य तथा शिशु का शुभ नाम रखना"
+          ],
+          "cells_en": [
+            "Childhood 1–2",
+            "Jatakarma & Namakarana",
+            "Birth welcome & naming ceremony"
+          ]
+        },
+        {
+          "cells_hi": [
+            "शैशव 3–4",
+            "निष्क्रमण एवं अन्नप्राशन",
+            "पहली बार घर से बाहर दर्शन व ठोस अन्न चखाना"
+          ],
+          "cells_en": [
+            "Childhood 3–4",
+            "Nishkramana & Annaprashana",
+            "First outing & first solid grain meal"
+          ]
+        },
+        {
+          "cells_hi": [
+            "शैशव 5–6",
+            "चूड़ाकर्म एवं कर्णवेध",
+            "मुण्डन (बाल कटवाना) तथा कान छिदवाना"
+          ],
+          "cells_en": [
+            "Childhood 5–6",
+            "Chudakarma & Karnavedha",
+            "First tonsure (haircut) & ear piercing"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### जन्मपूर्व और शैशव संस्कार (बोर्ड परीक्षा फोकस)\n1. **जन्मपूर्व संस्कार (3):** गर्भाधानम्, पुंसवनम्, सीमन्तोन्नयनम्।\n   - *उद्देश्य:* गर्भरक्षा, गर्भस्थे संस्कारारोपणम् (गर्भ में ही सद्गुण डालना), गर्भवती महिला की प्रसन्नता बनाए रखना।\n2. **शैशव संस्कार (6):** जातकर्म, नामकरणम्, निष्क्रमणम्, अन्नप्राशनम्, चूड़ाकर्म, कर्णवेधश्च।\n   - *ध्यान दें:* \"चूड़ाकर्म\" को बिहार में आम बोलचाल में **मुण्डन** कहा जाता है, और \"सीमन्तोन्नयन\" को **सधौर** से जोड़कर समझा जा सकता है।",
+    "concept_md_en": "### Pre-Birth (3) & Childhood (6) Details\n- Pre-birth rites aim at *garbha-raksha* (safety of the womb), implanting good values, and keeping the expectant mother cheerful.\n- Childhood rites celebrate welcome (*Jatakarma*), name (*Namakarana*), sun/moon viewing (*Nishkramana*), first grain (*Annaprashana*), tonsure (*Chudakarma*), and ear-piercing (*Karnavedha*).",
+    "exam_tip_hi": "बोर्ड में पूछा जाता है: **\"अक्षरारम्भ\" कैसा संस्कार है?** सावधान! अक्षरारम्भ शैशव नहीं बल्कि **शिक्षा संस्कार (पहला)** है, जबकि **चूड़ाकर्म** व **कर्णवेध** शैशव हैं!",
+    "exam_tip_en": "Classic trap: **Akshararambha** is an **Education** samskara (not Childhood), while **Chudakarma** & **Karnavedha** belong to **Childhood**!",
+    "glossary_terms": [
+      {
+        "term_hi": "सीमन्तोन्नयनम् (सी-म-न्तो-न्न-य-नम्)",
+        "term_en": "Simantonnayanam",
+        "pronunciation_hi": "सीमन्तोन्नयनम्",
+        "definition_hi": "जन्मपूर्व तीसरा संस्कार (गर्भवती की प्रसन्नता व गर्भ की पुष्टि हेतु)।",
+        "definition_en": "3rd pre-birth rite for expectant mother’s wellbeing."
+      },
+      {
+        "term_hi": "चूड़ाकर्म (चू-ड़ा-क-र्म)",
+        "term_en": "Chudakarma",
+        "pronunciation_hi": "चूड़ाकर्म",
+        "definition_hi": "शैशव अवस्था में पहली बार शिशु के सिर के बाल उतरवाना (मुण्डन)।",
+        "definition_en": "First ceremonial haircut / tonsure in childhood."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "सप्तपदी, कर्णवेध और सीमन्तोन्नयन किस-किस वर्ग के संस्कार हैं?",
+      "q_en": "Which categories do Saptapadi, Karnavedha, and Simantonnayana belong to?",
+      "answer_hi": "सप्तपदी = **विवाह**, कर्णवेध = **शैशव**, सीमन्तोन्नयन = **जन्मपूर्व**।",
+      "answer_en": "Saptapadi = Marriage; Karnavedha = Childhood; Simantonnayana = Pre-birth."
+    }
+  },
+  {
+    "id": "san6-sec3",
+    "order": 3,
+    "heading_hi": "3. शिक्षा संस्कार (5) — \"उपनयन\" से \"केशान्त (गोदान)\" व \"समावर्तन\" तक",
+    "heading_en": "3. Education (5), Marriage Ceremonies & Post-Death Antyeshti",
+    "analogy_hi": "प्राचीन भारत में गुरुकुल आज के हॉस्टल जैसा था — पर पहले दिन ही बच्चा गुरु के घर जाकर शिक्षा शुरू करता था जिसे **उपनयन** (*गुरु के समीप लाना*) कहते थे! पढ़ाई पूरी होने पर जब छात्र घर लौटता (जैसे आज दीक्षान्त समारोह / Convocation होता है), तो उसे **समावर्तन संस्कार** कहते थे — जहाँ गुरु उपदेश देते: *\"सत्यं वद, धर्मं चर!\"*",
+    "analogy_en": "Think of **Upanayana** as school enrollment (bringing the pupil near the Guru) and **Samavartana** as graduation — when the Guru blesses the student with *\"Speak Truth, Walk Dharma\"* before returning to household life.",
+    "visual_diagram": {
+      "type": "FLOWCHART",
+      "title_hi": "प्राचीन शिक्षा संस्कारों के 5 पड़ाव (अक्षरारम्भ से समावर्तन)",
+      "title_en": "The 5 Educational Samskaras (Guru-Shishya Journey)",
+      "direction": "LR",
+      "steps": [
+        {
+          "id": "ed-1",
+          "label_hi": "1. अक्षरारम्भः",
+          "label_en": "1. Akshararambha",
+          "detail_hi": "अक्षर व अंक लिखना आरम्भ करना",
+          "detail_en": "First learning of letters & numbers",
+          "accent": "slate"
+        },
+        {
+          "id": "ed-2",
+          "label_hi": "2. उपनयनम्",
+          "label_en": "2. Upanayana",
+          "detail_hi": "गुरु द्वारा शिष्य को अपने घर (गुरुकुल) ले जाना (यज्ञोपवीत)",
+          "detail_en": "Guru brings pupil near for sacred study",
+          "accent": "indigo"
+        },
+        {
+          "id": "ed-3",
+          "label_hi": "3. वेदारम्भः",
+          "label_en": "3. Vedarambha",
+          "detail_hi": "गुरुगृह में वेद का अध्ययन शुरू करना",
+          "detail_en": "Commencing Vedic study at Gurukula",
+          "accent": "amber"
+        },
+        {
+          "id": "ed-4",
+          "label_hi": "4. केशान्त (गोदान)",
+          "label_en": "4. Keshanta (Godana)",
+          "detail_hi": "गुरुगृह में प्रथम क्षौरकर्म — मुख्य कर्म \"गोदान\" (गाय दान)",
+          "detail_en": "First beard-shaving; chief act is gifting a cow (Godana)",
+          "accent": "emerald"
+        },
+        {
+          "id": "ed-5",
+          "label_hi": "5. समावर्तनम्",
+          "label_en": "5. Samavartana",
+          "detail_hi": "पढ़ाई पूर्ण कर गृहस्थ जीवन में प्रवेश की आज्ञा",
+          "detail_en": "Graduation blessing to enter Grihastha life",
+          "accent": "indigo"
+        }
+      ],
+      "edges": [
+        {
+          "from": "ed-1",
+          "to": "ed-2",
+          "label_hi": "गुरुकुल प्रवेश",
+          "label_en": "Gurukula"
+        },
+        {
+          "from": "ed-2",
+          "to": "ed-3",
+          "label_hi": "वेदाध्ययन",
+          "label_en": "Vedas"
+        },
+        {
+          "from": "ed-3",
+          "to": "ed-4",
+          "label_hi": "यौवन",
+          "label_en": "Youth"
+        },
+        {
+          "from": "ed-4",
+          "to": "ed-5",
+          "label_hi": "दीक्षान्त",
+          "label_en": "Graduation"
+        }
+      ]
+    },
+    "concept_md_hi": "### शिक्षा के 5 व विवाह-मरणोत्तर के मुख्य परीक्षा बिंदु\n- **उपनयन का शाब्दिक अर्थ:** *गुरुणा शिष्यस्य स्वगृहे नयनम्* — गुरु के द्वारा शिष्य को अपने घर ले जाना।\n- **केशान्त संस्कार:** इसे **गोदान संस्कार** भी कहते हैं क्योंकि इसमें गाय का दान मुख्य कर्म होता था (*गोदानं मुख्यं कर्म*)।\n- **समावर्तन संस्कार:** गुरुगृह से गृहस्थ जीवन में प्रवेश (*गृहस्थजीवने प्रवेशः*) तथा गुरु के उपदेश (*सत्यं वद, धर्मं चर, स्वाध्यायान्मा प्रमदः*)।\n- **विवाह संस्कार (गृहस्थ जीवन):** इसमें अनेक मुख्य कर्मकाण्ड होते हैं — **वाग्दानम् (तिलक/बात पक्की), मण्डपनिर्माणम्, वधूगृहे वरपक्षस्य स्वागतम्, वरवध्वोः परस्परं निरीक्षणम्, कन्यादानम्, अग्निस्थापनम्, पाणिग्रहणम्, लाजाहोमः, सप्तपदी, सिन्दूरदानम्**।\n- **मरणोत्तर संस्कार:** जीवन का सोलहवाँ (अंतिम) संस्कार **अन्त्येष्टि संस्कार** है, जो मृत्यु के बाद किया जाता है।",
+    "concept_md_en": "### Education, Marriage & Final Samskara Key Terms\n- **Upanayana:** Literally *leading the disciple near the teacher’s home* to follow disciplinary rules.\n- **Keshanta:** Known in literature as **Godana Samskara** because donating a cow was its primary act.\n- **Vivaha:** Marks sacred entry into *Grihastha* life through *Vagdana, Mandapanirmana, Kanyadana, Agnisthapana, Panigrahana, Lajahoma, Saptapadi,* and *Sinduradana*.\n- **Antyeshti:** The 16th and final Samskara performed after death.",
+    "exam_tip_hi": "अति-प्रचलित PYQ ट्रिक: **(1) किस संस्कार को \"गोदान संस्कार\" भी कहते हैं?** → **केशान्त**! **(2) \"प्राचीन संस्कृत में शिष्य को क्या कहते थे?\"** → **ब्रह्मचारी**!",
+    "exam_tip_en": "Two top MCQs: **Godana** = alternative name of **Keshanta**; Ancient pupil at Gurukula = **Brahmachari**.",
+    "glossary_terms": [
+      {
+        "term_hi": "सप्तपदी (स-प्त-प-दी)",
+        "term_en": "Saptapadi",
+        "pronunciation_hi": "सप्तपदी",
+        "definition_hi": "विवाह संस्कार में वर-वधू द्वारा अग्नि के समक्ष एक साथ सात फेरे/कदम चलना।",
+        "definition_en": "Seven sacred steps taken together around the wedding fire."
+      },
+      {
+        "term_hi": "अन्त्येष्टिः (अ-न्त्ये-ष्टिः)",
+        "term_en": "Antyeshtih",
+        "pronunciation_hi": "अन्त्येष्टिः",
+        "definition_hi": "मृत्यु के पश्चात् किया जाने वाला अंतिम (16वाँ) संस्कार।",
+        "definition_en": "Final post-death funeral samskara."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "गृहस्थ जीवन में प्रवेश किस संस्कार के द्वारा होता है और अंतिम संस्कार का नाम क्या है?",
+      "q_en": "Which samskara marks entry into Grihastha life, and what is the post-death samskara?",
+      "answer_hi": "गृहस्थ प्रवेश = **विवाह संस्कार**; मरणोत्तर अंतिम संस्कार = **अन्त्येष्टि संस्कार**।",
+      "answer_en": "Grihastha entry = **Vivaha**; Final samskara = **Antyeshti**."
+    }
+  },
+  {
+    "id": "san6-sec4",
+    "order": 4,
+    "heading_hi": "4. पाठगत संधि-समास व बिहार बोर्ड के 2-अंकीय / 5-अंकीय मॉडल उत्तर",
+    "heading_en": "4. Sandhi/Samasa Notes & Exact 2M / 5M BSEB Answers",
+    "analogy_hi": "\"संस्कार कितने हैं?\", \"शिक्षा संस्कार कौन-कौन से हैं?\", \"विवाह संस्कार के प्रमुख कर्मकाण्ड लिखें\" — ये तीन प्रश्न बिहार बोर्ड में बारी-बारी से हर साल पूछे जाते हैं। नीचे इन्हें सबसे साफ़ और यादगार रूप में सजाया गया है!",
+    "analogy_en": "Questions on the count of samskaras, the 5 education rites, and Vivaha rituals rotate almost every single BSEB exam year!",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "भारतीयसंस्काराः के प्रमुख संधि-विच्छेद व शब्द-विश्लेषण",
+      "title_en": "Key Grammar Splits from Chapter 6",
+      "headers_hi": [
+        "संयुक्त पद",
+        "विच्छेद / विग्रह",
+        "व्याकरण प्रकार"
+      ],
+      "headers_en": [
+        "Word",
+        "Breakdown",
+        "Grammar Type"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "प्रायेण",
+            "प्राय + टा (तृतीया जैसा अव्यय)",
+            "अव्यय (\"अधिकतर / प्रायः\")"
+          ],
+          "cells_en": [
+            "Prayena",
+            "Indeclinable",
+            "Mostly / generally"
+          ]
+        },
+        {
+          "cells_hi": [
+            "सीमन्तोन्नयनम्",
+            "सीमन्त + उन्नयनम्",
+            "गुण स्वर संधि (अ + उ = ओ)"
+          ],
+          "cells_en": [
+            "Simantonnayanam",
+            "Simanta + unnayanam",
+            "Guna Svara Sandhi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "अक्षरारम्भः",
+            "अक्षर + आरम्भः",
+            "दीर्घ स्वर संधि (अ + आ = आ)"
+          ],
+          "cells_en": [
+            "Akshararambhah",
+            "Akshara + arambhah",
+            "Dirgha Svara Sandhi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "अन्त्येष्टिः",
+            "अन्त्य + इष्टिः",
+            "गुण स्वर संधि (अ + इ = ए)"
+          ],
+          "cells_en": [
+            "Antyeshtih",
+            "Antya + ishtih",
+            "Guna Svara Sandhi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "कन्यादानम्",
+            "कन्यायाः दानम्",
+            "षष्ठी तत्पुरुष समास"
+          ],
+          "cells_en": [
+            "Kanyadanam",
+            "Kanyayah danam",
+            "Shashthi Tatpurusha"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### मुख्य परीक्षा टिप्पणियाँ\n- **अन्त्येष्टि** शब्द **अन्त्य + इष्टिः** (अंतिम यज्ञ) से बना है — यानी भारतीय दर्शन में मृत्यु के बाद का संस्कार भी एक पवित्र यज्ञ माना गया है!\n- **अक्षराङ्कलेखनम्** (अक्षर और अंक लिखना) किस संस्कार में बच्चा शुरू करता है? → **अक्षरारम्भ** में!",
+    "concept_md_en": "### Etymology Insight\n- *Antyeshti* = *Antya + Ishti* (the final sacred offering). *Simantonnayana* = *Simanta + Unnayana* (Guna Sandhi).",
+    "exam_tip_hi": "बोर्ड में **\"प्राचीन काल में शिष्य को क्या कहा जाता था?\"** का सटीक एक-शब्द उत्तर: **ब्रह्मचारी** (वेद पढ़ने व नियम पालन करने के कारण)!",
+    "exam_tip_en": "Exact answer: In ancient Guru-grha, a student was called **Brahmachari**.",
+    "glossary_terms": [
+      {
+        "term_hi": "लाजाहोमः (ला-जा-हो-मः)",
+        "term_en": "Lajahomah",
+        "pronunciation_hi": "लाजाहोमः",
+        "definition_hi": "विवाह में धान के लावे से हवन करने की विधि।",
+        "definition_en": "Offering parched rice into the sacred wedding fire."
+      },
+      {
+        "term_hi": "पाणिग्रहणम् (पा-णि-ग्र-ह-णम्)",
+        "term_en": "Panigrahanam",
+        "pronunciation_hi": "पाणिग्रहणम्",
+        "definition_hi": "विवाह में वर द्वारा वधू का हाथ थामना।",
+        "definition_en": "Holding the bride’s hand in marriage."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "केशान्त संस्कार का दूसरा प्रसिद्ध नाम क्या है और उसमें मुख्य कर्म क्या होता है?",
+      "q_en": "What is another name for Keshanta Samskara, and what is its chief act?",
+      "answer_hi": "इसे **गोदान संस्कार** भी कहते हैं; इसमें **गाय का दान (गोदान)** मुख्य कर्म होता है।",
+      "answer_en": "It is also called **Godana Samskara**, whose main ritual is gifting a cow."
+    }
+  }
+]$json$::jsonb,
+  $json${
+  "important_formulas": [],
+  "key_dates_or_facts": [
+    {
+      "tag": "कुल संस्कार",
+      "fact_hi": "भारतीय जीवन में कुल 16 (षोडश) संस्कार 5 मुख्य वर्गों में विभक्त हैं।",
+      "fact_en": "16 total Samskaras in 5 categories."
+    },
+    {
+      "tag": "वर्गीकरण सूत्र",
+      "fact_hi": "जन्मपूर्व (3) + शैशव (6) + शिक्षा (5) + विवाह (1) + मरणोत्तर (1) = 16।",
+      "fact_en": "Pre-birth 3 + Childhood 6 + Education 5 + Marriage 1 + Death 1."
+    },
+    {
+      "tag": "प्रमुख संज्ञाएँ",
+      "fact_hi": "केशान्त = गोदान संस्कार | शिष्य = ब्रह्मचारी | गुरुगृह प्रवेश = उपनयन।",
+      "fact_en": "Keshanta = Godana | Pupil = Brahmachari."
+    },
+    {
+      "tag": "विवाह विधि",
+      "fact_hi": "वाग्दान, मण्डपनिर्माण, कन्यादान, अग्निस्थापन, पाणिग्रहण, लाजाहोम, सप्तपदी, सिन्दूरदान।",
+      "fact_en": "Key wedding rites from Vagdana to Sinduradana."
+    }
+  ],
+  "common_bseb_mistakes": [
+    {
+      "mistake_hi": "\"गोदान\" को शैशव का चूड़ाकर्म समझ लेना।",
+      "mistake_en": "Mixing up Chudakarma (childhood) with Keshanta/Godana (education).",
+      "fix_hi": "**चूड़ाकर्म (मुण्डन)** शैशव में है; **केशान्त (गोदान)** गुरुगृह में प्रथम क्षौरकर्म (शिक्षा संस्कार) है!",
+      "fix_en": "Chudakarma = Childhood; Keshanta/Godana = Education!"
+    },
+    {
+      "mistake_hi": "विवाह के अंतर्गत आने वाले कन्यादान-सप्तपदी को अलग-अलग संस्कार गिनकर संख्या 16 से अधिक समझ लेना।",
+      "mistake_en": "Counting Kanyadana & Saptapadi as separate from the 16.",
+      "fix_hi": "**विवाह** अपने आप में एक (15वाँ) संस्कार है; कन्यादान, पाणिग्रहण व सप्तपदी उसके अंदर के मुख्य विधान हैं!",
+      "fix_en": "Vivaha is one Samskara (#15); Kanyadana and Saptapadi are sub-rituals within it."
+    }
+  ],
+  "high_yield_pyq_topics": [
+    {
+      "topic_hi": "16 संस्कारों का वर्गीकरण व 5 शिक्षा संस्कारों के नाम",
+      "topic_en": "Classification of 16 & 5 Education Samskaras",
+      "years": [
+        "2021",
+        "2023",
+        "2024"
+      ],
+      "expected_marks": 2
+    },
+    {
+      "topic_hi": "विवाह संस्कार के मुख्य विधान व केशान्त/गोदान",
+      "topic_en": "Marriage Rituals & Keshanta/Godana",
+      "years": [
+        "2020",
+        "2022",
+        "2024"
+      ],
+      "expected_marks": 2
+    }
+  ]
+}$json$::jsonb,
+  $json${"hindi_reviewed":true,"english_reviewed":true,"visuals_count":4,"analogy_count":4,"bseb_pyq_mapped":true,"syllabus_year":"2026-27"}$json$::jsonb,
+  'PUBLISHED',
+  1
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  mindmap_json        = EXCLUDED.mindmap_json,
+  sections_json       = EXCLUDED.sections_json,
+  board_capsule_json  = EXCLUDED.board_capsule_json,
+  quality_checks_json = EXCLUDED.quality_checks_json,
+  status              = EXCLUDED.status,
+  version             = EXCLUDED.version;
+
+INSERT INTO public.lesson_plans (
+  chapter_id, duration_periods, objectives_hi, objectives_en,
+  teaching_steps_json, blackboard_points_json, classroom_activities_json, homework_json, common_student_misconceptions_json
+) VALUES (
+  'bseb-10-san-ch6',
+  2,
+  'छात्र 16 संस्कारों को 5 वर्गों में वर्गीकृत कर हर संस्कार का उद्देश्य व विवाह के मुख्य विधान बता सकेंगे।',
+  'Students will classify all 16 Samskaras into 5 stages and describe education and marriage rites clearly.',
+  $json$[
+  {
+    "period_no": 1,
+    "duration_mins": 40,
+    "phase_hi": "जीवन-अनुभव चर्चा तथा 3 + 6 + 5 + 1 + 1 सूत्र",
+    "phase_en": "Family Traditions Hook & the 5-Stage Formula",
+    "teacher_action_hi": "छात्रों से उनके घर में होने वाले छठी, मुण्डन, जनेऊ और विवाह के रिवाज पूछकर उन्हीं से पाठ को जोड़ें। ब्लैकबोर्ड पर 5 बक्सों में 16 नाम सुंदर तालिका में लिखवाएँ।",
+    "teacher_action_en": "Connect real local Bihar family rituals (Mundan, Janeu, Vivaha) to the 16 Samskaras and map all 5 boxes on the board.",
+    "student_check_hi": "पूछें: \"जन्म से पहले कितने संस्कार?\" (3) और \"शिक्षा के कितने?\" (5)।",
+    "student_check_en": "Check counts: Pre-birth (3), Childhood (6), Education (5)."
+  },
+  {
+    "period_no": 2,
+    "duration_mins": 40,
+    "phase_hi": "शिक्षा-विवाह संस्कार, सन्धि व 2-अंकीय बोर्ड अभ्यास",
+    "phase_en": "Education & Marriage Rites, Sandhi & 2M Writing",
+    "teacher_action_hi": "उपनयन, केशान्त (गोदान) और समावर्तन का अर्थ स्पष्ट करें। विवाह के 8 प्रमुख विधान क्रम से बोलवाएँ और अंत में PYQ 2-अंकीय प्रश्न हल कराएँ।",
+    "teacher_action_en": "Explain Upanayana, Keshanta (Godana), and Samavartana; sequence the wedding rituals and solve 2M PYQs.",
+    "student_check_hi": "अन्त्येष्टि व सीमन्तोन्नयन का संधि-विच्छेद बोर्ड पर करवाएँ।",
+    "student_check_en": "Have students split Antyeshti and Simantonnayana on the board."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "heading_hi": "ब्लैकबोर्ड षोडश संस्कार चार्ट",
+    "heading_en": "Blackboard 16 Samskaras Chart",
+    "points_hi": [
+      "कुल = 16 (षोडश) | 5 वर्ग = जन्मपूर्व (3) + शैशव (6) + शिक्षा (5) + विवाह (1) + मरणोत्तर (1)",
+      "जन्मपूर्व (3): गर्भाधान, पुंसवन, सीमन्तोन्नयन | शैशव (6): जातकर्म, नामकरण, निष्क्रमण, अन्नप्राशन, चूड़ाकर्म, कर्णवेध",
+      "शिक्षा (5): अक्षरारम्भ, उपनयन (गुरु द्वारा नयन), वेदारम्भ, केशान्त (गोदान), समावर्तन (गृहस्थ आज्ञा)",
+      "विवाह: कन्यादान, पाणिग्रहण, सप्तपदी, सिन्दूरदान | मरणोत्तर (1): अन्त्येष्टि"
+    ],
+    "points_en": [
+      "16 Samskaras = 3 + 6 + 5 + 1 + 1",
+      "Pre-birth: Garbhadhana, Pumsavana, Simantonnayana",
+      "Education: Akshararambha, Upanayana, Vedarambha, Keshanta (Godana), Samavartana",
+      "Vivaha & Antyeshti complete the cycle"
+    ]
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "title_hi": "संस्कार वर्गीकरण गतिविधि (16 नाम, 5 कोने)",
+    "title_en": "Sort the 16 Samskaras Into 5 Life Stages",
+    "materials_hi": "16 संस्कारों के नाम वाली पर्चियाँ या बोर्ड सूची",
+    "materials_en": "List of 16 names on chalkboard",
+    "steps_hi": "शिक्षक कोई एक संस्कार बोलें (जैसे \"अन्नप्राशन\", \"उपनयन\", \"पुंसवन\", \"अन्त्येष्टि\") और छात्र तुरंत हाथ उठाकर उसका वर्ग (शैशव/शिक्षा/जन्मपूर्व/मरणोत्तर) बताएँ।",
+    "steps_en": "Teacher names any Samskara; students rapidly identify its stage and main purpose."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "level": "FOUNDATION",
+    "task_hi": "सभी 16 संस्कारों के नाम 5 वर्गों में क्रमशः तालिका बनाकर लिखें।",
+    "task_en": "Create a 5-category table listing all 16 Samskaras in order."
+  },
+  {
+    "level": "BOARD",
+    "task_hi": "\"शिक्षा संस्कार कितने और कौन-कौन हैं?\" तथा \"विवाह संस्कार के प्रमुख कर्मकाण्ड\" 2-2 अंकों में लिखें।",
+    "task_en": "Write 2-mark Hindi answers on Education Samskaras and Wedding rituals."
+  },
+  {
+    "level": "CHALLENGE",
+    "task_hi": "आपके क्षेत्र में मनाए जाने वाले मुण्डन, जनेऊ या विवाह की रस्में संस्कृत पाठ के किन संस्कारों से मिलती हैं? 5 वाक्यों में लिखें।",
+    "task_en": "Compare local Bihar family customs with 5 Sanskrit terms from this lesson."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "misconception_hi": "छात्र उपनयन को शैशव संस्कार और चूड़ाकर्म को शिक्षा संस्कार मान बैठते हैं।",
+    "misconception_en": "Students confuse Upanayana and Chudakarma stages.",
+    "correction_hi": "चूड़ाकर्म (मुण्डन) बचपन (शैशव) का है; उपनयन जनेऊ-गुरुकुल प्रवेश (शिक्षा) का!",
+    "correction_en": "Chudakarma (haircut) = Childhood; Upanayana (Guru enrollment) = Education!"
+  }
+]$json$::jsonb
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  duration_periods                   = EXCLUDED.duration_periods,
+  objectives_hi                      = EXCLUDED.objectives_hi,
+  objectives_en                      = EXCLUDED.objectives_en,
+  teaching_steps_json                = EXCLUDED.teaching_steps_json,
+  blackboard_points_json             = EXCLUDED.blackboard_points_json,
+  classroom_activities_json          = EXCLUDED.classroom_activities_json,
+  homework_json                      = EXCLUDED.homework_json,
+  common_student_misconceptions_json = EXCLUDED.common_student_misconceptions_json;
+
+INSERT INTO public.questions (
+  id, subject_id, chapter_id, topic_tag, bank_pool, question_type, difficulty_tier, exam_year_tag,
+  q_hi, q_en, options_json, correct_option, clue_hi, clue_en, explanation_hi, explanation_en,
+  model_answer_hi, model_answer_en, memory_cues_json, marking_scheme_json, visual_asset_json, is_published
+) VALUES
+  (
+    '10000008-0006-4000-8000-000000000001', 'bseb-10-sil-san', 'bseb-10-san-ch6', 'संस्कार संख्या गणित', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', 'BSEB 2023',
+    'सभी 5 वर्गों में 16 संस्कारों का विभाजन कैसे है?',
+    'How are all 16 Samskaras distributed across the 5 stages?',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "भारतीय संस्कारों की कुल संख्या और 5 वर्गों में उनकी गिनती बताएँ।",
+  "front_en": "Give the total count and 5-stage breakdown of Bharatiya Samskaras.",
+  "back_hi": "कुल = 16 (षोडश) · जन्मपूर्व = 3 · शैशव = 6 · शिक्षा = 5 · गृहस्थ (विवाह) = 1 · मरणोत्तर (अन्त्येष्टि) = 1।",
+  "back_en": "Total = 16 · Pre-birth = 3 · Childhood = 6 · Education = 5 · Marriage = 1 · Post-death = 1.",
+  "pronunciation_hi": "ज-न्म-पू-र्व (3) · शै-श-व (6) · शि-क्षा (5) · वि-वा-ह (1) · अ-न्त्ये-ष्टि (1)",
+  "mnemonic_hi": "मोबाइल पिन याद रखें: 3 - 6 - 5 - 1 - 1 = 16!",
+  "mnemonic_en": "Easy PIN code: 3 - 6 - 5 - 1 - 1 = 16!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0006-4000-8000-000000000002', 'bseb-10-sil-san', 'bseb-10-san-ch6', 'गोदान और उपनयन', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', NULL,
+    'उपनयन, केशान्त (गोदान) और समावर्तन का क्या अर्थ है?',
+    'Define Upanayana, Keshanta (Godana), and Samavartana.',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "उपनयन · केशान्त (गोदान) · समावर्तन — तीनों शिक्षा संस्कारों का अर्थ बताएँ।",
+  "front_en": "Explain Upanayana, Keshanta (Godana), and Samavartana.",
+  "back_hi": "उपनयन = गुरु द्वारा शिष्य को घर ले जाना · केशान्त = प्रथम क्षौरकर्म (मुख्य कर्म गोदान) · समावर्तन = पढ़ाई के बाद गृहस्थ जीवन में प्रवेश की आज्ञा।",
+  "back_en": "Upanayana = Guru welcomes pupil · Keshanta/Godana = First shave & cow gift · Samavartana = Graduation to Grihastha.",
+  "pronunciation_hi": "उ-प-न-य-न · के-शा-न्त (गो-दा-न) · स-मा-व-र्त-न",
+  "mnemonic_hi": "प्रवेश (उपनयन) → गुरुकुल बीच में दाढ़ी-गोदान (केशान्त) → विदाई (समावर्तन)!",
+  "mnemonic_en": "Entry (Upanayana) -> Mid-study shave (Keshanta/Godana) -> Graduation (Samavartana)!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0006-4000-8000-000000000003', 'bseb-10-sil-san', 'bseb-10-san-ch6', 'संस्कार व वर्ग मिलान', 'PRACTICE', 'MATCH_PAIRS', 'FOUNDATION', 'BSEB 2024',
+    'स्तंभ A के संस्कार को स्तंभ B के सही वर्ग से मिलाएँ:',
+    'Match each Samskara in Column A with its right life-stage in Column B:',
+    NULL, NULL,
+    'सीमन्तोन्नयन, कर्णवेध, वेदारम्भ और अन्त्येष्टि के वर्ग देखें।', 'Match pre-birth, childhood, education, and final stages.',
+    'सीमन्तोन्नयन = जन्मपूर्व, कर्णवेध = शैशव, वेदारम्भ = शिक्षा, अन्त्येष्टि = मरणोत्तर।', 'Each samskara matches its exact stage in Chapter 6.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "MATCH_PAIRS",
+  "instruction_hi": "संस्कारों का सही वर्ग चुनें",
+  "instruction_en": "Match Samskaras to their stages",
+  "pairs": [
+    {
+      "id": "s6-m1",
+      "left_hi": "पुंसवन / सीमन्तोन्नयन",
+      "left_en": "Pumsavana / Simantonnayana",
+      "right_hi": "जन्मपूर्व संस्कार (3)",
+      "right_en": "Pre-birth Samskara (3)"
+    },
+    {
+      "id": "s6-m2",
+      "left_hi": "चूड़ाकर्म / कर्णवेध",
+      "left_en": "Chudakarma / Karnavedha",
+      "right_hi": "शैशव संस्कार (6)",
+      "right_en": "Childhood Samskara (6)"
+    },
+    {
+      "id": "s6-m3",
+      "left_hi": "उपनयन / केशान्त",
+      "left_en": "Upanayana / Keshanta",
+      "right_hi": "शिक्षा संस्कार (5)",
+      "right_en": "Education Samskara (5)"
+    },
+    {
+      "id": "s6-m4",
+      "left_hi": "अन्त्येष्टि संस्कार",
+      "left_en": "Antyeshti",
+      "right_hi": "मरणोत्तर संस्कार (1)",
+      "right_en": "Post-death Samskara (1)"
+    }
+  ]
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0006-4000-8000-000000000004', 'bseb-10-sil-san', 'bseb-10-san-ch6', 'संस्कृत वाक्य 1', 'PRACTICE', 'SENTENCE_BUILDER', 'FOUNDATION', 'BSEB 2022',
+    'संस्कृत वाक्य बनाएँ: "संस्कार मुख्य रूप से पाँच प्रकार के और सोलह होते हैं।"',
+    'Assemble the core Chapter 6 fact: "Altogether there are sixteen Samskaras."',
+    NULL, NULL,
+    '"संस्काराः" (बहुवचन) के साथ संख्यावाचक "षोडश" और "सन्ति" जोड़ें।', 'Order: "भारतीयजीवने षोडश संस्काराः सन्ति".',
+    'शुद्ध वाक्य: "भारतीयजीवने षोडश संस्काराः सन्ति"।', 'Exact sentence: "भारतीयजीवने षोडश संस्काराः सन्ति".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "भारतीय जीवन में सोलह (षोडश) संस्कार हैं।",
+  "prompt_en": "Build this core Sanskrit sentence on the 16 Samskaras",
+  "grammar_formula": "सप्तमी (भारतीयजीवने) + संख्या (षोडश) + कर्ता बहुवचन (संस्काराः) + क्रिया (सन्ति)",
+  "tokens": [
+    "भारतीयजीवने",
+    "षोडश",
+    "संस्काराः",
+    "सन्ति"
+  ],
+  "distractors": [
+    "पञ्च",
+    "अस्ति"
+  ],
+  "correct_sentence": "भारतीयजीवने षोडश संस्काराः सन्ति",
+  "pronunciation_hi": "भा-र-ती-य-जी-व-ने षो-ड-श सं-स्का-राः स-न्ति"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0006-4000-8000-000000000005', 'bseb-10-sil-san', 'bseb-10-san-ch6', 'संस्कृत वाक्य 2', 'PRACTICE', 'SENTENCE_BUILDER', 'BOARD', NULL,
+    'सही वाक्य सजाएँ: "मृत्यु के बाद अन्त्येष्टि संस्कार अनुष्ठित होता है।"',
+    'Build the concluding Chapter 6 line: "After death, Antyeshti Samskara is performed."',
+    NULL, NULL,
+    '"मरणादनन्तरम्" (मृत्यु के बाद) से शुरू कर "अन्त्येष्टिसंस्कारः अनुष्ठीयते" रखें।', 'Start with "मरणादनन्तरम्" followed by "अन्त्येष्टिसंस्कारः अनुष्ठीयते".',
+    'सही क्रम: "मरणादनन्तरम् अन्त्येष्टिसंस्कारः अनुष्ठीयते"।', 'Exact textbook sentence: "मरणादनन्तरम् अन्त्येष्टिसंस्कारः अनुष्ठीयते".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "मृत्यु के पश्चात् अन्त्येष्टि संस्कार अनुष्ठित होता है।",
+  "prompt_en": "Assemble the concluding line of Chapter 6",
+  "grammar_formula": "काल-अव्यय (मरणादनन्तरम्) + कर्ता (अन्त्येष्टिसंस्कारः) + कर्मवाच्य क्रिया (अनुष्ठीयते)",
+  "tokens": [
+    "मरणादनन्तरम्",
+    "अन्त्येष्टिसंस्कारः",
+    "अनुष्ठीयते"
+  ],
+  "distractors": [
+    "जन्मपूर्वम्",
+    "विवाहसंस्कारः"
+  ],
+  "correct_sentence": "मरणादनन्तरम् अन्त्येष्टिसंस्कारः अनुष्ठीयते",
+  "pronunciation_hi": "म-र-णा-द-न-न्त-रम् अ-न्त्ये-ष्टि-सं-स्का-रः अ-नु-ष्ठी-य-ते"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0006-4000-8000-000000000006', 'bseb-10-sil-san', 'bseb-10-san-ch6', 'संस्कार वर्गीकरण लैब', 'PRACTICE', 'SCENARIO_LAB', 'BOARD', 'BSEB 2024',
+    'नीचे दिए गए 4 समूहों में से वह समूह चुनें जिसमें केवल पाँचों "शिक्षा संस्कार" शुद्ध रूप से शामिल हों:',
+    'Identify the option containing ONLY the 5 authentic Education Samskaras:',
+    NULL, NULL,
+    'अक्षरारम्भ से आरम्भ कर समावर्तन पर समाप्त होने वाली 5 की शृङ्खला देखें।', 'Start with Akshararambha and end with Samavartana.',
+    'अक्षरारम्भ, उपनयन, वेदारम्भ, केशान्त (गोदान) और समावर्तन — ये 5 ही शिक्षा संस्कार हैं।', 'Akshararambha, Upanayana, Vedarambha, Keshanta, and Samavartana are the 5 education rites.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SCENARIO_LAB",
+  "variant": "PICTURE_GRAMMAR",
+  "scene_title_hi": "षोडश संस्कार परीक्षण: 5 शिक्षा संस्कारों का शुद्ध समूह चुनें",
+  "scene_title_en": "Identify the Exact Set of 5 Education Samskaras",
+  "prompt_hi": "किस विकल्प में केवल 5 शुद्ध शिक्षा संस्कार दिए गए हैं?",
+  "prompt_en": "Select the list containing strictly the 5 Education Samskaras:",
+  "scene_diagram": null,
+  "choices": [
+    {
+      "id": "c1",
+      "icon": "List",
+      "label_hi": "गर्भाधान, पुंसवन, सीमन्तोन्नयन, जातकर्म, नामकरण।",
+      "label_en": "Garbhadhana, Pumsavana, Simantonnayana, Jatakarma, Namakarana."
+    },
+    {
+      "id": "c2",
+      "icon": "FileText",
+      "label_hi": "अक्षरारम्भ, उपनयन, वेदारम्भ, केशान्त (गोदान), समावर्तन।",
+      "label_en": "Akshararambha, Upanayana, Vedarambha, Keshanta (Godana), Samavartana."
+    },
+    {
+      "id": "c3",
+      "icon": "PenTool",
+      "label_hi": "जातकर्म, अन्नप्राशन, चूड़ाकर्म, सप्तपदी, अन्त्येष्टि।",
+      "label_en": "Jatakarma, Annaprashana, Chudakarma, Saptapadi, Antyeshti."
+    },
+    {
+      "id": "c4",
+      "icon": "Search",
+      "label_hi": "कन्यादान, अग्निस्थापन, पाणिग्रहण, लाजाहोम, सिन्दूरदान।",
+      "label_en": "Kanyadana, Agnisthapana, Panigrahana, Lajahoma, Sinduradana."
+    }
+  ],
+  "correct_choice_id": "c2"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0006-4000-8000-000000000007', 'bseb-10-sil-san', 'bseb-10-san-ch6', 'कुल संख्या MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2023',
+    'भारतीय संस्कार कितने होते हैं?',
+    'How many Bharatiya Samskaras are there in total?',
+    $json$[{"key":"A","text_hi":"सोलह (षोडश)","text_en":"Sixteen (Shodasha)"},{"key":"B","text_hi":"दस","text_en":"Ten"},{"key":"C","text_hi":"बारह","text_en":"Twelve"},{"key":"D","text_hi":"चौबीस","text_en":"Twenty-four"}]$json$::jsonb, 'A',
+    'पाठ में प्रसिद्ध शब्द "षोडश संस्काराः"।', 'Translate the Sanskrit word "Shodasha".',
+    'भारतीय जीवन दर्शन में कुल **16 (षोडश)** संस्कार होते हैं।', 'There are 16 (Shodasha) Samskaras.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0006-4000-8000-000000000008', 'bseb-10-sil-san', 'bseb-10-san-ch6', 'जन्मपूर्व संख्या MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2022',
+    'जन्मपूर्व संस्कार कितने होते हैं?',
+    'How many pre-birth (Janmapurva) Samskaras are there?',
+    $json$[{"key":"A","text_hi":"पाँच","text_en":"Five"},{"key":"B","text_hi":"छह","text_en":"Six"},{"key":"C","text_hi":"तीन","text_en":"Three"},{"key":"D","text_hi":"एक","text_en":"One"}]$json$::jsonb, 'C',
+    'गर्भाधान, पुंसवन और सीमन्तोन्नयन गिनें।', 'Count Garbhadhana, Pumsavana, and Simantonnayana.',
+    'जन्मपूर्व संस्कार **तीन** (गर्भाधान, पुंसवन, सीमन्तोन्नयन) होते हैं।', 'There are 3 pre-birth Samskaras.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0006-4000-8000-000000000009', 'bseb-10-sil-san', 'bseb-10-san-ch6', 'शैशव संस्कार MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2024',
+    'इनमें से कौन-सा संस्कार शैशव अवस्था का नहीं है?',
+    'Which among the following is NOT a childhood (Shaishava) Samskara?',
+    $json$[{"key":"A","text_hi":"अन्नप्राशन","text_en":"Annaprashana"},{"key":"B","text_hi":"चूड़ाकर्म","text_en":"Chudakarma"},{"key":"C","text_hi":"कर्णवेध","text_en":"Karnavedha"},{"key":"D","text_hi":"अक्षरारम्भ","text_en":"Akshararambha"}]$json$::jsonb, 'D',
+    'पढ़ने-लिखने की शुरुआत किस वर्ग में आती है?', 'Writing letters belongs to the Education stage, not Childhood.',
+    'अक्षरारम्भ **शिक्षा संस्कार** के अंतर्गत आता है, जबकि अन्नप्राशन, चूड़ाकर्म और कर्णवेध शैशव संस्कार हैं।', 'Akshararambha belongs to Education Samskaras.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0006-4000-8000-000000000010', 'bseb-10-sil-san', 'bseb-10-san-ch6', 'गोदान संस्कार MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2021',
+    'किस संस्कार में "गोदान" मुख्य कर्म होने से उसे साहित्य ग्रन्थों में गोदान संस्कार भी कहा जाता है?',
+    'Which Samskara is also termed "Godana Samskara" in Sanskrit texts because cow-gifting is its main rite?',
+    $json$[{"key":"A","text_hi":"उपनयन","text_en":"Upanayana"},{"key":"B","text_hi":"केशान्त","text_en":"Keshanta"},{"key":"C","text_hi":"समावर्तन","text_en":"Samavartana"},{"key":"D","text_hi":"जातकर्म","text_en":"Jatakarma"}]$json$::jsonb, 'B',
+    'गुरुगृह में शिष्य का प्रथम क्षौरकर्म (दाढ़ी-केश उतरवाना)।', 'The student’s first shave at the Gurukula.',
+    'केशान्त संस्कार में गोदान मुख्य कर्म होता था, अतः इसे साहित्य में **गोदान संस्कार** भी कहते हैं।', 'Keshanta is widely called Godana Samskara.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0006-4000-8000-000000000011', 'bseb-10-sil-san', 'bseb-10-san-ch6', 'सप्तपदी व विवाह MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2023',
+    'सप्तपदी क्रिया किस संस्कार में सम्पन्न होती है?',
+    'In which Samskara is the "Saptapadi" ceremony performed?',
+    $json$[{"key":"A","text_hi":"उपनयन में","text_en":"Upanayana"},{"key":"B","text_hi":"निष्क्रमण में","text_en":"Nishkramana"},{"key":"C","text_hi":"अन्त्येष्टि में","text_en":"Antyeshti"},{"key":"D","text_hi":"विवाह में","text_en":"Vivaha (Marriage)"}]$json$::jsonb, 'D',
+    'कन्यादान, पाणिग्रहण और सिन्दूरदान भी इसी संस्कार के अंग हैं।', 'Same rite where Kanyadana and Panigrahana take place.',
+    'सप्तपदी क्रिया **विवाह संस्कार** का मुख्य कर्मकाण्ड है, जिससे गृहस्थ जीवन प्रारम्भ होता है।', 'Saptapadi is an essential ritual of Vivaha.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0006-4000-8000-000000000012', 'bseb-10-sil-san', 'bseb-10-san-ch6', 'समावर्तन उद्देश्य MCQ', 'PRACTICE', 'MCQ', 'TOPPER', 'BSEB 2024',
+    'समावर्तन संस्कार का मुख्य उद्देश्य क्या होता था?',
+    'What was the main purpose of the Samavartana Samskara?',
+    $json$[{"key":"A","text_hi":"शिष्य को गुरुगृह से विदा कर गृहस्थ जीवन में प्रवेश कराना","text_en":"Allowing the graduating pupil to leave Gurukula and enter Grihastha life"},{"key":"B","text_hi":"गर्भ की रक्षा करना","text_en":"Protecting the womb"},{"key":"C","text_hi":"प्रथम बार अन्न चखाना","text_en":"Feeding first solid food"},{"key":"D","text_hi":"कान छिदवाना","text_en":"Piercing ears"}]$json$::jsonb, 'A',
+    'गुरु उपदेश देकर छात्र को घर लौटने की आज्ञा देते थे।', 'Ancient Gurukula graduation ritual.',
+    'समावर्तन संस्कार का उद्देश्य वेद-शिक्षा पूर्ण होने पर शिष्य को गुरुगृह से विदा कर गृहस्थ जीवन में प्रवेश कराना था।', 'Samavartana marked graduation from Gurukula into household life.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0006-4000-8000-000000000013', 'bseb-10-sil-san', 'bseb-10-san-ch6', 'Exam Pool: प्राचीन शिष्य', 'EXAM_ONLY', 'MCQ', 'BOARD', 'BSEB 2022',
+    'प्राचीन काल में शिष्य को क्या कहा जाता था?',
+    'What was a student called during Gurukula studies in ancient India?',
+    $json$[{"key":"A","text_hi":"अन्तेवासी केवल","text_en":"Only Antevasi"},{"key":"B","text_hi":"ब्रह्मचारी","text_en":"Brahmachari"},{"key":"C","text_hi":"गृहस्थ","text_en":"Grihastha"},{"key":"D","text_hi":"धूर्त","text_en":"Dhurta"}]$json$::jsonb, 'B',
+    '"प्राचीनकाले शिष्यः _____ इति कथ्यते स्म"।', 'Complete the textbook quote on students observing Guru-rules.',
+    'नियमों का पालन करते हुए वेदाध्ययन करने के कारण प्राचीन काल में शिष्य **ब्रह्मचारी** कहलाता था।', 'An ancient disciple studying under Guru discipline was called Brahmachari.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0006-4000-8000-000000000014', 'bseb-10-sil-san', 'bseb-10-san-ch6', 'Exam Pool: अन्त्येष्टि', 'EXAM_ONLY', 'MCQ', 'TOPPER', 'BSEB 2024',
+    'मृत्यु के पश्चात् कौन-सा संस्कार अनुष्ठित होता है?',
+    'Which Samskara is performed after a person’s death?',
+    $json$[{"key":"A","text_hi":"पुंसवन","text_en":"Pumsavana"},{"key":"B","text_hi":"वेदारम्भ","text_en":"Vedarambha"},{"key":"C","text_hi":"अन्त्येष्टि","text_en":"Antyeshti"},{"key":"D","text_hi":"जातकर्म","text_en":"Jatakarma"}]$json$::jsonb, 'C',
+    '"अन्त्य + इष्टिः" = अंतिम (16वाँ) संस्कार।', 'The 16th and final ritual ("final offering").',
+    'मृत्यु के उपरांत सोलहवाँ एवं अंतिम संस्कार **अन्त्येष्टि** कहलाता है।', 'Antyeshti is the final post-death Samskara.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0006-4000-8000-000000000015', 'bseb-10-sil-san', 'bseb-10-san-ch6', 'लघु उत्तरीय (2 अंक)', 'PRACTICE', 'SHORT_2M', 'BOARD', 'BSEB 2024',
+    'शिक्षा संस्कार कितने हैं और वे कौन-कौन से हैं? (हिंदी में लिखें)',
+    'How many Education Samskaras are there, and what are their names?',
+    NULL, NULL,
+    'कुल 5 नाम लिखें और उनमें से किसी एक (जैसे उपनयन या केशान्त) का अर्थ स्पष्ट करें।', 'Name all 5 cleanly from Akshararambha through Samavartana.',
+    NULL, NULL,
+    'भारतीय संस्कारों के अंतर्गत **शिक्षा संस्कार कुल 5** हैं: **(1) अक्षरारम्भ** (अक्षर-अंक लिखना), **(2) उपनयन** (गुरु द्वारा शिष्य को घर लाना), **(3) वेदारम्भ** (वेदाध्ययन आरम्भ), **(4) केशान्त** (गोदान मुख्य कर्म वाला प्रथम क्षौरकर्म) और **(5) समावर्तन** (शिक्षा पूर्ण कर गृहस्थ जीवन में प्रवेश की आज्ञा)।', 'There are **5 Education Samskaras**: **(1) Akshararambha** (first letters & numbers), **(2) Upanayana** (initiation into Guru’s home), **(3) Vedarambha** (starting Vedic study), **(4) Keshanta / Godana** (first shave with cow gift), and **(5) Samavartana** (graduation into household life).',
+    $json$[{"cue_hi":"कुल 5 शिक्षा संस्कार","cue_en":"5 Education rites"},{"cue_hi":"अक्षरारम्भ, उपनयन, वेदारम्भ, केशान्त, समावर्तन","cue_en":"All 5 exact names"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1,"criterion_hi":"सही संख्या (5) व प्रमुख नाम लिखने पर","criterion_en":"States count (5) and exact names"},{"step_no":2,"marks":1,"criterion_hi":"पाँचों का संक्षिप्त अर्थ/क्रम शुद्ध होने पर","criterion_en":"Explains sequence and key meanings"}]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0006-4000-8000-000000000016', 'bseb-10-sil-san', 'bseb-10-san-ch6', 'दीर्घ / निबन्धात्मक (5 अंक)', 'PRACTICE', 'LONG_5M', 'TOPPER', 'BSEB 2022',
+    'संस्कार का अर्थ स्पष्ट करते हुए भारतीय जीवन में सोलह संस्कारों के सभी पाँच वर्गों का सविस्तार वर्णन करें।',
+    'Explain the meaning of "Samskara" and describe all 5 categories of the 16 Samskaras.',
+    NULL, NULL,
+    'परिमार्जन-गुणाधान परिभाषा + 3 + 6 + 5 + 1 + 1 का नाम सहित पूर्ण विवरण लिखें।', 'Include purpose + every stage (3+6+5+1+1=16).',
+    NULL, NULL,
+    '**संस्कार का अर्थ:** संस्कार मानव के दोषों का परिमार्जन (शुद्धि) करते हैं तथा जीवन में सद्गुणों का आधान कर व्यक्तित्व का निर्माण करते हैं। ये कुल **16 (षोडश)** हैं जिन्हें **5 वर्गों** में बाँटा गया है:
+
+1. **जन्मपूर्व संस्कार (3):** *गर्भाधान, पुंसवन, सीमन्तोन्नयन* — गर्भ रक्षा, संस्कारारोपण व माता की प्रसन्नता हेतु।
+2. **शैशव संस्कार (6):** *जातकर्म, नामकरण, निष्क्रमण, अन्नप्राशन, चूड़ाकर्म, कर्णवेध* — शिशु के स्वागत, नाम, ठोस आहार व सुरक्षा हेतु।
+3. **शिक्षा संस्कार (5):** *अक्षरारम्भ, उपनयन, वेदारम्भ, केशान्त (गोदान), समावर्तन* — विद्यार्जन और ब्रह्मचर्य से गृहस्थ प्रवेश तक।
+4. **विवाह संस्कार (1):** गृहस्थ जीवन में प्रवेश का पवित्र संस्कार जिसमें वाग्दान, मण्डपनिर्माण, कन्यादान, अग्निस्थापन, पाणिग्रहण, लाजाहोम, सप्तपदी और सिन्दूरदान सम्पन्न होते हैं।
+5. **मरणोत्तर संस्कार (1):** मृत्यु के बाद किया जाने वाला **अन्त्येष्टि संस्कार**, जो मानव जीवन के आध्यात्मिक चक्र को पूर्ण करता है।', '**Meaning:** Samskaras refine human character by removing defects and cultivating virtues. There are **16 Samskaras** across **5 life stages**:
+
+1. **Pre-birth (3):** Garbhadhana, Pumsavana, Simantonnayana.
+2. **Childhood (6):** Jatakarma, Namakarana, Nishkramana, Annaprashana, Chudakarma, Karnavedha.
+3. **Education (5):** Akshararambha, Upanayana, Vedarambha, Keshanta (Godana), Samavartana.
+4. **Marriage / Grihastha (1):** Vivaha, comprising Vagdana, Mandapanirmana, Kanyadana, Agnisthapana, Panigrahana, Lajahoma, Saptapadi, and Sinduradana.
+5. **Post-death (1):** Antyeshti, concluding life’s sacred journey.',
+    $json$[{"cue_hi":"अर्थ: परिमार्जन व गुणाधान","cue_en":"Refinement & virtue building"},{"cue_hi":"जन्मपूर्व (3) + शैशव (6)","cue_en":"3 Pre-birth + 6 Childhood"},{"cue_hi":"शिक्षा (5) + विवाह (1 — सप्तपदी आदि)","cue_en":"5 Education + Vivaha rites"},{"cue_hi":"मरणोत्तर (1 — अन्त्येष्टि)","cue_en":"1 Post-death Antyeshti"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1,"criterion_hi":"संस्कार का अर्थ व उद्देश्य लिखने पर","criterion_en":"Defines purpose of Samskaras"},{"step_no":2,"marks":1.5,"criterion_hi":"जन्मपूर्व (3) व शैशव (6) के पूरे नाम लिखने पर","criterion_en":"Lists 3 pre-birth & 6 childhood"},{"step_no":3,"marks":1.5,"criterion_hi":"शिक्षा (5) के नाम व अर्थ स्पष्ट करने पर","criterion_en":"Lists & explains 5 education rites"},{"step_no":4,"marks":1,"criterion_hi":"विवाह विधान (कन्यादान, सप्तपदी) व अन्त्येष्टि पर","criterion_en":"Explains Vivaha & Antyeshti"}]$json$::jsonb,
+    NULL,
+    true
+  )
+ON CONFLICT (id) DO UPDATE SET
+  subject_id          = EXCLUDED.subject_id,
+  chapter_id          = EXCLUDED.chapter_id,
+  topic_tag           = EXCLUDED.topic_tag,
+  bank_pool           = EXCLUDED.bank_pool,
+  question_type       = EXCLUDED.question_type,
+  difficulty_tier     = EXCLUDED.difficulty_tier,
+  exam_year_tag       = EXCLUDED.exam_year_tag,
+  q_hi                = EXCLUDED.q_hi,
+  q_en                = EXCLUDED.q_en,
+  options_json        = EXCLUDED.options_json,
+  correct_option      = EXCLUDED.correct_option,
+  clue_hi             = EXCLUDED.clue_hi,
+  clue_en             = EXCLUDED.clue_en,
+  explanation_hi      = EXCLUDED.explanation_hi,
+  explanation_en      = EXCLUDED.explanation_en,
+  model_answer_hi     = EXCLUDED.model_answer_hi,
+  model_answer_en     = EXCLUDED.model_answer_en,
+  memory_cues_json    = EXCLUDED.memory_cues_json,
+  marking_scheme_json = EXCLUDED.marking_scheme_json,
+  visual_asset_json   = EXCLUDED.visual_asset_json,
+  is_published        = EXCLUDED.is_published;
+
+-- #############################################################################
+-- CHAPTER 7: BSEB-10-SAN-CH7 — Nitishlokah (Verses of Wisdom — Viduraniti, Mahabharata)
+-- #############################################################################
+
+INSERT INTO public.chapter_notes (
+  chapter_id, mindmap_json, sections_json, board_capsule_json, quality_checks_json, status, version
+) VALUES (
+  'bseb-10-san-ch7',
+  $json${
+  "title_hi": "30-सेकंड माइंडमैप: नीतिश्लोकाः (विदुरनीति)",
+  "title_en": "30-Second Mindmap: Nitishlokah (Viduraniti)",
+  "read_time_seconds": 30,
+  "central_node": {
+    "id": "san7-root",
+    "label_hi": "नीतिश्लोकाः (10 श्लोक)",
+    "label_en": "Nitishlokah — 10 Verses",
+    "subtitle_hi": "पीयूषम्-2, पाठ 7 · प्रवक्ता: महात्मा विदुर (महाभारत उद्योगपर्व)",
+    "subtitle_en": "Piyusham-2, Ch 7 · Speaker: Vidura (Mahabharata Udyogaparva)"
+  },
+  "branches": [
+    {
+      "id": "san7-b1",
+      "label_hi": "1. पण्डित बनाम मूढ़चेता (श्लोक 1–3)",
+      "label_en": "1. True Scholar vs Fool (V. 1–3)",
+      "color": "#1E3A8A",
+      "children": [
+        {
+          "id": "san7-b1a",
+          "label_hi": "पण्डित: सर्दी-गर्मी-भय-क्रोध से न घबराए; तत्त्वज्ञ, कर्मज्ञ, उपायज्ञ (मनुष्याणां नरः पण्डितः)",
+          "label_en": "Pandita: Undisturbed by heat/cold/fear; knows truth, skill & means"
+        },
+        {
+          "id": "san7-b1b",
+          "label_hi": "मूढ़चेता नराधम: बिना बुलाए आए (अनाहूतः), बिना पूछे बोले (अपृष्टः), अविश्वसनीय पर विश्वास करे!",
+          "label_en": "Fool: Enters uninvited, speaks unasked, trusts the untrustworthy"
+        }
+      ]
+    },
+    {
+      "id": "san7-b2",
+      "label_hi": "2. धर्म, नरक व 6 दोष (श्लोक 4–6)",
+      "label_en": "2. Dharma, 3 Gates & 6 Faults",
+      "color": "#D97706",
+      "children": [
+        {
+          "id": "san7-b2a",
+          "label_hi": "धर्म श्रेष्ठ, क्षमा शान्ति, विद्या परम तृप्ति, अहिंसा सुख देने वाली (श्लोक 4)",
+          "label_en": "Dharma is best, forgiveness peace, knowledge satisfaction, nonviolence joy"
+        },
+        {
+          "id": "san7-b2b",
+          "label_hi": "नरक के 3 द्वार: काम, क्रोध, लोभ | त्याज्य 6 दोष: निद्रा, तन्द्रा, भय, क्रोध, आलस्य, दीर्घसूत्रता",
+          "label_en": "3 Hell gates: Lust, Anger, Greed | 6 Faults to drop: Sleep, Drowsiness, Fear, Anger, Laziness, Procrastination"
+        }
+      ]
+    },
+    {
+      "id": "san7-b3",
+      "label_hi": "3. रक्षा सूत्र एवं प्रियवादी (श्लोक 7–8)",
+      "label_en": "3. Protection Matrix & Truth Speakers",
+      "color": "#059669",
+      "children": [
+        {
+          "id": "san7-b3a",
+          "label_hi": "सत्य से धर्म, अभ्यास (योग) से विद्या, स्वच्छता (मृजा) से रूप, उत्तम आचरण (वृत्त) से कुल की रक्षा!",
+          "label_en": "Truth guards Dharma, Practice guards Knowledge, Cleanliness guards Beauty, Conduct guards Family"
+        },
+        {
+          "id": "san7-b3b",
+          "label_hi": "सुलभ: मीठा बोलने वाले (सततं प्रियवादिनः) | दुर्लभ: अप्रिय पर हितकारी (अप्रियस्य च पथ्यस्य) वक्ता व श्रोता",
+          "label_en": "Easy: flatterers | Rare: speakers & listeners of unpleasant yet beneficial truth"
+        }
+      ]
+    },
+    {
+      "id": "san7-b4",
+      "label_hi": "4. नारी सम्मान व 4 नाशक गुण (श्लोक 9–10)",
+      "label_en": "4. Honouring Women & Virtue Triumphs",
+      "color": "#7C3AED",
+      "children": [
+        {
+          "id": "san7-b4a",
+          "label_hi": "स्त्रियाँ घर की लक्ष्मी (गृहदीप्तयः) व महाभागा हैं — इसलिए वे विशेष रूप से रक्षणीय हैं",
+          "label_en": "Women are lamps/fortunes of the home — deeply worthy of honor & protection"
+        },
+        {
+          "id": "san7-b4b",
+          "label_hi": "विनय अपयश (अकीर्ति) को, पराक्रम अनर्थ को, क्षमा क्रोध को, उत्तम आचार अलक्षण को नष्ट करता है",
+          "label_en": "Humility destroys ill-fame, valour calamity, forgiveness anger, good conduct ill-signs"
+        }
+      ]
+    }
+  ]
+}$json$::jsonb,
+  $json$[
+  {
+    "id": "san7-sec1",
+    "order": 1,
+    "heading_hi": "1. पण्डित कौन और मूढ़ कौन? + श्लोक 1–3 का पदच्छेद, अन्वय व भावार्थ",
+    "heading_en": "1. Who is a True Pandita vs a Fool? (Verses 1–3 Decoded)",
+    "analogy_hi": "आजकल किसी के पास बड़ी डिग्री हो तो लोग उसे पण्डित मान लेते हैं, लेकिन **महात्मा विदुर** ने हज़ारों वर्ष पहले धृतराष्ट्र से बिल्कुल साफ कह दिया: *\"पण्डित वह नहीं जो केवल किताबें रटे, बल्कि पण्डित वह है जो सुख-दुःख और डर में न घबराए!\"* और हाँ, आज भी कोई बिन बुलाए चला आए या बिना पूछे बड़-बड़ करने लगे तो समझ जाइए — विदुरजी ने उसे **मूढ़चेता नराधम** कहा है!",
+    "analogy_en": "Long before modern personality tests, wise Minister **Vidura** gave Dhritarashtra razor-sharp criteria: a **Pandita** stays steady under pressure, whereas a **Mudhacheta (fool)** barges in uninvited and trusts the untrustworthy!",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "विदुरनीति के प्रमुख 4-तत्त्व और संख्या-सूत्र (100% बोर्ड स्कोरर)",
+      "title_en": "Key Ethical Sets & Numbers in Nitishlokah",
+      "headers_hi": [
+        "विषय",
+        "संख्या",
+        "सटीक संस्कृत तत्व"
+      ],
+      "headers_en": [
+        "Topic",
+        "Count",
+        "Exact Sanskrit Elements"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "नरक के द्वार (आत्मनाशक)",
+            "3 (त्रिविधम्)",
+            "कामः (वासना), क्रोधः (गुस्सा), लोभः (लालच)"
+          ],
+          "cells_en": [
+            "Gates to Hell (Ruin)",
+            "3",
+            "Kama (Lust), Krodha (Anger), Lobha (Greed)"
+          ]
+        },
+        {
+          "cells_hi": [
+            "मूढ़चेता नराधम के लक्षण",
+            "3",
+            "अनाहूतः प्रविशति, अपृष्टो बहु भाषते, अविश्वस्ते विश्वसिति"
+          ],
+          "cells_en": [
+            "Traits of a Fool",
+            "3",
+            "Enters uninvited, talks unasked, trusts unreliables"
+          ]
+        },
+        {
+          "cells_hi": [
+            "भूति (उन्नति) चाहने वाले त्याज्य दोष",
+            "6 (षड् दोषाः)",
+            "निद्रा, तन्द्रा, भयं, क्रोधः, आलस्यं, दीर्घसूत्रता"
+          ],
+          "cells_en": [
+            "Faults to Abandon for Success",
+            "6",
+            "Sleep, drowsiness, fear, anger, laziness, procrastination"
+          ]
+        },
+        {
+          "cells_hi": [
+            "धर्म, विद्या, रूप, कुल रक्षा साधन",
+            "4",
+            "सत्येन (धर्म), योगेन (विद्या), मृजया (रूप), वृत्तेन (कुल)"
+          ],
+          "cells_en": [
+            "4 Protectors",
+            "4",
+            "Satya (Dharma), Yoga/Practice (Vidya), Cleanliness (Beauty), Conduct (Family)"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### श्लोक 1–3 (मूल संस्कृत, पदच्छेद एवं सरल अर्थ)\n- **श्लोक 1:** *यस्य कृत्यं न विघ्नन्ति शीतमुष्णं भयं रतिः। समृद्धिरसमृद्धिर्वा स वै पण्डित उच्यते।।*\n  - **पदच्छेद:** यस्य कृत्यम् न विघ्नन्ति **शीतम् + उष्णम्** भयम् रतिः। **समृद्धिः + असमृद्धिः + वा** सः वै पण्डितः उच्यते।\n  - **भावार्थ:** जिसके काम को सर्दी, गर्मी, भय, अनुराग (प्रेम), सम्पन्नता या विपन्नता बाधा नहीं डालते — वही सच्चा **पण्डित (ज्ञानी)** कहलाता है।\n- **श्लोक 2:** *तत्त्वज्ञः सर्वभूतानां योगज्ञः सर्वकर्मणाम्। उपायज्ञो मनुष्याणां नरः पण्डित उच्यते।।*\n  - **भावार्थ:** सभी जीवों के रहस्य को जानने वाला (**तत्त्वज्ञः**), सब कर्मों के कौशल को जानने वाला (**योगज्ञः**) और मनुष्यों में उपाय जानने वाला (**उपायज्ञः**) नर पण्डित कहा जाता है।\n- **श्लोक 3 (मूढ़चेता नराधम):** *अनाहूतः प्रविशति अपृष्टो बहु भाषते। अविश्वस्ते विश्वसिति मूढचेता नराधमः।।*\n  - **पदच्छेद:** **अनाहूतः** (बिना बुलाए) प्रविशति, **अपृष्टः** (बिना पूछे) बहु भाषते, **अविश्वस्ते** (अविश्वसनीय पर) विश्वसिति — सः मूढचेता नराधमः (मूर्ख हृदय वाला नीच व्यक्ति) है।",
+    "concept_md_en": "### Verses 1–3 Summary\n- **True Pandita (V. 1–2):** One whose duty is never derailed by cold, heat, fear, attachment, wealth, or poverty; one who knows truth (*tattvajna*), skill in action (*yogajna*), and practical remedy (*upayajna*).\n- **Foolish Lowest Person (V. 3):** *Anahutah pravishati* (enters uninvited), *aprishto bahu bhashate* (blabbers unasked), and *avishvaste vishvasiti* (trusts the untrustworthy).",
+    "exam_tip_hi": "श्लोक 3 से हर साल प्रश्न आता है: **\"बिना बुलाए कौन आता है?\"** या **\"मूर्ख हृदय वाले नीच व्यक्ति कौन हैं?\"** → उत्तर: **मूढचेता नराधमः**!",
+    "exam_tip_en": "Key phrase from V. 3: **Anahutah pravishati** (uninvited guest) + **Aprishto bahu bhashate** = **Mudhacheta naradhamah**!",
+    "glossary_terms": [
+      {
+        "term_hi": "अनाहूतः (अ-ना-हू-तः)",
+        "term_en": "Anahutah",
+        "pronunciation_hi": "अनाहूतः",
+        "definition_hi": "बिना बुलाए हुए (न + आहूतः, नञ् तत्पुरुष)।",
+        "definition_en": "Uninvited / not summoned."
+      },
+      {
+        "term_hi": "अपृष्टः (अ-पृ-ष्टः)",
+        "term_en": "Aprishtah",
+        "pronunciation_hi": "अपृष्टः",
+        "definition_hi": "बिना पूछे हुए (मूर्ख का लक्षण)।",
+        "definition_en": "Unasked / without being questioned."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "नीतिश्लोक के अनुसार नरक के तीन द्वार कौन-कौन से हैं?",
+      "q_en": "What are the three gateways to hell according to Viduraniti?",
+      "answer_hi": "**काम, क्रोध और लोभ** (*त्रिविधं नरकस्येदं द्वारं नाशनमात्मनः*)।",
+      "answer_en": "**Kama (Lust), Krodha (Anger), and Lobha (Greed)**."
+    }
+  },
+  {
+    "id": "san7-sec2",
+    "order": 2,
+    "heading_hi": "2. नरक के 3 द्वार, उन्नति में बाधक 6 दोष और 4 रक्षा-सूत्र (श्लोक 4–7)",
+    "heading_en": "2. Three Hell-Gates, Six Faults of Progress & Four Protections (V. 4–7)",
+    "analogy_hi": "आप कक्षा 10 के छात्र हैं और परीक्षा में टॉप (**भूति / ऐश्वर्य / उन्नति**) पाना चाहते हैं! श्लोक 6 विद्यार्थियों के लिए गोल्डन टाइमटेबल है: विदुर कहते हैं यदि जीवन में तरक्की चाहते हो, तो **ये 6 दुश्मन आज ही छोड़ दो — ज़्यादा सोना (निद्रा), आलस भरी ऊँघ (तन्द्रा), डर (भय), गुस्सा (क्रोध), सुस्ती (आलस्य) और कल पर टालना (दीर्घसूत्रता)!**",
+    "analogy_en": "Verse 6 reads like a personal coaching manual for Class 10 board toppers: anyone seeking true progress (*bhuti*) must give up **6 habits** — excessive sleep, drowsiness, fear, anger, laziness, and procrastination (*dirghasutrata*)!",
+    "visual_diagram": {
+      "type": "FLOWCHART",
+      "title_hi": "श्लोक 7: किस चीज़ की रक्षा किससे होती है? (अति-महत्वपूर्ण 4 जोड़े)",
+      "title_en": "Verse 7 Protection Chart: What Guards Dharma, Vidya, Rupa & Kula?",
+      "direction": "LR",
+      "steps": [
+        {
+          "id": "n-1",
+          "label_hi": "सत्येन → धर्मः",
+          "label_en": "Truth -> Dharma",
+          "detail_hi": "सत्य बोलने से धर्म की रक्षा होती है",
+          "detail_en": "Truth protects Dharma",
+          "accent": "indigo"
+        },
+        {
+          "id": "n-2",
+          "label_hi": "योगेन → विद्या",
+          "label_en": "Practice -> Vidya",
+          "detail_hi": "निरंतर अभ्यास (योग) से विद्या सुरक्षित रहती है",
+          "detail_en": "Constant practice guards knowledge",
+          "accent": "emerald"
+        },
+        {
+          "id": "n-3",
+          "label_hi": "मृजया → रूपम्",
+          "label_en": "Cleanliness -> Beauty",
+          "detail_hi": "उबटन/स्वच्छता (मृजा) से रूप की रक्षा होती है",
+          "detail_en": "Cleanliness preserves form/beauty",
+          "accent": "amber"
+        },
+        {
+          "id": "n-4",
+          "label_hi": "वृत्तेन → कुलम्",
+          "label_en": "Character -> Family",
+          "detail_hi": "सदाचार (अच्छे आचरण) से कुल की रक्षा होती है",
+          "detail_en": "Good conduct protects family honour",
+          "accent": "slate"
+        }
+      ],
+      "edges": [
+        {
+          "from": "n-1",
+          "to": "n-2",
+          "label_hi": "नैतिक",
+          "label_en": "Ethics"
+        },
+        {
+          "from": "n-2",
+          "to": "n-3",
+          "label_hi": "साधना",
+          "label_en": "Discipline"
+        },
+        {
+          "from": "n-3",
+          "to": "n-4",
+          "label_hi": "चरित्र",
+          "label_en": "Conduct"
+        }
+      ]
+    },
+    "concept_md_hi": "### श्लोक 4–7 (सस्वर पाठ व अर्थ)\n- **श्लोक 4:** *एको धर्मः परं श्रेयः क्षमैका शान्तिरुत्तमा। विद्यैका परमा तृप्तिः अहिंसैका सुखावहा।।*\n  - **अर्थ:** केवल **धर्म** ही सबसे कल्याणकारी है, केवल **क्षमा** उत्तम शान्ति है, **विद्या** परम संतोष देने वाली है, और **अहिंसा** ही सच्चा सुख देने वाली है।\n- **श्लोक 5 (नरक के 3 द्वार):** *त्रिविधं नरकस्येदं द्वारं नाशनमात्मनः। कामः क्रोधस्तथा लोभस्तस्मादेतत्त्रयं त्यजेत्।।*\n  - **अर्थ:** **काम, क्रोध और लोभ** — ये आत्मा का नाश करने वाले नरक के तीन द्वार हैं, अतः इन तीनों को त्याग देना चाहिए।\n- **श्लोक 6 (त्याज्य 6 दोष):** *षड् दोषाः पुरुषेणेह हातव्या भूतिमिच्छता। निद्रा तन्द्रा भयं क्रोध आलस्यं दीर्घसूत्रता।।*\n  - **अर्थ:** इस लोक में उन्नति/ऐश्वर्य (**भूतिम्**) चाहने वाले पुरुष को **निद्रा (अधिक सोना), तन्द्रा (ऊँघना), भय, क्रोध, आलस्य और दीर्घसूत्रता (काम को कल पर टालना)** — ये 6 दोष छोड़ देने चाहिए।\n- **श्लोक 7 (रक्षा के 4 नियम):** *सत्येन रक्ष्यते धर्मो विद्या योगेन रक्ष्यते। मृजया रक्ष्यते रूपं कुलं वृत्तेन रक्ष्यते।।*\n  - **अर्थ:** **सत्य से धर्म**, **योग (निरंतर अभ्यास) से विद्या**, **मृजा (स्वच्छता/शृंगार) से रूप**, तथा **वृत्त (सदाचार/उत्तम आचरण) से कुल** की रक्षा होती है।",
+    "concept_md_en": "### Key Verses 4–7 Decoded\n- **4 Supreme Qualities (V. 4):** Dharma = supreme good; Forgiveness = best peace; Knowledge = highest contentment; Ahimsa = brings true happiness.\n- **3 Doors of Hell (V. 5):** Lust (*Kama*), Anger (*Krodha*), and Greed (*Lobha*).\n- **6 Flaws to Abandon (V. 6):** *Nidra, Tandra, Bhaya, Krodha, Alasya, Dirghasutrata*.\n- **4 Protectors (V. 7):** *Satyena* -> Dharma, *Yogena* -> Vidya, *Mrijaya* -> Beauty, *Vrittena* -> Family lineage.",
+    "exam_tip_hi": "बहुत बार पूछा गया MCQ: **(1) कुल की रक्षा किससे होती है?** → **वृत्तेन (आचरण से)**! **(2) विद्या की रक्षा किससे?** → **योगेन (अभ्यास से)**! **(3) रूप की रक्षा?** → **मृजया (स्वच्छता से)**!",
+    "exam_tip_en": "Never mix these 4 protections: **Vidya <- Yoga** | **Dharma <- Satya** | **Rupa <- Mrija** | **Kula <- Vritta**!",
+    "glossary_terms": [
+      {
+        "term_hi": "दीर्घसूत्रता (दी-र्घ-सू-त्र-ता)",
+        "term_en": "Dirghasutrata",
+        "pronunciation_hi": "दीर्घसूत्रता",
+        "definition_hi": "काम को देर से करना या कल पर टालने की आदत।",
+        "definition_en": "Procrastination / delaying tasks."
+      },
+      {
+        "term_hi": "मृजया (मृ-ज-या)",
+        "term_en": "Mrijaya",
+        "pronunciation_hi": "मृजया",
+        "definition_hi": "स्वच्छता / उबटन / साफ-सफाई से (\"मृजा\" तृतीया एकवचन)।",
+        "definition_en": "Through cleanliness / careful grooming."
+      },
+      {
+        "term_hi": "वृत्तेन (वृ-त्ते-न)",
+        "term_en": "Vrittena",
+        "pronunciation_hi": "वृत्तेन",
+        "definition_hi": "उत्तम चरित्र या सदाचरण के द्वारा (न कि पैसे से)।",
+        "definition_en": "By good moral conduct / character."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "श्लोक 7 के अनुसार कुल और विद्या की रक्षा क्रमशः किससे होती है?",
+      "q_en": "According to Verse 7, what protects family honor (Kula) and knowledge (Vidya)?",
+      "answer_hi": "कुल की रक्षा **वृत्त (सदाचरण)** से और विद्या की रक्षा **योग (अभ्यास)** से होती है।",
+      "answer_en": "Family honor is protected by **good conduct (Vrittena)** and knowledge by **steady practice (Yogena)**."
+    }
+  },
+  {
+    "id": "san7-sec3",
+    "order": 3,
+    "heading_hi": "3. सुलभ बनाम दुर्लभ सत्य, स्त्रियों का गौरव और 4 दोष-नाशक गुण (श्लोक 8–10)",
+    "heading_en": "3. Rare Truth-Tellers, Honouring Women & Virtue Triumphs (V. 8–10)",
+    "analogy_hi": "क्या आपके आस-पास ऐसे दोस्त हैं जो आपकी हर गलत बात में भी हाँ-में-हाँ मिलाएँ? विदुर जी कहते हैं — *मीठा बोलने वाले चापलूस (**सुलभाः**) तो हर जगह मिल जाते हैं, पर जो आपके भले के लिए कड़वा पर सच्चा रास्ता दिखाए (**अप्रियस्य च पथ्यस्य वक्ता श्रोता च दुर्लभः**), ऐसा सच्चा मित्र और श्रोता बहुत दुर्लभ होता है!*",
+    "analogy_en": "Flatterers are everywhere (*Sulabhah*), says Vidura, but both a speaker and a listener of **unpleasant yet wholesome truth** (*apriyasya cha pathyasya*) are exceedingly rare (*durlabhah*)!",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "श्लोक 10: कौन-सा गुण किस बुराई को समाप्त (हन्ति) करता है?",
+      "title_en": "Verse 10: Which Virtue Destroys Which Negativity?",
+      "headers_hi": [
+        "सद्गुण (संस्कृत पद)",
+        "किसको नष्ट करता है (हन्ति)?",
+        "सरल अर्थ"
+      ],
+      "headers_en": [
+        "Virtue",
+        "What It Destroys",
+        "Meaning"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "विनयः (नम्रता)",
+            "अकीर्तिम् (अपयश को)",
+            "विनम्रता बदनामी/अपयश को मिटा देती है"
+          ],
+          "cells_en": [
+            "Vinayah (Humility)",
+            "Akirtim (Ill-fame)",
+            "Humility overcomes disgrace"
+          ]
+        },
+        {
+          "cells_hi": [
+            "पराक्रमः (साहस)",
+            "अनर्थम् (संकट को)",
+            "पुरुषार्थ व पराक्रम अनर्थ का नाश करता है"
+          ],
+          "cells_en": [
+            "Parakramah (Valour)",
+            "Anartham (Calamity)",
+            "Courage overcomes misfortune"
+          ]
+        },
+        {
+          "cells_hi": [
+            "क्षमा (माफ़ी)",
+            "क्रोधम् (गुस्से को)",
+            "क्षमाशीलता हमेशा क्रोध को शांत करती है"
+          ],
+          "cells_en": [
+            "Kshama (Forgiveness)",
+            "Krodham (Anger)",
+            "Forgiveness conquers wrath"
+          ]
+        },
+        {
+          "cells_hi": [
+            "आचारः (सदाचार)",
+            "अलक्षणम् (कुरीति/बुरे लक्षण)",
+            "सदाचार सभी बुरे लक्षणों को समाप्त करता है"
+          ],
+          "cells_en": [
+            "Acharah (Good Conduct)",
+            "Alakshanam (Bad signs)",
+            "Virtuous behavior removes ill traits"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### श्लोक 8, 9 एवं 10 (भावार्थ एवं परीक्षा तथ्य)\n- **श्लोक 8 (प्रियवादी बनाम पथ्यवादी):** *सुलभाः पुरुषा राजन् सततं प्रियवादिनः। अप्रियस्य च पथ्यस्य वक्ता श्रोता च दुर्लभः।।*\n  - **भावार्थ:** हे राजन् (धृतराष्ट्र)! सदा मीठा बोलने वाले पुरुष आसानी से मिल जाते हैं, किन्तु अप्रिय लगने वाले फिर भी कल्याणकारी (सच्चे) वचन बोलने वाला और उसे सुनने वाला दोनों ही दुर्लभ हैं।\n- **श्लोक 9 (नारी-गौरव):** *पूजनीया महाभागाः पुण्याश्च गृहदीप्तयः। स्त्रियः श्रियो गृहस्योक्तास्तस्माद्रक्ष्या विशेषतः।।*\n  - **भावार्थ:** स्त्रियाँ आदरणीय (पूजनीया), महाभाग्यशालिनी, पुण्यस्वरूपा, **घर की ज्योति (गृहदीप्तयः)** और **घर की लक्ष्मी (गृहस्य श्रियः)** कही गई हैं, इसलिए उनकी विशेष रूप से रक्षा व सम्मान किया जाना चाहिए।\n- **श्लोक 10 (आचार परमो धर्मः):** *आकृतिं (अकीर्तिं) विनयो हन्ति हन्त्यनर्थं पराक्रमः। हन्ति नित्यं क्षमा क्रोधमाचारो हन्त्यलक्षणम्।।*\n  - **भावार्थ:** विनय अपयश (अकीर्ति) को मारता है, पराक्रम अनर्थ को नष्ट करता है, क्षमा सदा क्रोध का नाश करती है और उत्तम आचार बुरे लक्षणों (अलक्षण) को समाप्त करता है।",
+    "concept_md_en": "### Final Verses (8–10)\n- **Verse 8:** Sweet-talkers are easy to find; speakers and listeners of hard, beneficial truth (*pathyasya*) are rare.\n- **Verse 9:** Women are called *Grihadiptayah* (lamps of the home) and *Shriyah* (goddesses of domestic prosperity) — therefore specially worthy of reverence and protection.\n- **Verse 10:** *Vinaya* destroys disgrace, *Parakrama* calamity, *Kshama* anger, and *Achara* ill-omen/bad traits.",
+    "exam_tip_hi": "बोर्ड में बहुत पूछा जाता है: **घर की लक्ष्मी (श्रियः)** और **गृहदीप्तयः** किन्हें कहा गया है? → **स्त्रियों (स्त्रियः)** को! और **विनयः किं हन्ति?** → **अकीर्तिम् (अपयश)**!",
+    "exam_tip_en": "Twin board hits: *Grihadiptayah* = **Women (Striyah)**; *Vinaya* destroys **Akirti (ill-fame)**!",
+    "glossary_terms": [
+      {
+        "term_hi": "गृहदीप्तयः (गृ-ह-दी-प्त-यः)",
+        "term_en": "Grihadiptayah",
+        "pronunciation_hi": "गृहदीप्तयः",
+        "definition_hi": "घर को प्रकाशित करने वाली ज्योति (स्त्रियाँ)।",
+        "definition_en": "Illuminating lamps of the household."
+      },
+      {
+        "term_hi": "पथ्यस्य (प-थ्य-स्य)",
+        "term_en": "Pathyasya",
+        "pronunciation_hi": "पथ्यस्य",
+        "definition_hi": "कल्याणकारी / हितकर (सच्चा उपदेश)।",
+        "definition_en": "Wholesome, truly beneficial (advice)."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "श्लोक 10 के अनुसार \"क्षमा\" और \"आचार\" क्रमशः किनको नष्ट करते हैं?",
+      "q_en": "According to Verse 10, what do Forgiveness (Kshama) and Conduct (Achara) destroy?",
+      "answer_hi": "क्षमा **क्रोध** को तथा आचार **अलक्षण (बुरे लक्षण)** को नष्ट करता है।",
+      "answer_en": "**Kshama** destroys **anger (Krodha)**, and **Achara** destroys **bad traits (Alakshana)**."
+    }
+  },
+  {
+    "id": "san7-sec4",
+    "order": 4,
+    "heading_hi": "4. विदुरनीति व्याकरण, संधि-समास व बिहार बोर्ड के 2M / 5M उत्तर",
+    "heading_en": "4. Viduraniti Grammar & Full-Mark BSEB Subjective Prep",
+    "analogy_hi": "नीतिश्लोकाः के 10 में से कम-से-कम 2–3 MCQ और 1–2 लघु प्रश्न हर वर्ष बोर्ड पेपर में पक्के रहते हैं। खास बात यह है कि ये नीतियाँ जीवन भर मार्गदर्शन भी करती हैं!",
+    "analogy_en": "Expect 3–5 marks straight from Nitishlokah every year — pairing textbook quotes with clean Hindi explanations secures effortless marks.",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "नीतिश्लोकाः के प्रमुख संधि, समास एवं धातु रूप",
+      "title_en": "High-Yield Grammar from Nitishlokah",
+      "headers_hi": [
+        "पद",
+        "विच्छेद / विग्रह",
+        "व्याकरण तथ्य"
+      ],
+      "headers_en": [
+        "Word",
+        "Split / Dissolve",
+        "Grammar Fact"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "अनाहूतः / अपृष्टः / अनर्थः",
+            "न आहूतः / न पृष्टः / न अर्थः",
+            "नञ् तत्पुरुष समास (\"न\" अर्थ में)"
+          ],
+          "cells_en": [
+            "Anahutah / Anarthah",
+            "Na ahutah / Na arthah",
+            "Nan-Tatpurusha Samasa"
+          ]
+        },
+        {
+          "cells_hi": [
+            "नरकस्येदम्",
+            "नरकस्य + इदम्",
+            "गुण स्वर संधि (अ + इ = ए)"
+          ],
+          "cells_en": [
+            "Narakasyedam",
+            "Narakasya + idam",
+            "Guna Svara Sandhi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "हन्त्यनर्थम्",
+            "हन्ति + अनर्थम्",
+            "यण् स्वर संधि (इ का य्)"
+          ],
+          "cells_en": [
+            "Hantyanartham",
+            "Hanti + anartham",
+            "Yan Svara Sandhi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "विद्यैका / अहिंसैका",
+            "विद्या + एका / अहिंसा + एका",
+            "वृद्धि स्वर संधि (आ + ए = ऐ)"
+          ],
+          "cells_en": [
+            "Vidyaika / Ahimsaika",
+            "Vidya + eka / Ahimsa + eka",
+            "Vriddhi Svara Sandhi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "रक्ष्यते / उच्यते",
+            "रक्ष् / वच् + यक् + ते",
+            "कर्मवाच्य लट् लकार प्रथम पु. एकवचन"
+          ],
+          "cells_en": [
+            "Rakshyate / Uchyate",
+            "Passive Present",
+            "Karmavachya verbs"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### बिहार बोर्ड 2-अंकीय मॉडल उत्तर\n- **प्रश्न: नीतिश्लोकाः पाठ में मूढ़चेता नराधम किसे कहा गया है?**\n  - **उत्तर:** महात्मा विदुर के अनुसार जो व्यक्ति **बिना बुलाए अंदर प्रवेश करता है** (*अनाहूतः प्रविशति*), **बिना पूछे बहुत बोलता है** (*अपृष्टो बहु भाषते*), और **अविश्वसनीय व्यक्ति पर विश्वास करता है** (*अविश्वस्ते विश्वसिति*), वही मूढ़चेता नराधम (मूर्ख व नीच व्यक्ति) कहलाता है।",
+    "concept_md_en": "### Subjective Tip\n- Always include the exact trio when answering on either *Mudhacheta* (3 signs), *Naraka* (3 gates), or *6 doshas* (*Nidra, Tandra, Bhaya, Krodha, Alasya, Dirghasutrata*).",
+    "exam_tip_hi": "ध्यान दें: पाठ में **धृतराष्ट्र** प्रश्न पूछते हैं और **महात्मा विदुर** उत्तर देते हैं — यह अंश **महाभारत के उद्योगपर्व (विदुरनीति)** से संकलित है!",
+    "exam_tip_en": "Interlocutors: Questioner = **King Dhritarashtra**, Speaker = **Mahatma Vidura**, Source = **Mahabharata Udyogaparva (Viduraniti)**.",
+    "glossary_terms": [
+      {
+        "term_hi": "भूतिम् (भू-ति-म्)",
+        "term_en": "Bhutim",
+        "pronunciation_hi": "भूतिम्",
+        "definition_hi": "उन्नति, कल्याण या ऐश्वर्य को (भूतिमिच्छता = उन्नति चाहने वाले द्वारा)।",
+        "definition_en": "Prosperity, growth, wellbeing."
+      },
+      {
+        "term_hi": "तत्त्वज्ञः (त-त्त्व-ज्ञः)",
+        "term_en": "Tattvajnah",
+        "pronunciation_hi": "तत्त्वज्ञः",
+        "definition_hi": "सत्य या मूल रहस्य को जानने वाला।",
+        "definition_en": "Knower of essential truth."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "विदुरनीति किस ग्रन्थ का अंश है और यह किसके-किसके बीच का संवाद है?",
+      "q_en": "Which epic contains Viduraniti, and between whom does the dialogue occur?",
+      "answer_hi": "यह **महाभारत के उद्योगपर्व** का अंश है, तथा **धृतराष्ट्र और महात्मा विदुर** के बीच प्रश्नोत्तर रूप संवाद है।",
+      "answer_en": "From **Mahabharata (Udyogaparva)**; dialogue between **Dhritarashtra and Vidura**."
+    }
+  }
+]$json$::jsonb,
+  $json${
+  "important_formulas": [],
+  "key_dates_or_facts": [
+    {
+      "tag": "ग्रन्थ व प्रवक्ता",
+      "fact_hi": "स्रोत: महाभारत (उद्योगपर्व — विदुरनीति) | प्रवक्ता: महात्मा विदुर (धृतराष्ट्र के प्रति)।",
+      "fact_en": "Mahabharata Udyogaparva (Viduraniti); Vidura to Dhritarashtra."
+    },
+    {
+      "tag": "नरक के 3 द्वार",
+      "fact_hi": "काम, क्रोध और लोभ — आत्मनाशक नरक के तीन द्वार हैं।",
+      "fact_en": "Lust, Anger, Greed — 3 gates of ruin."
+    },
+    {
+      "tag": "त्याज्य 6 दोष",
+      "fact_hi": "निद्रा, तन्द्रा, भय, क्रोध, आलस्य और दीर्घसूत्रता।",
+      "fact_en": "Sleep, drowsiness, fear, anger, laziness, procrastination."
+    },
+    {
+      "tag": "4 रक्षा नियम",
+      "fact_hi": "सत्य से धर्म, योग से विद्या, मृजा से रूप, वृत्त (आचरण) से कुल की रक्षा।",
+      "fact_en": "Satya-Dharma, Yoga-Vidya, Mrija-Rupa, Vritta-Kula."
+    },
+    {
+      "tag": "मूढ़चेता लक्षण",
+      "fact_hi": "अनाहूत प्रविशति, अपृष्टो बहु भाषते, अविश्वस्ते विश्वसिति।",
+      "fact_en": "Enters uninvited, speaks unasked, trusts unreliables."
+    },
+    {
+      "tag": "स्त्रियों का गौरव",
+      "fact_hi": "स्त्रियाँ \"गृहदीप्तयः\" व \"गृहस्य श्रियः\" हैं अतः विशेष रक्षणीय हैं।",
+      "fact_en": "Women are lamps and fortunes of the household."
+    }
+  ],
+  "common_bseb_mistakes": [
+    {
+      "mistake_hi": "\"योगेन रक्ष्यते विद्या\" और \"वृत्तेन रक्ष्यते कुलम्\" को उलटा कर देना।",
+      "mistake_en": "Swapping Yoga (practice) and Vritta (conduct).",
+      "fix_hi": "अभ्यास (**योगेन**) से **विद्या**; अच्छे आचरण (**वृत्तेन**) से **कुल (परिवार)** की रक्षा होती है!",
+      "fix_en": "Practice (*Yogena*) guards Knowledge; Conduct (*Vrittena*) guards Family."
+    },
+    {
+      "mistake_hi": "नीतिश्लोकाः का स्रोत \"रामायण\" या \"पञ्चतन्त्र\" लिख देना।",
+      "mistake_en": "Writing Ramayana instead of Mahabharata for Nitishlokah.",
+      "fix_hi": "विदुर **महाभारत** में थे (उद्योगपर्व) — अतः नीतिश्लोकाः का स्रोत **महाभारत** है!",
+      "fix_en": "Vidura belongs to the **Mahabharata (Udyogaparva)**."
+    }
+  ],
+  "high_yield_pyq_topics": [
+    {
+      "topic_hi": "उन्नति चाहने वाले द्वारा त्याज्य 6 दोष व नरक के 3 द्वार",
+      "topic_en": "6 Faults to Abandon & 3 Gates to Hell",
+      "years": [
+        "2021",
+        "2023",
+        "2024"
+      ],
+      "expected_marks": 2
+    },
+    {
+      "topic_hi": "मूढ़चेता नराधम के 3 लक्षण व पण्डित लक्षण",
+      "topic_en": "Traits of a Fool vs True Scholar",
+      "years": [
+        "2020",
+        "2022",
+        "2024"
+      ],
+      "expected_marks": 2
+    }
+  ]
+}$json$::jsonb,
+  $json${"hindi_reviewed":true,"english_reviewed":true,"visuals_count":4,"analogy_count":4,"bseb_pyq_mapped":true,"syllabus_year":"2026-27"}$json$::jsonb,
+  'PUBLISHED',
+  1
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  mindmap_json        = EXCLUDED.mindmap_json,
+  sections_json       = EXCLUDED.sections_json,
+  board_capsule_json  = EXCLUDED.board_capsule_json,
+  quality_checks_json = EXCLUDED.quality_checks_json,
+  status              = EXCLUDED.status,
+  version             = EXCLUDED.version;
+
+INSERT INTO public.lesson_plans (
+  chapter_id, duration_periods, objectives_hi, objectives_en,
+  teaching_steps_json, blackboard_points_json, classroom_activities_json, homework_json, common_student_misconceptions_json
+) VALUES (
+  'bseb-10-san-ch7',
+  2,
+  'छात्र विदुरनीति के श्लोकों का उच्चारण कर पण्डित व मूढ़ के अंतर, 6 त्याज्य दोष, 3 द्वार और 4 रक्षा सूत्रों को जीवन में अपनाने हेतु प्रेरित होंगे।',
+  'Students will recite Viduraniti verses, contrast Pandita vs fool, and remember the 3-6-4 ethical matrices.',
+  $json$[
+  {
+    "period_no": 1,
+    "duration_mins": 40,
+    "phase_hi": "धृतराष्ट्र-विदुर प्रसंग, पण्डित बनाम मूढ़चेता और नरक के 3 द्वार",
+    "phase_en": "Context of Viduraniti, Pandita vs Fool & 3 Hell-Gates",
+    "teacher_action_hi": "महाभारत युद्ध से पूर्व चिंतित धृतराष्ट्र को विदुर की सलाह से पाठ शुरू करें। श्लोक 1, 3 व 5 का सस्वर पाठ कराकर \"अनाहूतः\", \"अपृष्टः\" व \"काम-क्रोध-लोभ\" बोर्ड पर लिखें।",
+    "teacher_action_en": "Set the Mahabharata context, chant Verses 1, 3 & 5, and write the 3 traits of a fool and 3 gates of ruin.",
+    "student_check_hi": "छात्रों से पूछें: \"मूढ़चेता के कौन-से तीन काम श्लोक में बताए गए?\"",
+    "student_check_en": "Ask students to name all 3 habits of a fool from Verse 3."
+  },
+  {
+    "period_no": 2,
+    "duration_mins": 40,
+    "phase_hi": "विद्यार्थी जीवन के 6 त्याज्य दोष, श्लोक 7 रक्षा सूत्र और नारी-सम्मान",
+    "phase_en": "6 Student Faults, Verse 7 Protection Table & Verse 9",
+    "teacher_action_hi": "श्लोक 6 के 6 दोषों (निद्रा, तन्द्रा, भय, क्रोध, आलस्य, दीर्घसूत्रता) पर छात्रों से आत्म-मूल्यांकन कराएँ कि वे कौन-सा दोष आज छोड़ेंगे। श्लोक 7 के चारों जोड़े रटवाएँ नहीं, समझाकर मिलवाएँ।",
+    "teacher_action_en": "Use Verse 6 as a self-reflection check on procrastination and sleep, and practice matching the 4 protections in Verse 7.",
+    "student_check_hi": "श्लोक 7 की खाली जगह भरवाएँ: \"_____ रक्ष्यते रूपं, कुलं _____ रक्ष्यते\"।",
+    "student_check_en": "Quick fill-in check: Mrija -> Rupa, Vritta -> Kula."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "heading_hi": "ब्लैकबोर्ड विदुरनीति शॉर्टकट",
+    "heading_en": "Blackboard Viduraniti Quick Box",
+    "points_hi": [
+      "स्रोत: महाभारत (उद्योगपर्व, विदुरनीति) | प्रवक्ता: महात्मा विदुर (धृतराष्ट्र के प्रति)",
+      "नरक के 3 द्वार: काम, क्रोध, लोभ | मूढ़चेता: अनाहूतः, अपृष्टो बहु भाषते, अविश्वस्ते विश्वसिति",
+      "त्याज्य 6 दोष: निद्रा, तन्द्रा, भय, क्रोध, आलस्य, दीर्घसूत्रता",
+      "4 रक्षा: सत्य → धर्म | योग (अभ्यास) → विद्या | मृजा → रूप | वृत्त (सदाचार) → कुल"
+    ],
+    "points_en": [
+      "Source: Mahabharata Udyogaparva | Vidura -> Dhritarashtra",
+      "3 Gates: Kama, Krodha, Lobha | 6 Faults: Nidra, Tandra, Bhaya, Krodha, Alasya, Dirghasutrata",
+      "4 Protectors: Satya-Dharma, Yoga-Vidya, Mrija-Rupa, Vritta-Kula"
+    ]
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "title_hi": "मैं कौन-सा एक दोष छोड़ूँगा? (कक्षा संकल्प एवं जोड़ी मिलान)",
+    "title_en": "Self-Audit on the 6 Faults + Verse 7 Matching",
+    "materials_hi": "केवल श्यामपट्ट और छात्र अभ्यास पुस्तिका",
+    "materials_en": "Chalkboard and student notebooks",
+    "steps_hi": "प्रत्येक छात्र 6 दोषों में से अपनी एक कमजोरी पहचानकर सुधार का उपाय बोले और अपने सहपाठी से श्लोक 7 के चारों जोड़े पूछे।",
+    "steps_en": "Students pick one personal habit to improve from the 6 faults and quiz partners on Verse 7."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "level": "FOUNDATION",
+    "task_hi": "श्लोक 6 (6 दोष) और श्लोक 7 (4 रक्षा नियम) को संस्कृत में लिखकर उनका हिंदी अर्थ लिखें।",
+    "task_en": "Write Verses 6 and 7 in Sanskrit along with their Hindi meanings."
+  },
+  {
+    "level": "BOARD",
+    "task_hi": "\"नरक के तीन द्वार\", \"मूढ़चेता के लक्षण\" और \"पण्डित किसे कहते हैं\" के 2-अंकीय उत्तर लिखें।",
+    "task_en": "Write 2-mark Hindi answers for the 3 hell-gates, fool traits, and Pandita."
+  },
+  {
+    "level": "CHALLENGE",
+    "task_hi": "श्लोक 8 के आधार पर बताएँ कि कड़वा पर हितकारी सत्य बोलने वाले और सुनने वाले दुर्लभ क्यों हैं? (5 वाक्य)",
+    "task_en": "Reflect in 5 sentences on why speakers and listeners of hard, helpful truth are rare."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "misconception_hi": "छात्र \"तन्द्रा\" और \"दीर्घसूत्रता\" को एक ही या अलग-अलग गलत अर्थों में लिख देते हैं।",
+    "misconception_en": "Students confuse Tandra with Dirghasutrata.",
+    "correction_hi": "**तन्द्रा** = ऊँघना / सुस्ती (drowsiness); **दीर्घसूत्रता** = काम को देर तक टालते रहना (procrastination)!",
+    "correction_en": "**Tandra** = drowsiness; **Dirghasutrata** = procrastination (putting off tasks)."
+  }
+]$json$::jsonb
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  duration_periods                   = EXCLUDED.duration_periods,
+  objectives_hi                      = EXCLUDED.objectives_hi,
+  objectives_en                      = EXCLUDED.objectives_en,
+  teaching_steps_json                = EXCLUDED.teaching_steps_json,
+  blackboard_points_json             = EXCLUDED.blackboard_points_json,
+  classroom_activities_json          = EXCLUDED.classroom_activities_json,
+  homework_json                      = EXCLUDED.homework_json,
+  common_student_misconceptions_json = EXCLUDED.common_student_misconceptions_json;
+
+INSERT INTO public.questions (
+  id, subject_id, chapter_id, topic_tag, bank_pool, question_type, difficulty_tier, exam_year_tag,
+  q_hi, q_en, options_json, correct_option, clue_hi, clue_en, explanation_hi, explanation_en,
+  model_answer_hi, model_answer_en, memory_cues_json, marking_scheme_json, visual_asset_json, is_published
+) VALUES
+  (
+    '10000008-0007-4000-8000-000000000001', 'bseb-10-sil-san', 'bseb-10-san-ch7', 'रक्षा सूत्र श्लोक 7', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', 'BSEB 2023',
+    'धर्म, विद्या, रूप और कुल — चारों की रक्षा क्रमशः किससे होती है?',
+    'What protects Dharma, Vidya, Rupa (beauty), and Kula (family)?',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "श्लोक 7 (\"सत्येन रक्ष्यते धर्मो...\") के अनुसार धर्म, विद्या, रूप और कुल की रक्षा किससे होती है?",
+  "front_en": "State the 4 protectors of Dharma, Vidya, Rupa, and Kula.",
+  "back_hi": "धर्म = सत्य से (सत्येन) · विद्या = अभ्यास/योग से (योगेन) · रूप = स्वच्छता से (मृजया) · कुल = सदाचरण से (वृत्तेन)।",
+  "back_en": "Dharma = Truth · Vidya = Practice (Yoga) · Beauty = Cleanliness (Mrija) · Family = Good conduct (Vritta).",
+  "pronunciation_hi": "स-त्ये-न · यो-गे-न · मृ-ज-या · वृ-त्ते-न",
+  "mnemonic_hi": "स-यो-मृ-वृ: सत्य → धर्म, योग → विद्या, मृजा → रूप, वृत्त → कुल!",
+  "mnemonic_en": "Chain: Satya -> Dharma | Yoga -> Vidya | Mrija -> Rupa | Vritta -> Kula!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0007-4000-8000-000000000002', 'bseb-10-sil-san', 'bseb-10-san-ch7', 'नरक के 3 द्वार व 6 दोष', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', NULL,
+    'नरक के 3 द्वार और उन्नति में बाधक 6 दोष कौन-कौन से हैं?',
+    'List the 3 gateways to hell and the 6 faults obstructing progress.',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "विदुरनीति के अनुसार नरक के 3 द्वार और ऐश्वर्य/उन्नति के लिए त्याज्य 6 दोष बताएँ।",
+  "front_en": "Recall the 3 gates of ruin and 6 faults to give up for prosperity.",
+  "back_hi": "नरक के 3 द्वार: काम, क्रोध, लोभ · त्याज्य 6 दोष: निद्रा, तन्द्रा, भय, क्रोध, आलस्य, दीर्घसूत्रता।",
+  "back_en": "3 Gates: Lust, Anger, Greed · 6 Faults: Sleep, Drowsiness, Fear, Anger, Laziness, Procrastination.",
+  "pronunciation_hi": "का-म-क्रो-ध-लो-भ · नि-द्रा-त-न्द्रा-भ-य-क्रो-ध-आ-ल-स्य-दी-र्घ-सू-त्र-ता",
+  "mnemonic_hi": "3 द्वार = का-क्रो-लो (काम, क्रोध, लोभ); 6 दोष दोनों \"क्रोध\" में मिलते हैं!",
+  "mnemonic_en": "Notice \"Krodha\" (Anger) appears in BOTH lists!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0007-4000-8000-000000000003', 'bseb-10-sil-san', 'bseb-10-san-ch7', 'दोष-नाशक गुण मिलान', 'PRACTICE', 'MATCH_PAIRS', 'FOUNDATION', 'BSEB 2024',
+    'श्लोक 10 के अनुसार किस गुण से क्या नष्ट होता है — सही मिलान करें:',
+    'Match each virtue in Column A with what it destroys in Column B (Verse 10):',
+    NULL, NULL,
+    'विनय, पराक्रम, क्षमा और आचार के जोड़े मिलाएँ।', 'Pair Vinaya, Parakrama, Kshama, and Achara accurately.',
+    'विनय → अकीर्ति (अपयश), पराक्रम → अनर्थ, क्षमा → क्रोध, आचार → अलक्षण (बुरे लक्षण)।', 'All 4 match Verse 10 directly.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "MATCH_PAIRS",
+  "instruction_hi": "सद्गुणों को उनके नष्ट किए जाने वाले दोष से मिलाएँ",
+  "instruction_en": "Match virtues to what they conquer",
+  "pairs": [
+    {
+      "id": "s7-m1",
+      "left_hi": "विनयः (नम्रता)",
+      "left_en": "Vinayah (Humility)",
+      "right_hi": "अकीर्ति (अपयश) का नाश",
+      "right_en": "Destroys disgrace (Akirti)"
+    },
+    {
+      "id": "s7-m2",
+      "left_hi": "पराक्रमः (साहस)",
+      "left_en": "Parakramah (Valour)",
+      "right_hi": "अनर्थ (संकट) का नाश",
+      "right_en": "Destroys calamity (Anartha)"
+    },
+    {
+      "id": "s7-m3",
+      "left_hi": "क्षमा (माफ़ी)",
+      "left_en": "Kshama (Forgiveness)",
+      "right_hi": "क्रोध का नाश",
+      "right_en": "Destroys anger (Krodha)"
+    },
+    {
+      "id": "s7-m4",
+      "left_hi": "आचारः (सदाचार)",
+      "left_en": "Acharah (Conduct)",
+      "right_hi": "अलक्षण (बुरे लक्षण) का नाश",
+      "right_en": "Destroys bad traits (Alakshana)"
+    }
+  ]
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0007-4000-8000-000000000004', 'bseb-10-sil-san', 'bseb-10-san-ch7', 'श्लोक निर्माण 1', 'PRACTICE', 'SENTENCE_BUILDER', 'FOUNDATION', 'BSEB 2023',
+    'सही नीति-पंक्ति सजाएँ: "सत्य से धर्म और योग से विद्या की रक्षा होती है।"',
+    'Build the Sanskrit verse line: "Truth protects Dharma; Practice protects Vidya."',
+    NULL, NULL,
+    'पहले "सत्येन रक्ष्यते धर्मो", फिर "विद्या योगेन रक्ष्यते" जोड़ें।', 'Sequence: "सत्येन रक्ष्यते धर्मो विद्या योगेन रक्ष्यते".',
+    'श्लोक 7 का पूर्वार्ध: "सत्येन रक्ष्यते धर्मो विद्या योगेन रक्ष्यते"।', 'Exact half-verse: "सत्येन रक्ष्यते धर्मो विद्या योगेन रक्ष्यते".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "सत्य से धर्म की तथा योग (अभ्यास) से विद्या की रक्षा होती है।",
+  "prompt_en": "Assemble the first half of Verse 7 from Viduraniti",
+  "grammar_formula": "तृतीया (सत्येन) + रक्ष्यते + धर्मो | विद्या + तृतीया (योगेन) + रक्ष्यते",
+  "tokens": [
+    "सत्येन",
+    "रक्ष्यते",
+    "धर्मो",
+    "विद्या",
+    "योगेन",
+    "रक्ष्यते"
+  ],
+  "distractors": [
+    "असत्येन",
+    "वृत्तेन"
+  ],
+  "correct_sentence": "सत्येन रक्ष्यते धर्मो विद्या योगेन रक्ष्यते",
+  "pronunciation_hi": "स-त्ये-न र-क्ष्य-ते ध-र्मो वि-द्या यो-गे-न र-क्ष्य-ते"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0007-4000-8000-000000000005', 'bseb-10-sil-san', 'bseb-10-san-ch7', 'श्लोक निर्माण 2', 'PRACTICE', 'SENTENCE_BUILDER', 'BOARD', NULL,
+    'सही नीति-पंक्ति बनाएँ: "काम, क्रोध और लोभ — आत्मनाश के तीन नरक द्वार हैं।"',
+    'Arrange the Sanskrit half-verse naming the 3 gates to hell:',
+    NULL, NULL,
+    'श्लोक 5 की पंक्ति: "त्रिविधं नरकस्येदं द्वारं नाशनमात्मनः"।', 'Order: "त्रिविधं नरकस्य इदं द्वारं नाशनम् आत्मनः".',
+    'सही पंक्ति: "त्रिविधं नरकस्य इदं द्वारं नाशनम् आत्मनः"।', 'Verse 5 opening: "त्रिविधं नरकस्य इदं द्वारं नाशनम् आत्मनः".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "यह नरक का तीन प्रकार का द्वार आत्मा का नाश करने वाला है।",
+  "prompt_en": "Assemble the opening line of Verse 5 (Three Gates to Hell)",
+  "grammar_formula": "विशेषण (त्रिविधम्) + षष्ठी (नरकस्य) + इदम् + द्वारम् + नाशनम् + आत्मनः",
+  "tokens": [
+    "त्रिविधं",
+    "नरकस्य",
+    "इदं",
+    "द्वारं",
+    "नाशनम्",
+    "आत्मनः"
+  ],
+  "distractors": [
+    "स्वर्गस्य",
+    "षड्विधं"
+  ],
+  "correct_sentence": "त्रिविधं नरकस्य इदं द्वारं नाशनम् आत्मनः",
+  "pronunciation_hi": "त्रि-वि-धं न-र-क-स्ये-दं द्वा-रं ना-श-न-मा-त्म-नः"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0007-4000-8000-000000000006', 'bseb-10-sil-san', 'bseb-10-san-ch7', 'चरित्र पहचान लैब', 'PRACTICE', 'SCENARIO_LAB', 'BOARD', 'BSEB 2024',
+    'विदुरनीति के अनुसार किस व्यवहार वाले व्यक्ति को "पण्डितः" (सच्चा ज्ञानी) माना जाएगा?',
+    'Which person exemplifies a true "Pandita" according to Verses 1–2 of Nitishlokah?',
+    NULL, NULL,
+    'शीत-उष्ण, भय-रति और तत्त्वज्ञ/योगज्ञ गुणों को पहचानें।', 'Look for emotional steadiness and mastery of truth and action.',
+    'जिसके कार्य में सर्दी-गर्मी, भय या समृद्धि बाधा न डाले तथा जो सब जीवों के तत्त्व व कर्मों के कौशल को जानता हो, वही पण्डित है।', 'A Pandita remains steady regardless of heat/cold or wealth/loss and knows truth and right action.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SCENARIO_LAB",
+  "variant": "PICTURE_GRAMMAR",
+  "scene_title_hi": "विदुरनीति कसौटी: सच्चा \"पण्डित\" बनाम \"मूढ़चेता\"",
+  "scene_title_en": "Vidura’s Test: True Scholar (Pandita) vs Fool",
+  "prompt_hi": "नीचे दिए गए आचरणों में से महात्मा विदुर ने किसे \"पण्डित\" कहा है?",
+  "prompt_en": "Pick the exact behavior that defines a true Pandita in Nitishlokah:",
+  "scene_diagram": null,
+  "choices": [
+    {
+      "id": "c1",
+      "icon": "MessageSquare",
+      "label_hi": "जो बिना बुलाए सभा में चला जाए और बिना पूछे खूब बोलता रहे।",
+      "label_en": "One who enters uninvited and speaks unasked."
+    },
+    {
+      "id": "c2",
+      "icon": "FileText",
+      "label_hi": "जो केवल अपने स्वार्थ के लिए मीठा बोलकर दूसरों को धोखा दे।",
+      "label_en": "One who only flatters selfishly."
+    },
+    {
+      "id": "c3",
+      "icon": "Sparkles",
+      "label_hi": "जिसके काम में सर्दी-गर्मी, भय या सुख-दुःख विघ्न न डालें और जो तत्त्वज्ञ व उपायज्ञ हो।",
+      "label_en": "One whose duty is unshaken by heat, cold, fear, or fortune, knowing truth and skilled action."
+    },
+    {
+      "id": "c4",
+      "icon": "PenTool",
+      "label_hi": "जो आलस्य और दीर्घसूत्रता के साथ हमेशा काम को कल पर टालता रहे।",
+      "label_en": "One who delays tasks with laziness and procrastination."
+    }
+  ],
+  "correct_choice_id": "c3"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0007-4000-8000-000000000007', 'bseb-10-sil-san', 'bseb-10-san-ch7', 'ग्रन्थ स्रोत MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2023',
+    'नीतिश्लोकाः पाठ महाभारत के किस पर्व से संकलित है?',
+    'From which Parva (book) of the Mahabharata is "Nitishlokah" taken?',
+    $json$[{"key":"A","text_hi":"वनपर्व","text_en":"Vanaparva"},{"key":"B","text_hi":"उद्योगपर्व (विदुरनीति)","text_en":"Udyogaparva (Viduraniti)"},{"key":"C","text_hi":"भीष्मपर्व","text_en":"Bhishmaparva"},{"key":"D","text_hi":"शान्तिपर्व","text_en":"Shantiparva"}]$json$::jsonb, 'B',
+    'युद्ध से पहले धृतराष्ट्र के मन की शांति हेतु विदुर का उपदेश।', 'The book just before the war, containing Viduraniti.',
+    'नीतिश्लोकाः पाठ महाभारत के **उद्योगपर्व** (अध्याय 33–40, विदुरनीति) से संकलित है।', 'Nitishlokah comes from Viduraniti inside Mahabharata’s Udyogaparva.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0007-4000-8000-000000000008', 'bseb-10-sil-san', 'bseb-10-san-ch7', 'नरक द्वार MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2022',
+    'विदुरनीति के अनुसार नरक के कितने द्वार बताए गए हैं?',
+    'How many gateways to hell (ruin of the self) are described in Nitishlokah?',
+    $json$[{"key":"A","text_hi":"दो","text_en":"Two"},{"key":"B","text_hi":"चार","text_en":"Four"},{"key":"C","text_hi":"पाँच","text_en":"Five"},{"key":"D","text_hi":"तीन (काम, क्रोध, लोभ)","text_en":"Three (Lust, Anger, Greed)"}]$json$::jsonb, 'D',
+    '"त्रिविधं नरकस्येदं द्वारं नाशनमात्मनः"।', 'Recall "Trividham narakasyedam dvaram".',
+    'नरक के **तीन** द्वार हैं — काम, क्रोध तथा लोभ।', 'There are 3 gates: Lust, Anger, and Greed.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0007-4000-8000-000000000009', 'bseb-10-sil-san', 'bseb-10-san-ch7', 'रक्षा सूत्र MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2024',
+    'किससे विद्या की रक्षा होती है?',
+    'By what is knowledge (Vidya) protected?',
+    $json$[{"key":"A","text_hi":"योग (निरंतर अभ्यास) से","text_en":"Practice / Discipline (Yogena)"},{"key":"B","text_hi":"सत्य से","text_en":"Truth"},{"key":"C","text_hi":"मृजा से","text_en":"Cleanliness"},{"key":"D","text_hi":"वृत्त (आचरण) से","text_en":"Good conduct"}]$json$::jsonb, 'A',
+    '"विद्या _____ रक्ष्यते" (श्लोक 7)।', 'Recall the second pair in Verse 7.',
+    'निरंतर अभ्यास (**योगेन**) से विद्या की रक्षा होती है; सत्य से धर्म, मृजा से रूप व वृत्त से कुल की रक्षा होती है।', 'Vidya is guarded by continuous practice (Yogena).',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0007-4000-8000-000000000010', 'bseb-10-sil-san', 'bseb-10-san-ch7', 'कुल व रूप रक्षा MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2021',
+    'कुल की रक्षा किससे होती है?',
+    'What protects family honor (Kula)?',
+    $json$[{"key":"A","text_hi":"सत्य से","text_en":"Truth"},{"key":"B","text_hi":"धन से","text_en":"Wealth"},{"key":"C","text_hi":"वृत्त (उत्तम आचरण) से","text_en":"Virtuous conduct (Vrittena)"},{"key":"D","text_hi":"अभिमान से","text_en":"Pride"}]$json$::jsonb, 'C',
+    '"कुलं _____ रक्ष्यते" — धन से नहीं बल्कि चरित्र से!', 'Not wealth, not force — moral conduct.',
+    '"कुलं वृत्तेन रक्ष्यते" — सदाचार/उत्तम चरित्र (वृत्त) से कुल की रक्षा होती है।', 'Family honor is protected by virtuous conduct (Vrittena).',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0007-4000-8000-000000000011', 'bseb-10-sil-san', 'bseb-10-san-ch7', 'मूढ़चेता व त्याज्य दोष MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2023',
+    'ऐश्वर्य (उन्नति) चाहने वाले पुरुष को कितने दोष त्याग देने चाहिए?',
+    'How many faults must a person desiring prosperity abandon according to Verse 6?',
+    $json$[{"key":"A","text_hi":"तीन","text_en":"Three"},{"key":"B","text_hi":"छह (षड् दोषाः)","text_en":"Six (Shad doshah)"},{"key":"C","text_hi":"आठ","text_en":"Eight"},{"key":"D","text_hi":"दस","text_en":"Ten"}]$json$::jsonb, 'B',
+    'निद्रा, तन्द्रा, भय, क्रोध, आलस्य, दीर्घसूत्रता — गिनें!', '"Shad doshah purusheneha hatavya bhutimichchhata".',
+    'उन्नति चाहने वाले पुरुष को निद्रा, तन्द्रा, भय, क्रोध, आलस्य और दीर्घसूत्रता — ये **6 (षड्)** दोष त्यागने चाहिए।', 'Six faults must be abandoned.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0007-4000-8000-000000000012', 'bseb-10-sil-san', 'bseb-10-san-ch7', 'उत्तम शान्ति व अहिंसा MCQ', 'PRACTICE', 'MCQ', 'TOPPER', 'BSEB 2024',
+    'नीतिश्लोकाः के अनुसार परम तृप्ति (संतोष) देने वाली कौन है और उत्तम शान्ति क्या है?',
+    'What brings supreme contentment, and what is the highest peace in Verse 4?',
+    $json$[{"key":"A","text_hi":"क्रोध से तृप्ति और लोभ से शान्ति","text_en":"Anger and greed"},{"key":"B","text_hi":"धन से तृप्ति और भय से शान्ति","text_en":"Wealth and fear"},{"key":"C","text_hi":"अहंकार से तृप्ति और कलह से शान्ति","text_en":"Pride and strife"},{"key":"D","text_hi":"विद्या से परम तृप्ति और क्षमा से उत्तम शान्ति","text_en":"Knowledge gives contentment; Forgiveness gives highest peace"}]$json$::jsonb, 'D',
+    '"क्षमैका शान्तिरुत्तमा, विद्यैका परमा तृप्तिः"।', 'Translate "Kshamaika shantiruttama, vidyaika parama triptih".',
+    'विदुर के अनुसार **विद्या** परम तृप्ति देने वाली है और **क्षमा** उत्तम शान्ति है।', 'Knowledge grants supreme contentment; forgiveness grants highest peace.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0007-4000-8000-000000000013', 'bseb-10-sil-san', 'bseb-10-san-ch7', 'Exam Pool: गृहलक्ष्मी', 'EXAM_ONLY', 'MCQ', 'BOARD', 'BSEB 2022',
+    'नीतिश्लोकाः में "घर की लक्ष्मी (गृहस्य श्रियः / गृहदीप्तयः)" किसे कहा गया है?',
+    'Who are called the "lamps and fortunes of the home" in Verse 9 of Nitishlokah?',
+    $json$[{"key":"A","text_hi":"स्त्रियों को","text_en":"Women (Striyah)"},{"key":"B","text_hi":"सम्पत्ति को","text_en":"Gold coins"},{"key":"C","text_hi":"भवन को","text_en":"Mansions"},{"key":"D","text_hi":"आलसियों को","text_en":"Lazy persons"}]$json$::jsonb, 'A',
+    '"पूजनीया महाभागाः पुण्याश्च गृहदीप्तयः..." आगे का पद।', 'Complete: "Striyah shriyo grihasyoktah".',
+    'श्लोक 9 में **स्त्रियों (स्त्रियः)** को घर की शोभा, लक्ष्मी व महाभागा बताकर विशेष रूप से रक्षणीय कहा गया है।', 'Women are honored as Grihadiptayah and Shriyah.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0007-4000-8000-000000000014', 'bseb-10-sil-san', 'bseb-10-san-ch7', 'Exam Pool: गुण-दोष नाश', 'EXAM_ONLY', 'MCQ', 'TOPPER', 'BSEB 2024',
+    '"विनय" किसका नाश करता है?',
+    'What does Vinaya (humility) destroy according to Verse 10?',
+    $json$[{"key":"A","text_hi":"क्रोध का","text_en":"Anger"},{"key":"B","text_hi":"अनर्थ का","text_en":"Calamity"},{"key":"C","text_hi":"अपयश / अकीर्ति का","text_en":"Ill-fame / Disgrace (Akirti)"},{"key":"D","text_hi":"सत्य का","text_en":"Truth"}]$json$::jsonb, 'C',
+    'श्लोक 10: अकीर्तिं विनयो हन्ति, हन्त्यनर्थं पराक्रमः।', 'Verse 10: Vinaya conquers ill-repute, whereas valour conquers calamity.',
+    'विनम्रता (विनय) सदैव **अपयश (अकीर्ति)** को नष्ट करती है।', 'Humility overcomes disgrace (Akirti).',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0007-4000-8000-000000000015', 'bseb-10-sil-san', 'bseb-10-san-ch7', 'लघु उत्तरीय (2 अंक)', 'PRACTICE', 'SHORT_2M', 'BOARD', 'BSEB 2024',
+    'अपने जीवन की उन्नति चाहने वाले पुरुष को कौन-से 6 दोष त्याग देने चाहिए? (हिंदी में लिखें)',
+    'Which 6 faults should a person seeking prosperity abandon according to Viduraniti?',
+    NULL, NULL,
+    'श्लोक 6 के सभी छह नाम (निद्रा, तन्द्रा, भय, क्रोध, आलस्य, दीर्घसूत्रता) अर्थ सहित लिखें।', 'List all 6 faults cleanly.',
+    NULL, NULL,
+    'महात्मा विदुर के अनुसार इस लोक में अपनी उन्नति (ऐश्वर्य) चाहने वाले व्यक्ति को निम्नलिखित **छह दोष** त्याग देने चाहिए:
+**1. निद्रा** (अधिक सोना), **2. तन्द्रा** (ऊँघना), **3. भय** (डर), **4. क्रोध** (गुस्सा), **5. आलस्य** (सुस्ती), तथा **6. दीर्घसूत्रता** (काम को कल पर टालने की आदत)।', 'According to Mahatma Vidura, anyone desiring prosperity (*bhuti*) must give up **6 faults**: **1. Nidra** (excess sleep), **2. Tandra** (drowsiness), **3. Bhaya** (fear), **4. Krodha** (anger), **5. Alasya** (laziness), and **6. Dirghasutrata** (procrastination).',
+    $json$[{"cue_hi":"निद्रा, तन्द्रा, भय","cue_en":"Sleep, drowsiness, fear"},{"cue_hi":"क्रोध, आलस्य, दीर्घसूत्रता","cue_en":"Anger, laziness, procrastination"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1,"criterion_hi":"प्रथम तीन दोषों (निद्रा, तन्द्रा, भय) के नाम लिखने पर","criterion_en":"Names sleep, drowsiness, fear"},{"step_no":2,"marks":1,"criterion_hi":"शेष तीन दोषों (क्रोध, आलस्य, दीर्घसूत्रता) व अर्थ पर","criterion_en":"Names anger, laziness, procrastination"}]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0007-4000-8000-000000000016', 'bseb-10-sil-san', 'bseb-10-san-ch7', 'दीर्घ / निबन्धात्मक (5 अंक)', 'PRACTICE', 'LONG_5M', 'TOPPER', 'BSEB 2023',
+    '"नीतिश्लोकाः" पाठ के आधार पर पण्डित के लक्षण, मूढ़चेता के लक्षण तथा विदुर की प्रमुख नीतियों का वर्णन करें।',
+    'Describe the traits of a Pandita, a fool, and the major ethical principles from Nitishlokah.',
+    NULL, NULL,
+    'स्रोत (महाभारत उद्योगपर्व), पण्डित (2 श्लोक), मूढ़ (3 गुण), 3 द्वार, 6 दोष, 4 रक्षा व नारी सम्मान लिखें।', 'Cover Viduraniti source, Pandita, Fool, 3 gates, 6 faults, 4 protectors & respect for women.',
+    NULL, NULL,
+    '**"नीतिश्लोकाः"** महाभारत के **उद्योगपर्व (विदुरनीति)** से संकलित है, जिसमें महात्मा विदुर ने जीवन-दर्शन के अमर सूत्र दिए हैं:
+
+1. **पण्डित के लक्षण:** जिसके कर्म में सर्दी, गर्मी, भय या सम्पन्नता बाधा नहीं बनते, और जो तत्त्वज्ञ, योगज्ञ तथा उपायज्ञ है — वही सच्चा पण्डित है।
+2. **मूढ़चेता नराधम:** बिना बुलाए आने वाला, बिना पूछे बोलने वाला और अविश्वसनीय पर भरोसा करने वाला नीच व मूर्ख है।
+3. **नरक के 3 द्वार व 6 त्याज्य दोष:** काम, क्रोध व लोभ नरक के तीन द्वार हैं; उन्नति चाहने वाले को निद्रा, तन्द्रा, भय, क्रोध, आलस्य व दीर्घसूत्रता त्यागने चाहिए।
+4. **रक्षा-नियम व नारी-सम्मान:** सत्य से धर्म, अभ्यास से विद्या, स्वच्छता से रूप तथा सदाचार से कुल की रक्षा होती है। स्त्रियाँ घर की लक्ष्मी (*गृहदीप्तयः*) हैं, अतः वे सदा पूजनीय एवं रक्षणीय हैं।', '**"Nitishlokah"** compiles 10 verses from **Viduraniti** (Mahabharata Udyogaparva):
+
+1. **True Pandita:** Undeterred by heat, cold, fear, or fortune; skilled in truth, action, and remedy.
+2. **Fool (*Mudhacheta*):** Enters uninvited, speaks unasked, trusts the untrustworthy.
+3. **Ruins & Faults:** Abandon the 3 hell-gates (lust, anger, greed) and 6 progress-blockers (sleep, drowsiness, fear, anger, laziness, procrastination).
+4. **Protectors & Honour:** Truth guards Dharma, practice guards Vidya, cleanliness beauty, and character family; women are honored as illuminating fortunes of the home.',
+    $json$[{"cue_hi":"पण्डित (स्थिरता + तत्त्वज्ञ) बनाम मूढ़ (3 लक्षण)","cue_en":"Pandita vs Fool"},{"cue_hi":"3 नरक द्वार + 6 त्याज्य दोष","cue_en":"3 hell-gates + 6 faults"},{"cue_hi":"सत्य-योग-मृजा-वृत्त 4 रक्षा","cue_en":"4 protections"},{"cue_hi":"नारी सम्मान व विनय-पराक्रम-क्षमा-आचार","cue_en":"Women & 4 virtues"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1,"criterion_hi":"विदुरनीति स्रोत व पण्डित लक्षण","criterion_en":"Source and Pandita traits"},{"step_no":2,"marks":1.5,"criterion_hi":"मूढ़चेता के 3 लक्षण व नरक के 3 द्वार","criterion_en":"Fool traits & 3 gates"},{"step_no":3,"marks":1.5,"criterion_hi":"6 त्याज्य दोष व श्लोक 7 के 4 रक्षा नियम","criterion_en":"6 faults & 4 protections"},{"step_no":4,"marks":1,"criterion_hi":"नारी गौरव व विनय-क्षमा-आचार निष्कर्ष","criterion_en":"Women honor & concluding virtues"}]$json$::jsonb,
+    NULL,
+    true
+  )
+ON CONFLICT (id) DO UPDATE SET
+  subject_id          = EXCLUDED.subject_id,
+  chapter_id          = EXCLUDED.chapter_id,
+  topic_tag           = EXCLUDED.topic_tag,
+  bank_pool           = EXCLUDED.bank_pool,
+  question_type       = EXCLUDED.question_type,
+  difficulty_tier     = EXCLUDED.difficulty_tier,
+  exam_year_tag       = EXCLUDED.exam_year_tag,
+  q_hi                = EXCLUDED.q_hi,
+  q_en                = EXCLUDED.q_en,
+  options_json        = EXCLUDED.options_json,
+  correct_option      = EXCLUDED.correct_option,
+  clue_hi             = EXCLUDED.clue_hi,
+  clue_en             = EXCLUDED.clue_en,
+  explanation_hi      = EXCLUDED.explanation_hi,
+  explanation_en      = EXCLUDED.explanation_en,
+  model_answer_hi     = EXCLUDED.model_answer_hi,
+  model_answer_en     = EXCLUDED.model_answer_en,
+  memory_cues_json    = EXCLUDED.memory_cues_json,
+  marking_scheme_json = EXCLUDED.marking_scheme_json,
+  visual_asset_json   = EXCLUDED.visual_asset_json,
+  is_published        = EXCLUDED.is_published;
+
+-- #############################################################################
+-- CHAPTER 8: BSEB-10-SAN-CH8 — Karmavirakatha (The Triumph of Diligence — Rampravesh Ram of Bhikhantola)
+-- #############################################################################
+
+INSERT INTO public.chapter_notes (
+  chapter_id, mindmap_json, sections_json, board_capsule_json, quality_checks_json, status, version
+) VALUES (
+  'bseb-10-san-ch8',
+  $json${
+  "title_hi": "30-सेकंड माइंडमैप: कर्मवीरकथा (रामप्रवेश राम)",
+  "title_en": "30-Second Mindmap: Karmavirakatha (Rampravesh Ram)",
+  "read_time_seconds": 30,
+  "central_node": {
+    "id": "san8-root",
+    "label_hi": "कर्मवीरकथा (रामप्रवेश राम)",
+    "label_en": "Karmavirakatha — Rampravesh Ram",
+    "subtitle_hi": "पीयूषम्-2, पाठ 8 · मूल सूत्र: \"उद्योगिनं पुरुषसिंहमुपैति लक्ष्मीः\"",
+    "subtitle_en": "Piyusham-2, Ch 8 · Motto: Fortune Favours the Industrious"
+  },
+  "branches": [
+    {
+      "id": "san8-b1",
+      "label_hi": "1. पृष्ठभूमि: भीखनटोला (बिहार)",
+      "label_en": "1. Village Bhikhantola (Bihar)",
+      "color": "#1E3A8A",
+      "children": [
+        {
+          "id": "san8-b1a",
+          "label_hi": "बिहार राज्य का दुर्गम ग्राम \"भीखनटोला\"; निर्धन, अशिक्षित, कष्टमय जीवन",
+          "label_en": "Remote Bhikhantola in Bihar; extreme poverty and deprivation"
+        },
+        {
+          "id": "san8-b1b",
+          "label_hi": "टूटी-फूटी झोपड़ी (जीर्णशीर्णम्) केवल धूप से बचाती थी, वर्षा से नहीं",
+          "label_en": "Crumbling hut shielded from heat but leaked in monsoon rain"
+        }
+      ]
+    },
+    {
+      "id": "san8-b2",
+      "label_hi": "2. शिक्षक की नवीन दृष्टि (टर्निंग पॉइंट)",
+      "label_en": "2. Mentor Teacher & Primary School",
+      "color": "#059669",
+      "children": [
+        {
+          "id": "san8-b2a",
+          "label_hi": "गाँव से 1 कोस दूर प्राथमिक विद्यालय; नवीन-दृष्टि-सम्पन्न शिक्षक ने खेलते बालक में प्रतिभा देखी",
+          "label_en": "School 1 kos away; visionary teacher spotted talent in the playing boy"
+        },
+        {
+          "id": "san8-b2b",
+          "label_hi": "कर्मवीर: जीवन का परम लक्ष्य = विद्या की प्राप्ति (स्वाध्याय व निरंतर लगन)",
+          "label_en": "Rampravesh made learning his life mission despite poverty"
+        }
+      ]
+    },
+    {
+      "id": "san8-b3",
+      "label_hi": "3. शिक्षा संघर्ष व प्रथम स्थान",
+      "label_en": "3. Struggles & Academic Topper",
+      "color": "#D97706",
+      "children": [
+        {
+          "id": "san8-b3a",
+          "label_hi": "छात्रवृत्ति (Scholarship) व छोटे बच्चों को ट्यूशन पढ़ाकर उच्च विद्यालय व महाविद्यालय में प्रवेश",
+          "label_en": "Funded college via scholarships and tutoring junior students"
+        },
+        {
+          "id": "san8-b3b",
+          "label_hi": "स्नातक (Graduation) परीक्षा में पूरे महाविद्यालय में प्रथम स्थान पाया!",
+          "label_en": "Secured 1st position in the B.A. / Graduation examination!"
+        }
+      ]
+    },
+    {
+      "id": "san8-b4",
+      "label_hi": "4. केन्द्रीय लोक सेवा में महाविजय",
+      "label_en": "4. Central Public Service Triumph",
+      "color": "#7C3AED",
+      "children": [
+        {
+          "id": "san8-b4a",
+          "label_hi": "स्वाध्याय से केन्द्रीय लोक सेवा परीक्षा (UPSC) में उन्नत स्थान प्राप्त किया",
+          "label_en": "Topped into high rank in Central Public Service exam via self-study"
+        },
+        {
+          "id": "san8-b4b",
+          "label_hi": "साक्षात्कार (Interview) में समिति उनके व्यापक ज्ञान व कठिन परिश्रम से मुग्ध हो गई!",
+          "label_en": "Interview board admired his vast knowledge & persevering character"
+        }
+      ]
+    }
+  ]
+}$json$::jsonb,
+  $json$[
+  {
+    "id": "san8-sec1",
+    "order": 1,
+    "heading_hi": "1. बिहार के भीखनटोला की झोपड़ी से \"कर्मवीर\" रामप्रवेश राम का उदय",
+    "heading_en": "1. From a Leaky Hut in Bhikhantola (Bihar) to National Distinction",
+    "analogy_hi": "यह कहानी दूर किसी महल की नहीं, बल्कि अपने ही **बिहार** के एक पिछड़े गाँव **भीखनटोला** की है! सोचिए — घर इतना टूटा था कि धूप तो रुकती पर बारिश टपकती थी, पिता मजदूरी करते, पढ़ने का कोई माहौल नहीं — फिर भी एक गाँव के सरकारी शिक्षक की पारखी नज़र और **रामप्रवेश राम** के अदम्य स्वाध्याय ने उन्हें भारत की सबसे बड़ी परीक्षा **(केन्द्रीय लोक सेवा आयोग)** में पहुँचा दिया!",
+    "analogy_en": "Set right in rural **Bihar**, Rampravesh Ram’s true-to-life journey proves to every village student that poverty and a broken hut are never barriers when a caring teacher’s spark meets relentless self-study (*svadhyaya*).",
+    "visual_diagram": {
+      "type": "TIMELINE",
+      "title_hi": "रामप्रवेश राम की सफलता के 5 प्रेरणादायक सोपान",
+      "title_en": "5 Milestones of Rampravesh Ram’s Rise",
+      "events": [
+        {
+          "year": "बचपन",
+          "title_hi": "भीखनटोला ग्राम व टूटी झोपड़ी",
+          "title_en": "Bhikhantola Hut & Poverty",
+          "detail_hi": "बिहार के दुर्गम क्षेत्र में कष्टमय परिवार; खेलते हुए शिक्षक ने प्रतिभा पहचानी।",
+          "detail_en": "Born into hardship; a perceptive teacher spotted his spark 1 kos away from school.",
+          "highlight": true
+        },
+        {
+          "year": "विद्यालय",
+          "title_hi": "प्रथम स्थान व छात्रवृत्ति",
+          "title_en": "Topper & Scholarship",
+          "detail_hi": "शिक्षक के शिक्षण व स्वयं के स्वाध्याय से विद्यालय से महाविद्यालय तक प्रथम श्रेणी।",
+          "detail_en": "Excelled via teacher mentorship and scholarship support."
+        },
+        {
+          "year": "महाविद्यालय",
+          "title_hi": "ट्यूशन पढ़ाकर स्नातक में प्रथम स्थान",
+          "title_en": "Tutoring Juniors & 1st in Graduation",
+          "detail_hi": "नगर के महाविद्यालय में छोटे छात्रों को पढ़ाकर पढ़ाई की और स्नातक में प्रथम आए।",
+          "detail_en": "Tutored younger students to afford fees; ranked 1st in graduation.",
+          "highlight": true
+        },
+        {
+          "year": "UPSC शिखर",
+          "title_hi": "केन्द्रीय लोक सेवा परीक्षा में उन्नत स्थान",
+          "title_en": "Central Public Service Merit",
+          "detail_hi": "व्यापक स्वाध्याय व कठिन परिश्रम से साक्षात्कार समिति को मुग्ध कर उच्च पद पाया।",
+          "detail_en": "Won over the interview board with vast self-acquired knowledge and character."
+        }
+      ]
+    },
+    "concept_md_hi": "### कथा के मुख्य संस्कृत उद्धरण व बिहार-कनेक्शन\n- **गाँव का नाम:** *\"अस्ति बिहारराज्यस्य दुर्गमप्रान्तप्राये प्रदेषे भीखनटोला नाम ग्रामः।\"* — बिहार राज्य के अत्यंत पिछड़े (दुर्गम) क्षेत्र में **भीखनटोला** नामक गाँव था।\n- **परिवार की स्थिति:** *\"तत्र कुटीरे एकस्मिन् कश्चित् अत्यन्तं निर्धनः...\"* — टूटी झोपड़ी केवल सूर्य की धूप से रक्षा करती थी (*आतपमात्ररक्षिणी*), वर्षा से नहीं (*न वृष्टेः*)!\n- **टर्निंग पॉइंट:** गाँव से **एक कोस (क्रोशमात्रदूरस्थम्)** की दूरी पर प्रशासन द्वारा एक प्राथमिक विद्यालय स्थापित किया गया, जहाँ एक **नवीनदृष्टिसम्पन्नः सामाजिकसामरस्यरसिकः शिक्षकः** (नए विचारों व समरसता वाले शिक्षक) आए।\n- **पहचान:** शिक्षक ने खेल में मग्न दलित बालक की अद्भुत प्रतिभा को देखकर उसे विद्यालय लाकर पढ़ाना शुरू किया।",
+    "concept_md_en": "### Turning Point at Bhikhantola\n- In a remote Bihar village, a primary school was opened **1 kos** (*kroshamatradurastham*) away, led by a **visionary teacher committed to social harmony**.\n- Spotting brilliance in young Dalit boy Rampravesh Ram, he personally mentored him into making education his highest life goal.",
+    "exam_tip_hi": "प्रसिद्ध ऑब्जेक्टिव बिंदु: (1) गाँव का नाम? → **भीखनटोला** (बिहार राज्य)। (2) बालक का नाम? → **रामप्रवेश राम**। (3) विद्यालय कितनी दूर? → **एक कोस (क्रोशमात्रदूरस्थम्)**!",
+    "exam_tip_en": "Key MCQ anchors: State = **Bihar**, Village = **Bhikhantola**, Hero = **Rampravesh Ram**, Distance = **1 Kos**.",
+    "glossary_terms": [
+      {
+        "term_hi": "जीर्णशीर्णम् (जी-र्ण-शी-र्णम्)",
+        "term_en": "Jirnashirnam",
+        "pronunciation_hi": "जीर्णशीर्णम्",
+        "definition_hi": "अत्यंत पुराना व टूटा-फूटा (कुटी/झोपड़ी)।",
+        "definition_en": "Dilapidated / worn out."
+      },
+      {
+        "term_hi": "आतपमात्ररक्षिणी",
+        "term_en": "Atapamatrarakshini",
+        "pronunciation_hi": "आतपमात्ररक्षिणी",
+        "definition_hi": "केवल धूप से बचाने वाली (वर्षा से नहीं)।",
+        "definition_en": "Shielding only from sunlight, not rain."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "भीखनटोला देखने कौन आए थे और रामप्रवेश राम उस समय क्या कर रहे थे?",
+      "q_en": "Who visited Bhikhantola, and what was Rampravesh Ram doing at that moment?",
+      "answer_hi": "एक **नवीन दृष्टि-सम्पन्न शिक्षक** आए थे; बालक रामप्रवेश राम **खेल में मग्न (क्रीडारतः)** था।",
+      "answer_en": "A **visionary school teacher** visited while the boy was absorbed in play."
+    }
+  },
+  {
+    "id": "san8-sec2",
+    "order": 2,
+    "heading_hi": "2. छात्रवृत्ति, ट्यूशन से स्वाध्याय, स्नातक में प्रथम स्थान व UPSC विजय",
+    "heading_en": "2. Scholarship, Tutoring, Graduation 1st Rank & UPSC Triumph",
+    "analogy_hi": "सोचिए जब पिता पैसे भेजने में असमर्थ हो गए तो रामप्रवेश ने पढ़ाई नहीं छोड़ी! उन्होंने खुद से छोटे छात्रों को ट्यूशन पढ़ाकर अपना खर्च चलाया, विश्वविद्यालय की लाइब्रेरी में घंटों स्वाध्याय किया — और जब वे **केन्द्रीय लोक सेवा आयोग (UPSC)** के साक्षात्कार में पहुँचे, तो उनकी विद्वत्ता देखकर समिति भी दंग रह गई!",
+    "analogy_en": "Even when family poverty blocked money for college fees, Rampravesh funded himself by tutoring younger students and studying relentlessly in the library — topping Graduation and impressing the UPSC interview board!",
+    "visual_diagram": {
+      "type": "FLOWCHART",
+      "title_hi": "रामप्रवेश राम ने बिना धन के उच्च शिक्षा कैसे पूरी की?",
+      "title_en": "How Rampravesh Overcame Poverty Step by Step",
+      "direction": "LR",
+      "steps": [
+        {
+          "id": "kr-1",
+          "label_hi": "1. छात्रवृत्ति (Scholarship)",
+          "label_en": "1. Merit Scholarship",
+          "detail_hi": "विद्यालय व उच्च विद्यालय में प्रथम श्रेणी से प्राप्त छात्रवृत्ति",
+          "detail_en": "Earned scholarships through top school grades",
+          "accent": "indigo"
+        },
+        {
+          "id": "kr-2",
+          "label_hi": "2. कनिष्ठ छात्र शिक्षण (Tuition)",
+          "label_en": "2. Tutoring Juniors",
+          "detail_hi": "छोटे छात्रों को पढ़ाकर महाविद्यालय में पढ़ाई का खर्च निकाला",
+          "detail_en": "Funded college fees by tutoring younger learners",
+          "accent": "amber"
+        },
+        {
+          "id": "kr-3",
+          "label_hi": "3. पुस्तकालय स्वाध्याय",
+          "label_en": "3. Library Self-Study",
+          "detail_hi": "अवकाश काल में गुरु के पुस्तकालय में विभिन्न विषयों का गहन अध्ययन",
+          "detail_en": "Deep self-study across subjects during breaks",
+          "accent": "emerald"
+        },
+        {
+          "id": "kr-4",
+          "label_hi": "4. स्नातक #1 व लोक सेवा आयोग",
+          "label_en": "4. Grad Rank 1 & UPSC",
+          "detail_hi": "स्नातक में प्रथम स्थान + केन्द्रीय लोक सेवा में सर्वोच्च प्रतिष्ठा",
+          "detail_en": "Topped Graduation & earned high Central Service rank",
+          "accent": "indigo"
+        }
+      ],
+      "edges": [
+        {
+          "from": "kr-1",
+          "to": "kr-2",
+          "label_hi": "आत्मनिर्भर",
+          "label_en": "Self-reliant"
+        },
+        {
+          "from": "kr-2",
+          "to": "kr-3",
+          "label_hi": "गहन अध्ययन",
+          "label_en": "Deep reading"
+        },
+        {
+          "from": "kr-3",
+          "to": "kr-4",
+          "label_hi": "शिखर विजय",
+          "label_en": "Triumph"
+        }
+      ]
+    },
+    "concept_md_hi": "### महाविद्यालय से केन्द्रीय लोक सेवा तक\n- **अध्यापन से आय:** पिता द्वारा धन के अभाव में उन्होंने **कनिष्ठ छात्रों को शिक्षण कार्य (छोटे बच्चों को पढ़ाना)** करके नगर के महाविद्यालय में प्रवेश लिया।\n- **स्नातक परीक्षा:** महाविद्यालय के पुस्तकालय में आत्मसात् ज्ञान से उन्होंने **स्नातक (Graduation) परीक्षा में प्रथम स्थान** प्राप्त किया और विद्यालय व राज्य की प्रतिष्ठा बढ़ाई।\n- **अमर सूक्ति:** *\"सत्यमेवोक्तम् — उद्योगिनं पुरुषसिंहमुपैति लक्ष्मीः।\"*\n  - **अर्थ:** ठीक ही कहा गया है कि **परिश्रमी (उद्योगी) पुरुष-सिंह (वीर मनुष्य) के पास ही लक्ष्मी (सफलता/समृद्धि) स्वयं चलकर आती है!**\n- **अंतिम उपलब्धि:** आज रामप्रवेश राम प्रशासन-क्षमता व संकटकाल में निर्णय-सामर्थ्य के कारण सर्वत्र प्रशंसित हैं।",
+    "concept_md_en": "### Golden Quote of Karmavirakatha\n- *\"Udyoginam purushasimham upaiti Lakshmih\"* — Success and fortune come naturally to the courageous, hardworking individual!\n- At the Central Public Service interview, members were deeply impressed by Rampravesh’s vast knowledge and resolute hardship-forged character.",
+    "exam_tip_hi": "पक्का बिहार बोर्ड सूत्र: **\"उद्योगिनं पुरुषसिंहमुपैति लक्ष्मीः\"** यह पंक्ति किस पाठ से है? → **कर्मवीरकथा**! और स्नातक परीक्षा में कौन-सा स्थान मिला? → **प्रथम स्थान**!",
+    "exam_tip_en": "Key lock: *\"Udyoginam purushasimham upaiti Lakshmih\"* -> **Karmavirakatha**; Graduation rank -> **1st position**.",
+    "glossary_terms": [
+      {
+        "term_hi": "उद्योगिनम् (उ-द्यो-गि-नम्)",
+        "term_en": "Udyoginam",
+        "pronunciation_hi": "उद्योगिनम्",
+        "definition_hi": "परिश्रमी / कर्मठ व्यक्ति को।",
+        "definition_en": "To the diligent / hardworking person."
+      },
+      {
+        "term_hi": "स्वाध्यायनिरतः",
+        "term_en": "Svadhyayaniratah",
+        "pronunciation_hi": "स्वाध्यायनिरतः",
+        "definition_hi": "निरंतर स्व-अध्ययन (सेल्फ-स्टडी) में लीन।",
+        "definition_en": "Devoted to regular self-study."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "रामप्रवेश राम ने स्नातक (Graduation) और केन्द्रीय लोक सेवा परीक्षा में कैसा प्रदर्शन किया?",
+      "q_en": "How did Rampravesh Ram perform in Graduation and the Central Public Service exam?",
+      "answer_hi": "स्नातक परीक्षा में **प्रथम स्थान** तथा केन्द्रीय लोक सेवा परीक्षा में अपने स्वाध्याय से **उन्नत (उच्च) स्थान** प्राप्त किया।",
+      "answer_en": "He stood **1st in Graduation** and earned a **high rank** in the Central Public Service exam."
+    }
+  },
+  {
+    "id": "san8-sec3",
+    "order": 3,
+    "heading_hi": "3. कर्मवीरकथा के प्रमुख संधि-विच्छेद, समास एवं प्रत्यय अभ्यास",
+    "heading_en": "3. Sandhi, Samasa & Word Breakdown in Karmavirakatha",
+    "analogy_hi": "पाठ के बड़े-बड़े संयुक्त शब्दों (जैसे *कर्मवीरः, सत्यासत्य, छात्रवृत्त्या, अर्थार्जनम्*) से डरें नहीं — उन्हें दो टुकड़ों में तोड़ते ही अर्थ और संधि दोनों मक्खन की तरह साफ हो जाते हैं!",
+    "analogy_en": "Splitting large compounds like *Artharjanam* and *Karmavirah* reveals instant clarity for both translation and grammar MCQs.",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "कर्मवीरकथा के परीक्षा-उपयोगी संधि, समास एवं शब्द-रचना",
+      "title_en": "Key Sandhi, Samasa & Vocabulary from Chapter 8",
+      "headers_hi": [
+        "संयुक्त पद",
+        "विच्छेद / विग्रह",
+        "व्याकरण भेद"
+      ],
+      "headers_en": [
+        "Word",
+        "Breakdown",
+        "Rule"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "कर्मवीरः",
+            "कर्मणि वीरः (कर्म में वीर)",
+            "सप्तमी तत्पुरुष समास"
+          ],
+          "cells_en": [
+            "Karmavirah",
+            "Karmani virah",
+            "Saptami Tatpurusha"
+          ]
+        },
+        {
+          "cells_hi": [
+            "अर्थार्जनम्",
+            "अर्थ + अर्जनम् (धन कमाना)",
+            "दीर्घ स्वर संधि (अ + अ = आ)"
+          ],
+          "cells_en": [
+            "Artharjanam",
+            "Artha + arjanam",
+            "Dirgha Svara Sandhi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "सत्यमेवोक्तम्",
+            "सत्यम् + एव + उक्तम्",
+            "गुण स्वर संधि (अ + उ = ओ)"
+          ],
+          "cells_en": [
+            "Satyamevoktam",
+            "Satyam + eva + uktam",
+            "Guna Svara Sandhi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "परामृश्य / आदाय",
+            "परा+मृश्+ल्यप् / आ+दा+ल्यप्",
+            "ल्यप् प्रत्यय (परखकर / लेकर)"
+          ],
+          "cells_en": [
+            "Paramrishya / Adaya",
+            "Lyap suffix",
+            "Absolutive Participle"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### महत्वपूर्ण व्याकरण तथ्य\n- **\"उपैति\"** = उप + एति (पास आती है — लट् लकार प्रथम पुरुष एकवचन)।\n- **\"स्वाध्याय\"** = स्व + अध्याय (दीर्घ स्वर संधि — स्वयं का अध्ययन / Self-study)।\n- **अर्थाभावे** = अर्थ + अभावे (धन के अभाव में — सप्तमी एकवचन)।",
+    "concept_md_en": "### Verb & Sandhi Notes\n- *Upaiti* = *Upa + eti* (approaches/comes). *Arthabhave* = *Artha + abhave* (in scarcity of money).",
+    "exam_tip_hi": "**कर्मवीरः** का सही समास विग्रह **\"कर्मणि वीरः\"** (कर्म में वीर — सप्तमी तत्पुरुष) याद रखें!",
+    "exam_tip_en": "Samasa key: **Karmavirah** = *Karmani virah* (Hero in action — Saptami Tatpurusha).",
+    "glossary_terms": [
+      {
+        "term_hi": "परिवृतः (प-रि-वृ-तः)",
+        "term_en": "Parivritah",
+        "pronunciation_hi": "परिवृतः",
+        "definition_hi": "घिरा हुआ (निर्धनता से घिरा परिवार)।",
+        "definition_en": "Surrounded / beset by."
+      },
+      {
+        "term_hi": "सङ्कटकाळे (स-ङ्क-ट-का-ले)",
+        "term_en": "Sankatakale",
+        "pronunciation_hi": "सङ्कटकाळे",
+        "definition_hi": "संकट या कठिन समय में।",
+        "definition_en": "During times of crisis."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "धन के अभाव में रामप्रवेश राम ने महाविद्यालय की पढ़ाई का खर्च कैसे चलाया?",
+      "q_en": "How did Rampravesh afford college when his father lacked money?",
+      "answer_hi": "प्राप्त **छात्रवृत्ति (scholarship)** तथा **कनिष्ठ छात्रों (छोटे बच्चों) को पढ़ाकर**।",
+      "answer_en": "With **merit scholarships** and by **tutoring younger students**."
+    }
+  },
+  {
+    "id": "san8-sec4",
+    "order": 4,
+    "heading_hi": "4. बिहार बोर्ड के 2-अंकीय व 5-अंकीय प्रेरणा-लेखन उत्तर",
+    "heading_en": "4. BSEB 2-Mark & 5-Mark Inspirational Essay Answers",
+    "analogy_hi": "\"रामप्रवेश राम का चरित्र-चित्रण करें\" या \"कर्मवीरकथा से हमें क्या प्रेरणा मिलती है?\" — जब आप इन उत्तरों में *\"उद्योगिनं पुरुषसिंहमुपैति लक्ष्मीः\"* उद्धृत करते हैं, तो परीक्षक तुरंत पूरे अंक देता है!",
+    "analogy_en": "Quoting *\"Udyoginam purushasimham upaiti Lakshmih\"* lifts your subjective answers from ordinary to full 5/5 distinction.",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "कर्मवीरकथा के 2-अंकीय प्रश्नोत्तर मानचित्र",
+      "title_en": "2-Mark Q&A Checklist for Chapter 8",
+      "headers_hi": [
+        "प्रश्न",
+        "अनिवार्य मुख्य बिंदु"
+      ],
+      "headers_en": [
+        "Question",
+        "Mandatory Points"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "रामप्रवेश राम कौन थे और कहाँ के निवासी थे?",
+            "1. भीखनटोला (बिहार) के दलित परिवार के बालक। 2. कठिन परिश्रम से केन्द्रीय लोक सेवा के अधिकारी बने।"
+          ],
+          "cells_en": [
+            "Who was Rampravesh Ram?",
+            "1. Dalit boy from Bhikhantola, Bihar. 2. Rose to Central Public Service via diligence."
+          ]
+        },
+        {
+          "cells_hi": [
+            "कर्मवीरकथा पाठ से क्या शिक्षा मिलती है?",
+            "1. निर्धनता परिश्रम के आगे बाधा नहीं। 2. स्वाध्याय और गुरु-मार्गदर्शन से सर्वोच्च पद मिल सकता है।"
+          ],
+          "cells_en": [
+            "Moral of Karmavirakatha?",
+            "1. Poverty cannot stop perseverance. 2. Self-study + mentorship bring success."
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### 2-अंकीय सटीक मॉडल उत्तर\n- **प्रश्न: कर्मवीर रामप्रवेश राम की चारित्रिक विशेषताएँ क्या थीं?**\n  - **उत्तर:** रामप्रवेश राम अत्यंत **परिश्रमी (उद्योगी), स्वाध्यायशील, स्वावलम्बी और संकल्पनिष्ठ** छात्र थे। उन्होंने निर्धनता व जीर्ण-शीर्ण झोपड़ी की कठिनाइयों को अवसर में बदला, छात्रवृत्ति और ट्यूशन से स्वयं अपनी पढ़ाई का खर्च उठाया तथा स्नातक में प्रथम स्थान एवं केन्द्रीय लोक सेवा में उच्च पद प्राप्त किया।",
+    "concept_md_en": "### Character Summary Key Words\n- Hardworking (*Udyogi*), Self-studious (*Svadhyayanirata*), Self-reliant (scholarships & tutoring), Calm decision-maker in crisis.",
+    "exam_tip_hi": "ध्यान रहे: **रामप्रवेश राम का ग्राम भीखनटोला बिहार में है** (मिथिला नहीं, गुजरात नहीं)! यह बार-बार पूछा जाता है।",
+    "exam_tip_en": "Lock: Bhikhantola is in **Bihar**; the hero is **Rampravesh Ram**!",
+    "glossary_terms": [
+      {
+        "term_hi": "प्रशासनक्षमता",
+        "term_en": "Prashasanakshamata",
+        "pronunciation_hi": "प्रशासनक्षमता",
+        "definition_hi": "प्रशासन (अधिकारी के रूप में शासन) संभालने की योग्यता।",
+        "definition_en": "Administrative competence."
+      },
+      {
+        "term_hi": "लक्ष्मीः (ल-क्ष्मीः)",
+        "term_en": "Lakshmih",
+        "pronunciation_hi": "लक्ष्मीः",
+        "definition_hi": "सम्पत्ति, वैभव एवं सफलता की देवी।",
+        "definition_en": "Wealth, fortune, success."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "\"उद्योगिनं पुरुषसिंहमुपैति लक्ष्मीः\" इस सूक्ति का सरल हिंदी अर्थ क्या है?",
+      "q_en": "What is the meaning of \"Udyoginam purushasimham upaiti Lakshmih\"?",
+      "answer_hi": "**परिश्रमी (कर्मठ) पुरुष-सिंह (वीर मनुष्य) के पास ही लक्ष्मी (सफलता/धन) स्वयं चलकर आती है।**",
+      "answer_en": "**Fortune and success come naturally to the courageous, hardworking person.**"
+    }
+  }
+]$json$::jsonb,
+  $json${
+  "important_formulas": [],
+  "key_dates_or_facts": [
+    {
+      "tag": "पात्र व स्थान",
+      "fact_hi": "ग्राम: भीखनटोला (बिहार राज्य का दुर्गम क्षेत्र) | नायक: रामप्रवेश राम।",
+      "fact_en": "Village: Bhikhantola (Bihar) | Hero: Rampravesh Ram."
+    },
+    {
+      "tag": "विद्यालय व गुरु",
+      "fact_hi": "1 कोस (क्रोशमात्रदूरस्थम्) दूर प्राथमिक विद्यालय; नवीन दृष्टि-सम्पन्न शिक्षक ने प्रतिभा पहचानी।",
+      "fact_en": "School 1 kos away; perceptive teacher mentored him."
+    },
+    {
+      "tag": "उच्च शिक्षा",
+      "fact_hi": "छात्रवृत्ति व छोटे छात्रों को ट्यूशन पढ़ाकर पढ़ाई की → स्नातक (Graduation) में प्रथम स्थान।",
+      "fact_en": "Scholarships + tutoring juniors -> 1st in Graduation."
+    },
+    {
+      "tag": "सर्वोच्च विजय",
+      "fact_hi": "स्वाध्याय से केन्द्रीय लोक सेवा परीक्षा (UPSC) में उन्नत स्थान पाया।",
+      "fact_en": "Earned top rank in Central Public Service exam."
+    },
+    {
+      "tag": "अमर सूक्ति",
+      "fact_hi": "\"उद्योगिनं पुरुषसिंहमुपैति लक्ष्मीः\" — परिश्रमी को ही सफलता मिलती है।",
+      "fact_en": "Fortune seeks out the diligent."
+    }
+  ],
+  "common_bseb_mistakes": [
+    {
+      "mistake_hi": "\"भीखनटोला\" को उत्तर प्रदेश या टंकारा (गुजरात) से भ्रमित कर देना।",
+      "mistake_en": "Confusing Bhikhantola with Tankara (Swami Dayananda’s birthplace).",
+      "fix_hi": "**भीखनटोला** = बिहार (रामप्रवेश राम, पाठ 8); **टंकारा** = गुजरात (स्वामी दयानन्द, पाठ 9)!",
+      "fix_en": "Bhikhantola (Bihar) -> Rampravesh Ram; Tankara (Gujarat) -> Swami Dayananda."
+    },
+    {
+      "mistake_hi": "स्नातक में उनका स्थान द्वितीय या सामान्य उत्तीर्ण लिख देना।",
+      "mistake_en": "Understating his graduation rank.",
+      "fix_hi": "महाविद्यालय की स्नातक परीक्षा में उन्होंने **प्रथम स्थान (प्रथमं स्थानम्)** प्राप्त किया था!",
+      "fix_en": "He secured **First Place (1st rank)** in Graduation."
+    }
+  ],
+  "high_yield_pyq_topics": [
+    {
+      "topic_hi": "भीखनटोला, शिक्षक का योगदान व रामप्रवेश का संघर्ष",
+      "topic_en": "Bhikhantola, Mentor Teacher & Struggles",
+      "years": [
+        "2021",
+        "2023",
+        "2024"
+      ],
+      "expected_marks": 2
+    },
+    {
+      "topic_hi": "स्नातक में प्रथम स्थान एवं केन्द्रीय लोक सेवा परीक्षा सफलता",
+      "topic_en": "Graduation Rank & Central Service Success",
+      "years": [
+        "2020",
+        "2022",
+        "2024"
+      ],
+      "expected_marks": 5
+    }
+  ]
+}$json$::jsonb,
+  $json${"hindi_reviewed":true,"english_reviewed":true,"visuals_count":4,"analogy_count":4,"bseb_pyq_mapped":true,"syllabus_year":"2026-27"}$json$::jsonb,
+  'PUBLISHED',
+  1
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  mindmap_json        = EXCLUDED.mindmap_json,
+  sections_json       = EXCLUDED.sections_json,
+  board_capsule_json  = EXCLUDED.board_capsule_json,
+  quality_checks_json = EXCLUDED.quality_checks_json,
+  status              = EXCLUDED.status,
+  version             = EXCLUDED.version;
+
+INSERT INTO public.lesson_plans (
+  chapter_id, duration_periods, objectives_hi, objectives_en,
+  teaching_steps_json, blackboard_points_json, classroom_activities_json, homework_json, common_student_misconceptions_json
+) VALUES (
+  'bseb-10-san-ch8',
+  2,
+  'छात्र रामप्रवेश राम के जीवन संघर्ष से प्रेरणा लेकर स्वाध्याय, छात्रवृत्ति व परिश्रम के महत्व पर 2-अंकीय व 5-अंकीय उत्तर लिख सकेंगे।',
+  'Students will trace Rampravesh Ram’s rise from poverty to administrative distinction and explain the motto on diligence.',
+  $json$[
+  {
+    "period_no": 1,
+    "duration_mins": 40,
+    "phase_hi": "भीखनटोला जीवन-चित्रण, शिक्षक की भूमिका और संघर्ष की कहानी",
+    "phase_en": "Bhikhantola Reality, Teacher Impact & Early Struggles",
+    "teacher_action_hi": "ग्रामीण बिहार के बच्चों से जोड़ते हुए पाठ पढ़ाएँ कि एक टूटी झोपड़ी से भी बड़ा अधिकारी निकल सकता है। शिक्षक की नवीन दृष्टि व एक कोस दूर विद्यालय के तथ्य बोर्ड पर लिखें।",
+    "teacher_action_en": "Connect the Bhikhantola setting to Bihar’s rural students, highlighting how a perceptive teacher transformed a child’s future.",
+    "student_check_hi": "पूछें: \"रामप्रवेश की झोपड़ी किससे बचाती थी और किससे नहीं?\" (धूप से हाँ, बारिश से नहीं)।",
+    "student_check_en": "Ask: What did the hut shield from and fail to shield from?"
+  },
+  {
+    "period_no": 2,
+    "duration_mins": 40,
+    "phase_hi": "\"उद्योगिनं पुरुषसिंहमुपैति लक्ष्मीः\" सूत्र व 5-अंकीय चरित्र-चित्रण",
+    "phase_en": "Diligence Motto, Grad/UPSC Triumph & 5-Mark Character Sketch",
+    "teacher_action_hi": "ट्यूशन पढ़ाने, पुस्तकालय स्वाध्याय और साक्षात्कार समिति के प्रभाव पर चर्चा करें। सभी छात्र सूक्ति को 3 बार दोहराएँ और चरित्र-चित्रण के 4 बिंदु कॉपी में लिखें।",
+    "teacher_action_en": "Discuss tutoring, library study, UPSC interview impression, and write 4 character-sketch points together.",
+    "student_check_hi": "कमज़ोर छात्रों से बोलवाएँ: \"कर्मवीरः कः आसीत्? रामप्रवेश रामः।\"",
+    "student_check_en": "Have shy learners state who the Karmavira was and his home village."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "heading_hi": "ब्लैकबोर्ड कर्मवीरकथा सार",
+    "heading_en": "Blackboard Karmavirakatha Summary",
+    "points_hi": [
+      "ग्राम: भीखनटोला (बिहार राज्य) | नायक: कर्मवीर रामप्रवेश राम",
+      "विद्यालय: 1 कोस दूर प्राथमिक विद्यालय | गुरु: नवीन दृष्टि वाले शिक्षक",
+      "खर्च कैसे चला: छात्रवृत्ति + छोटे बच्चों को ट्यूशन + पुस्तकालय स्वाध्याय",
+      "उपलब्धि: स्नातक में प्रथम स्थान + केन्द्रीय लोक सेवा (UPSC) में उन्नत स्थान | सूक्ति: उद्योगिनं पुरुषसिंहमुपैति लक्ष्मीः"
+    ],
+    "points_en": [
+      "Village: Bhikhantola (Bihar) | Hero: Rampravesh Ram",
+      "School 1 kos away | Mentor: Visionary teacher",
+      "Financed by: Scholarship + tutoring juniors | 1st in Grad & UPSC merit"
+    ]
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "title_hi": "संकल्प-संवाद: \"मेरा भी लक्ष्य — कर्मवीर बनना\" (5-मिनट वर्ग चर्चा)",
+    "title_en": "My Goal & Study Habit Sharing Circle",
+    "materials_hi": "केवल ब्लैकबोर्ड पर लिखी सूक्ति: उद्योगिनं पुरुषसिंहमुपैति लक्ष्मीः",
+    "materials_en": "Sanskrit motto on board",
+    "steps_hi": "हर छात्र अपनी एक अच्छी स्वाध्याय-आदत (जैसे सुबह 1 घंटा पढ़ना) बताए तथा इस पाठ के किसी एक प्रश्न का उत्तर मित्र से पूछे।",
+    "steps_en": "Students share one self-study habit they will adopt and quiz their bench partner on one Bhikhantola fact."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "level": "FOUNDATION",
+    "task_hi": "\"उद्योगिनं पुरुषसिंहमुपैति लक्ष्मीः\" सूक्ति और पाठ के 5 मुख्य तथ्य (भीखनटोला, 1 कोस, छात्रवृत्ति, स्नातक, लोक सेवा) लिखें।",
+    "task_en": "Copy the Sanskrit motto and 5 milestone facts."
+  },
+  {
+    "level": "BOARD",
+    "task_hi": "रामप्रवेश राम ने निर्धनता में भी उच्च शिक्षा कैसे प्राप्त की? 2-अंकीय उत्तर लिखें।",
+    "task_en": "Write a 2-mark answer on how Rampravesh funded higher studies despite poverty."
+  },
+  {
+    "level": "CHALLENGE",
+    "task_hi": "\"कर्मवीरकथा\" पाठ के आधार पर रामप्रवेश राम का चरित्र-चित्रण 5 अंकों के स्तर का लिखें।",
+    "task_en": "Write a full 5-mark character sketch of Rampravesh Ram."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "misconception_hi": "छात्र मानते हैं कि रामप्रवेश राम को उसके पिता ने शहर भेजकर खूब पैसे दिए थे।",
+    "misconception_en": "Students assume his family funded his college.",
+    "correction_hi": "पाठ में स्पष्ट है कि **पिता धन भेजने में असमर्थ थे** — रामप्रवेश ने **छात्रवृत्ति और छोटे छात्रों को ट्यूशन पढ़ाकर** स्वयं पढ़ाई की!",
+    "correction_en": "Clarify: His father could not afford college fees; scholarships and tutoring juniors paid his way."
+  }
+]$json$::jsonb
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  duration_periods                   = EXCLUDED.duration_periods,
+  objectives_hi                      = EXCLUDED.objectives_hi,
+  objectives_en                      = EXCLUDED.objectives_en,
+  teaching_steps_json                = EXCLUDED.teaching_steps_json,
+  blackboard_points_json             = EXCLUDED.blackboard_points_json,
+  classroom_activities_json          = EXCLUDED.classroom_activities_json,
+  homework_json                      = EXCLUDED.homework_json,
+  common_student_misconceptions_json = EXCLUDED.common_student_misconceptions_json;
+
+INSERT INTO public.questions (
+  id, subject_id, chapter_id, topic_tag, bank_pool, question_type, difficulty_tier, exam_year_tag,
+  q_hi, q_en, options_json, correct_option, clue_hi, clue_en, explanation_hi, explanation_en,
+  model_answer_hi, model_answer_en, memory_cues_json, marking_scheme_json, visual_asset_json, is_published
+) VALUES
+  (
+    '10000008-0008-4000-8000-000000000001', 'bseb-10-sil-san', 'bseb-10-san-ch8', 'पात्र एवं स्थान', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', 'BSEB 2023',
+    'कर्मवीरकथा के नायक, उनके गाँव और विद्यालय की दूरी बताएँ।',
+    'Name the hero, his village, and the distance to his first school in Karmavirakatha.',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "कर्मवीर कौन हैं? वे किस राज्य के किस गाँव के थे और विद्यालय कितनी दूर था?",
+  "front_en": "Identify the Karmavira, his state, village, and distance to the primary school.",
+  "back_hi": "कर्मवीर: रामप्रवेश राम · राज्य: बिहार · गाँव: भीखनटोला · प्राथमिक विद्यालय की दूरी: 1 कोस (क्रोशमात्रदूरस्थम्)।",
+  "back_en": "Hero: Rampravesh Ram · State: Bihar · Village: Bhikhantola · School distance: 1 Kos.",
+  "pronunciation_hi": "रा-म-प्र-वे-श रा-म · भी-ख-न-टो-ला · क्रो-श-मा-त्र-दू-र-स्थ-म्",
+  "mnemonic_hi": "बिहार → भीखनटोला → रामप्रवेश राम → 1 कोस दूर स्कूल!",
+  "mnemonic_en": "Bihar -> Bhikhantola -> Rampravesh -> 1 Kos!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0008-4000-8000-000000000002', 'bseb-10-sil-san', 'bseb-10-san-ch8', 'अमर सूक्ति', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', NULL,
+    '"उद्योगिनं पुरुषसिंहमुपैति लक्ष्मीः" इस सूक्ति का अर्थ व समास बताएँ।',
+    'Explain the maxim "Udyoginam purushasimham upaiti Lakshmih" and "Karmavirah".',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "\"उद्योगिनं पुरुषसिंहमुपैति लक्ष्मीः\" का अर्थ और \"कर्मवीरः\" का समास बताएँ।",
+  "front_en": "Give the meaning of the diligence proverb and Samasa of Karmavirah.",
+  "back_hi": "अर्थ: परिश्रमी पुरुष-सिंह के पास ही लक्ष्मी (सफलता) आती है · कर्मवीरः = कर्मणि वीरः (सप्तमी तत्पुरुष समास)।",
+  "back_en": "Fortune seeks the hardworking lion-hearted person · Karmavirah = Karmani virah (Saptami Tatpurusha).",
+  "pronunciation_hi": "उ-द्यो-गि-नं पु-रु-ष-सिं-ह-मु-पै-ति ल-क्ष्मीः",
+  "mnemonic_hi": "उद्योगी = परिश्रमी; कर्म में वीर = कर्मवीर!",
+  "mnemonic_en": "Udyogi = diligent; hero in action = Karmavira!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0008-4000-8000-000000000003', 'bseb-10-sil-san', 'bseb-10-san-ch8', 'घटनाक्रम मिलान', 'PRACTICE', 'MATCH_PAIRS', 'FOUNDATION', 'BSEB 2024',
+    'रामप्रवेश राम के जीवन की घटनाओं का सही मिलान करें:',
+    'Match the milestones of Rampravesh Ram’s life cleanly:',
+    NULL, NULL,
+    'गाँव, छात्रवृत्ति, स्नातक स्थान और मुख्य सूक्ति जोड़ें।', 'Match village, fee source, graduation rank, and final triumph.',
+    'भीखनटोला = बिहार ग्राम, महाविद्यालय खर्च = छात्रवृत्ति व ट्यूशन, स्नातक = प्रथम स्थान, परीक्षा = केन्द्रीय लोक सेवा।', 'All 4 facts reflect Chapter 8 accurately.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "MATCH_PAIRS",
+  "instruction_hi": "जीवन घटनाओं का मिलान करें",
+  "instruction_en": "Match milestones of Karmavirakatha",
+  "pairs": [
+    {
+      "id": "s8-m1",
+      "left_hi": "भीखनटोला",
+      "left_en": "Bhikhantola",
+      "right_hi": "बिहार राज्य का दुर्गम गाँव (जन्मस्थान)",
+      "right_en": "Remote Bihar village where he was born"
+    },
+    {
+      "id": "s8-m2",
+      "left_hi": "महाविद्यालय का खर्च",
+      "left_en": "College Funding",
+      "right_hi": "छात्रवृत्ति व छोटे छात्रों को ट्यूशन पढ़ाकर",
+      "right_en": "Scholarships & tutoring junior pupils"
+    },
+    {
+      "id": "s8-m3",
+      "left_hi": "स्नातक परीक्षा (B.A.)",
+      "left_en": "Graduation Exam",
+      "right_hi": "महाविद्यालय में प्रथम स्थान प्राप्त किया",
+      "right_en": "Secured 1st Rank in college"
+    },
+    {
+      "id": "s8-m4",
+      "left_hi": "केन्द्रीय लोक सेवा परीक्षा",
+      "left_en": "Central Public Service",
+      "right_hi": "स्वाध्याय से उन्नत स्थान प्राप्त किया",
+      "right_en": "Won top merit via self-study"
+    }
+  ]
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0008-4000-8000-000000000004', 'bseb-10-sil-san', 'bseb-10-san-ch8', 'संस्कृत सूक्ति 1', 'PRACTICE', 'SENTENCE_BUILDER', 'FOUNDATION', 'BSEB 2023',
+    'अमर सूक्ति सजाएँ: "परिश्रमी पुरुष-सिंह के पास लक्ष्मी आती है।"',
+    'Assemble the golden proverb: "Fortune approaches the hardworking lion-like man."',
+    NULL, NULL,
+    '"उद्योगिनं" विशेषण के बाद "पुरुषसिंहम्" और "उपैति लक्ष्मीः" रखें।', 'Order: "उद्योगिनं पुरुषसिंहम् उपैति लक्ष्मीः".',
+    'मूल सूक्ति: "उद्योगिनं पुरुषसिंहम् उपैति लक्ष्मीः" (संधि रूप: पुरुषसिंहमुपैति)।', 'Exact maxim: "उद्योगिनं पुरुषसिंहम् उपैति लक्ष्मीः".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "परिश्रमी पुरुष-सिंह के पास लक्ष्मी स्वयं आती है।",
+  "prompt_en": "Build the iconic Sanskrit motto of Karmavirakatha",
+  "grammar_formula": "कर्म (उद्योगिनं पुरुषसिंहम्) + क्रिया (उपैति) + कर्ता (लक्ष्मीः)",
+  "tokens": [
+    "उद्योगिनं",
+    "पुरुषसिंहम्",
+    "उपैति",
+    "लक्ष्मीः"
+  ],
+  "distractors": [
+    "अलसः",
+    "गच्छति"
+  ],
+  "correct_sentence": "उद्योगिनं पुरुषसिंहम् उपैति लक्ष्मीः",
+  "pronunciation_hi": "उ-द्यो-गि-नं पु-रु-ष-सिं-ह-मु-पै-ति ल-क्ष्मीः"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0008-4000-8000-000000000005', 'bseb-10-sil-san', 'bseb-10-san-ch8', 'संस्कृत वाक्य 2', 'PRACTICE', 'SENTENCE_BUILDER', 'BOARD', NULL,
+    'सही संस्कृत वाक्य बनाएँ: "बिहार राज्य के दुर्गम क्षेत्र में भीखनटोला नामक ग्राम है।"',
+    'Assemble the opening sentence introducing Bhikhantola in Bihar:',
+    NULL, NULL,
+    '"बिहारराज्यस्य" (षष्ठी) और "दुर्गमप्रान्ते" (सप्तमी) के बाद गाँव का नाम रखें।', 'Sequence: "बिहारराज्यस्य दुर्गमप्रान्ते भीखनटोला नाम ग्रामः अस्ति".',
+    'सही वाक्य: "बिहारराज्यस्य दुर्गमप्रान्ते भीखनटोला नाम ग्रामः अस्ति"।', 'Exact sentence: "बिहारराज्यस्य दुर्गमप्रान्ते भीखनटोला नाम ग्रामः अस्ति".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "बिहार राज्य के दुर्गम क्षेत्र में भीखनटोला नामक ग्राम है।",
+  "prompt_en": "Build the geographical opening of Chapter 8",
+  "grammar_formula": "षष्ठी (बिहारराज्यस्य) + सप्तमी (दुर्गमप्रान्ते) + नाम + कर्ता (ग्रामः) + अस्ति",
+  "tokens": [
+    "बिहारराज्यस्य",
+    "दुर्गमप्रान्ते",
+    "भीखनटोला",
+    "नाम",
+    "ग्रामः",
+    "अस्ति"
+  ],
+  "distractors": [
+    "मिथिलायाः",
+    "नगरम्"
+  ],
+  "correct_sentence": "बिहारराज्यस्य दुर्गमप्रान्ते भीखनटोला नाम ग्रामः अस्ति",
+  "pronunciation_hi": "बि-हा-र-रा-ज्य-स्य दु-र्ग-म-प्रा-न्ते भी-ख-न-टो-ला ना-म ग्रा-मः अ-स्ति"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0008-4000-8000-000000000006', 'bseb-10-sil-san', 'bseb-10-san-ch8', 'निर्णय व संघर्ष लैब', 'PRACTICE', 'SCENARIO_LAB', 'BOARD', 'BSEB 2024',
+    'रामप्रवेश राम ने पिता द्वारा धन न भेज पाने की कठिन परिस्थिति में भी स्नातक की पढ़ाई कैसे पूरी की?',
+    'How did Rampravesh sustain his college studies when his father could no longer send money?',
+    NULL, NULL,
+    'छात्रवृत्ति के साथ उनके अपने परिश्रम (कनिष्ठ छात्रों को पढ़ाना) को देखें।', 'Look for merit scholarships plus tutoring younger students.',
+    'उन्होंने छात्रवृत्ति और नगर के कनिष्ठ (छोटे) छात्रों को ट्यूशन पढ़ाकर धन कमाया और स्वाध्याय से स्नातक में प्रथम स्थान प्राप्त किया।', 'He combined scholarships with teaching junior pupils while excelling in self-study.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SCENARIO_LAB",
+  "variant": "WRITING_TEMPLATE",
+  "scene_title_hi": "संकट समाधान जाँच: रामप्रवेश का महाविद्यालय संघर्ष",
+  "scene_title_en": "Adversity Test: Rampravesh’s College Struggle",
+  "prompt_hi": "कथा के अनुसार धन के अभाव में रामप्रवेश ने क्या सही कदम उठाया?",
+  "prompt_en": "Pick the exact path Rampravesh followed in Chapter 8:",
+  "scene_diagram": null,
+  "choices": [
+    {
+      "id": "c1",
+      "icon": "FileText",
+      "label_hi": "पढ़ाई बीच में छोड़कर गाँव लौटकर केवल मजदूरी करने लगे।",
+      "label_en": "Dropped out to return home."
+    },
+    {
+      "id": "c2",
+      "icon": "MessageSquare",
+      "label_hi": "अपने मित्रों से भारी कर्ज लेकर शहर से दूर चले गए।",
+      "label_en": "Took heavy loans and left town."
+    },
+    {
+      "id": "c3",
+      "icon": "PenTool",
+      "label_hi": "परीक्षा दिए बिना ही स्नातक की डिग्री प्राप्त कर ली।",
+      "label_en": "Received a degree without exams."
+    },
+    {
+      "id": "c4",
+      "icon": "Sparkles",
+      "label_hi": "छात्रवृत्ति व छोटे छात्रों को ट्यूशन पढ़ाकर पढ़ाई का खर्च उठाया और स्वाध्याय से प्रथम स्थान पाया।",
+      "label_en": "Used scholarships and tutored junior students to pay fees, ranking 1st via self-study."
+    }
+  ],
+  "correct_choice_id": "c4"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000008-0008-4000-8000-000000000007', 'bseb-10-sil-san', 'bseb-10-san-ch8', 'गाँव का नाम MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2023',
+    'कर्मवीर रामप्रवेश राम के गाँव का क्या नाम था?',
+    'What was the name of Karmavira Rampravesh Ram’s village?',
+    $json$[{"key":"A","text_hi":"रामटोला","text_en":"Ramtola"},{"key":"B","text_hi":"भीखनटोला","text_en":"Bhikhantola"},{"key":"C","text_hi":"सीतापुर","text_en":"Sitapur"},{"key":"D","text_hi":"कपिलवस्तु","text_en":"Kapilavastu"}]$json$::jsonb, 'B',
+    'बिहार राज्य का दुर्गम ग्राम जहाँ एक कोस दूर विद्यालय खुला था।', 'The remote Bihar village visited by the visionary teacher.',
+    'कर्मवीर रामप्रवेश राम का जन्म बिहार के **भीखनटोला** गाँव में हुआ था।', 'His village was Bhikhantola in Bihar.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0008-4000-8000-000000000008', 'bseb-10-sil-san', 'bseb-10-san-ch8', 'विद्यालय दूरी MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2022',
+    'भीखनटोला से प्राथमिक विद्यालय कितनी दूर था?',
+    'How far was the primary school from Bhikhantola village?',
+    $json$[{"key":"A","text_hi":"एक कोस (क्रोशमात्रदूरस्थम्)","text_en":"One Kos (Kroshamatradurastham)"},{"key":"B","text_hi":"दस कोस","text_en":"Ten Kos"},{"key":"C","text_hi":"सौ मील","text_en":"Hundred Miles"},{"key":"D","text_hi":"पाँच योजन","text_en":"Five Yojanas"}]$json$::jsonb, 'A',
+    '"क्रोशमात्रदूरस्थम् प्राथमिकं विद्यालयं..."।', 'Translate "Krosha-matra" = just one kos.',
+    'प्रशासन द्वारा भीखनटोला से **एक कोस (क्रोशमात्रदूरस्थम्)** की दूरी पर प्राथमिक विद्यालय स्थापित किया गया था।', 'The primary school was 1 Kos away.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0008-4000-8000-000000000009', 'bseb-10-sil-san', 'bseb-10-san-ch8', 'स्नातक स्थान MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2024',
+    'स्नातक (Graduation) की परीक्षा में रामप्रवेश राम ने विश्वविद्यालय/महाविद्यालय में कौन-सा स्थान प्राप्त किया?',
+    'Which rank did Rampravesh Ram secure in his Graduation (B.A.) examination?',
+    $json$[{"key":"A","text_hi":"तृतीय स्थान","text_en":"Third place"},{"key":"B","text_hi":"द्वितीय स्थान","text_en":"Second place"},{"key":"C","text_hi":"प्रथम स्थान","text_en":"First place"},{"key":"D","text_hi":"चतुर्थ स्थान","text_en":"Fourth place"}]$json$::jsonb, 'C',
+    'उन्होंने विद्यालय का नाम रोशन करते हुए सर्वोच्च स्थान पाया।', 'He topped his entire college!',
+    'रामप्रवेश राम ने स्नातक परीक्षा में **प्रथम स्थान** प्राप्त कर अपने महाविद्यालय की ख्याति बढ़ाई।', 'He secured First Position in Graduation.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0008-4000-8000-000000000010', 'bseb-10-sil-san', 'bseb-10-san-ch8', 'लक्ष्मी सूक्ति MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2021',
+    '"उद्योगिनं पुरुषसिंहमुपैति लक्ष्मीः" — लक्ष्मी (सफलता) किसके पास आती है?',
+    'To whom does Lakshmi (success/fortune) come according to the proverb in Karmavirakatha?',
+    $json$[{"key":"A","text_hi":"आलसी व्यक्ति के पास","text_en":"To the lazy person"},{"key":"B","text_hi":"सोते हुए व्यक्ति के पास","text_en":"To the sleeping person"},{"key":"C","text_hi":"डरपोक व्यक्ति के पास","text_en":"To the fearful person"},{"key":"D","text_hi":"उद्योगी (परिश्रमी) पुरुष-सिंह के पास","text_en":"To the diligent, courageous worker"}]$json$::jsonb, 'D',
+    'सूक्ति का प्रथम शब्द "उद्योगिनम्" का अर्थ सोचें।', 'Translate "Udyoginam".',
+    'लक्ष्मी सदैव **उद्योगी (परिश्रमी)** पुरुष-सिंह के पास चलकर आती है।', 'Fortune seeks out the diligent (Udyoginam).',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0008-4000-8000-000000000011', 'bseb-10-sil-san', 'bseb-10-san-ch8', 'भीखनटोला दर्शक MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2023',
+    'भीखनटोला गाँव में बालक रामप्रवेश को खेलते हुए किसने देखा और पढ़ाना शुरू किया?',
+    'Who noticed young Rampravesh playing in Bhikhantola and guided his education?',
+    $json$[{"key":"A","text_hi":"राजा ने","text_en":"A King"},{"key":"B","text_hi":"नेता ने","text_en":"A Politician"},{"key":"C","text_hi":"व्यापारी ने","text_en":"A Merchant"},{"key":"D","text_hi":"नवीन-दृष्टि-सम्पन्न शिक्षक ने","text_en":"A visionary school teacher"}]$json$::jsonb, 'D',
+    'जिन्होंने खेलते हुए बालक की विलक्षण प्रतिभा पहचान कर उसे विद्यालय में प्रवेश दिलाया।', 'The progressive primary school teacher.',
+    'भीखनटोला देखने आए एक **नवीन-दृष्टि-सम्पन्न शिक्षक** ने रामप्रवेश को खेलते देखकर उसकी प्रतिभा पहचानी और उसे पढ़ाना आरम्भ किया।', 'A progressive teacher spotted his spark and mentored him.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0008-4000-8000-000000000012', 'bseb-10-sil-san', 'bseb-10-san-ch8', 'लोक सेवा परीक्षा MCQ', 'PRACTICE', 'MCQ', 'TOPPER', 'BSEB 2024',
+    'रामप्रवेश राम ने किस अखिल भारतीय परीक्षा में अपने व्यापक स्वाध्याय से उन्नत स्थान प्राप्त किया?',
+    'In which national competition did Rampravesh Ram win a high position through self-study?',
+    $json$[{"key":"A","text_hi":"केन्द्रीय लोक सेवा परीक्षा में","text_en":"Central Public Service Examination"},{"key":"B","text_hi":"केवल पंचायत परीक्षा में","text_en":"Village Panchayat test only"},{"key":"C","text_hi":"संगीत प्रतियोगिता में","text_en":"Music contest"},{"key":"D","text_hi":"खेल प्रतियोगिता में","text_en":"Sports tournament"}]$json$::jsonb, 'A',
+    'जहाँ साक्षात्कार (Interview) में समिति उनके ज्ञान व कठिन अभ्यास से मुग्ध हुई।', 'The highest administrative exam described in the chapter.',
+    'रामप्रवेश राम ने **केन्द्रीय लोक सेवा परीक्षा (Central Public Service Examination)** में उच्च स्थान प्राप्त किया।', 'He secured a high rank in the Central Public Service exam.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0008-4000-8000-000000000013', 'bseb-10-sil-san', 'bseb-10-san-ch8', 'Exam Pool: कर्मवीर व्यक्ति', 'EXAM_ONLY', 'MCQ', 'BOARD', 'BSEB 2022',
+    'कर्मवीरकथा किसकी संघर्षपूर्ण सफलता की कहानी है?',
+    'Whose inspiring struggle and success is narrated in "Karmavirakatha"?',
+    $json$[{"key":"A","text_hi":"वीरेश्वर की","text_en":"Vireshvara"},{"key":"B","text_hi":"रामप्रवेश राम की","text_en":"Rampravesh Ram"},{"key":"C","text_hi":"स्वामी विरजानन्द की","text_en":"Swami Virajananda"},{"key":"D","text_hi":"दामोदरगुप्त की","text_en":"Damodargupta"}]$json$::jsonb, 'B',
+    'भीखनटोला ग्राम के दलित परिवार का प्रतिभाशाली बालक।', 'The diligent boy from Bhikhantola.',
+    'कर्मवीरकथा **रामप्रवेश राम** के जीवन संघर्ष और सफलता की कथा है।', 'Karmavirakatha tells the story of Rampravesh Ram.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0008-4000-8000-000000000014', 'bseb-10-sil-san', 'bseb-10-san-ch8', 'Exam Pool: कर्मवीर समास', 'EXAM_ONLY', 'MCQ', 'TOPPER', 'BSEB 2024',
+    'अर्थाभाव (धन की कमी) के समय रामप्रवेश ने महाविद्यालय में अपनी फीस और अध्ययन का खर्च कैसे निकाला?',
+    'During financial hardship, how did Rampravesh finance his college education?',
+    $json$[{"key":"A","text_hi":"खेती बेचकर","text_en":"Selling land"},{"key":"B","text_hi":"बैंक ऋण लेकर","text_en":"Bank loan"},{"key":"C","text_hi":"छात्रवृत्ति व कनिष्ठ छात्रों को ट्यूशन पढ़ाकर","text_en":"Merit scholarships & tutoring younger students"},{"key":"D","text_hi":"चोरी से धन लेकर","text_en":"Stealing"}]$json$::jsonb, 'C',
+    'अपने ज्ञान को ही आमदनी और पढ़ाई दोनों का माध्यम बनाया!', 'He used scholarships and taught junior students.',
+    'छात्रवृत्ति से मिली राशि और नगर के कनिष्ठ (छोटे) छात्रों को पढ़ाकर रामप्रवेश ने महाविद्यालय की पढ़ाई पूरी की।', 'Scholarships and teaching junior pupils funded his college education.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0008-4000-8000-000000000015', 'bseb-10-sil-san', 'bseb-10-san-ch8', 'लघु उत्तरीय (2 अंक)', 'PRACTICE', 'SHORT_2M', 'BOARD', 'BSEB 2024',
+    'रामप्रवेश राम का जन्म कहाँ हुआ था और उन्होंने किस प्रकार उच्च पद प्राप्त किया?',
+    'Where was Rampravesh Ram born, and how did he rise to a high administrative position?',
+    NULL, NULL,
+    'भीखनटोला (बिहार), नवीन-दृष्टि शिक्षक, छात्रवृत्ति/ट्यूशन, स्नातक #1 व केन्द्रीय लोक सेवा लिखें।', 'Include Bhikhantola, teacher, scholarships/tutoring, and UPSC.',
+    NULL, NULL,
+    'रामप्रवेश राम का जन्म बिहार राज्य के दुर्गम क्षेत्र **भीखनटोला** गाँव के एक निर्धन दलित परिवार में हुआ था। एक **नवीन-दृष्टि वाले शिक्षक** के मार्गदर्शन, विद्यालय से प्राप्त **छात्रवृत्ति**, छोटे बच्चों को **ट्यूशन पढ़ाने**, और पुस्तकालय में गहन **स्वाध्याय** द्वारा उन्होंने स्नातक में प्रथम स्थान तथा **केन्द्रीय लोक सेवा परीक्षा** में उन्नत स्थान प्राप्त किया।', 'Rampravesh Ram was born into a poor Dalit family in remote **Bhikhantola (Bihar)**. Guided by a visionary teacher and sustained through **scholarships, tutoring junior students, and tireless library self-study**, he topped Graduation and earned a high position in the **Central Public Service examination**.',
+    $json$[{"cue_hi":"भीखनटोला (बिहार) · टूटी झोपड़ी · शिक्षक","cue_en":"Bhikhantola & mentor teacher"},{"cue_hi":"छात्रवृत्ति + ट्यूशन + स्वाध्याय → लोक सेवा","cue_en":"Scholarships + tutoring -> UPSC"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1,"criterion_hi":"भीखनटोला (बिहार) व पारिवारिक निर्धनता का उल्लेख","criterion_en":"Mentions Bhikhantola & poverty"},{"step_no":2,"marks":1,"criterion_hi":"शिक्षक, छात्रवृत्ति, ट्यूशन व केन्द्रीय लोक सेवा सफलता लिखने पर","criterion_en":"Covers mentorship, self-funding & UPSC triumph"}]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000008-0008-4000-8000-000000000016', 'bseb-10-sil-san', 'bseb-10-san-ch8', 'दीर्घ / चरित्र-चित्रण (5 अंक)', 'PRACTICE', 'LONG_5M', 'TOPPER', 'BSEB 2023',
+    '"कर्मवीरकथा" पाठ से विद्यार्थियों को क्या प्रेरणा मिलती है? रामप्रवेश राम का सविस्तार चरित्र-चित्रण करें।',
+    'What inspiration does Karmavirakatha offer students? Write a detailed character sketch of Rampravesh Ram.',
+    NULL, NULL,
+    'भीखनटोला संघर्ष, नवीन शिक्षक, ट्यूशन-स्वाध्याय, स्नातक/लोक सेवा व "उद्योगिनं पुरुषसिंहमुपैति लक्ष्मीः" लिखें।', 'Structure across early hardship, education, self-reliance, excellence, and message.',
+    NULL, NULL,
+    '**"कर्मवीरकथा"** बिहार के ग्रामीण छात्रों के लिए आशा और पुरुषार्थ का जीवन्त उदाहरण है:
+
+1. **विपरीत परिस्थितियों से संघर्ष:** भीखनटोला की झोपड़ी (जो वर्षा नहीं रोक सकती थी) में जन्म लेकर भी उन्होंने गरीबी को कभी बहाना नहीं बनाया।
+2. **गुरु-निष्ठा व ज्ञान-पिपासा:** नवीन दृष्टि वाले शिक्षक के प्रोत्साहन से उन्होंने अध्ययन को ही जीवन की परम गति (*विद्याधिगमः*) बना लिया।
+3. **स्वावलम्बन (Self-Reliance):** छात्रवृत्ति और छोटे बच्चों को पढ़ाकर महाविद्यालय का खर्च उठाया, तथा पुस्तकालय में सभी विषयों का गहन स्वाध्याय किया।
+4. **सर्वोच्च उपलब्धि व संदेश:** स्नातक में प्रथम स्थान एवं केन्द्रीय लोक सेवा परीक्षा में उन्नत स्थान प्राप्त कर उन्होंने सिद्ध कर दिया — *"उद्योगिनं पुरुषसिंहमुपैति लक्ष्मीः"* अर्थात् परिश्रमी व्यक्ति को सफलता अवश्य मिलती है।', '**"Karmavirakatha"** inspires rural youth across Bihar:
+
+1. **Overcoming Deprivation:** Born in a leaking hut in Bhikhantola, Rampravesh never made poverty an excuse.
+2. **Respect for Mentorship:** Guided by a visionary teacher, he made learning his supreme mission.
+3. **Self-Reliance & Self-Study:** He earned scholarships, tutored younger students for college fees, and mastered wide knowledge in the library.
+4. **National Excellence:** Standing 1st in Graduation and impressing the Central Public Service interview board, he proved the timeless proverb: *"Fortune seeks out the diligent, courageous worker."*',
+    $json$[{"cue_hi":"भीखनटोला की झोपड़ी से संघर्ष","cue_en":"Humble Bhikhantola roots"},{"cue_hi":"शिक्षक का मार्गदर्शन व विद्याप्रेम","cue_en":"Teacher spark & devotion to study"},{"cue_hi":"छात्रवृत्ति व ट्यूशन से स्वावलम्बन","cue_en":"Self-reliance via tutoring"},{"cue_hi":"स्नातक #1, लोक सेवा व अमर सूक्ति","cue_en":"UPSC merit & closing motto"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1,"criterion_hi":"भीखनटोला व गरीबी की पृष्ठभूमि","criterion_en":"Bhikhantola roots & poverty"},{"step_no":2,"marks":1.5,"criterion_hi":"शिक्षक का सहयोग, छात्रवृत्ति व ट्यूशन से स्वावलम्बन","criterion_en":"Mentorship & self-funding college"},{"step_no":3,"marks":1.5,"criterion_hi":"स्नातक प्रथम स्थान, स्वाध्याय व लोक सेवा सफलता","criterion_en":"Grad 1st, library study & UPSC"},{"step_no":4,"marks":1,"criterion_hi":"अमर सूक्ति व विद्यार्थियों के लिए स्पष्ट संदेश","criterion_en":"Quote & student inspiration"}]$json$::jsonb,
+    NULL,
+    true
+  )
+ON CONFLICT (id) DO UPDATE SET
+  subject_id          = EXCLUDED.subject_id,
+  chapter_id          = EXCLUDED.chapter_id,
+  topic_tag           = EXCLUDED.topic_tag,
+  bank_pool           = EXCLUDED.bank_pool,
+  question_type       = EXCLUDED.question_type,
+  difficulty_tier     = EXCLUDED.difficulty_tier,
+  exam_year_tag       = EXCLUDED.exam_year_tag,
+  q_hi                = EXCLUDED.q_hi,
+  q_en                = EXCLUDED.q_en,
+  options_json        = EXCLUDED.options_json,
+  correct_option      = EXCLUDED.correct_option,
+  clue_hi             = EXCLUDED.clue_hi,
+  clue_en             = EXCLUDED.clue_en,
+  explanation_hi      = EXCLUDED.explanation_hi,
+  explanation_en      = EXCLUDED.explanation_en,
+  model_answer_hi     = EXCLUDED.model_answer_hi,
+  model_answer_en     = EXCLUDED.model_answer_en,
+  memory_cues_json    = EXCLUDED.memory_cues_json,
+  marking_scheme_json = EXCLUDED.marking_scheme_json,
+  visual_asset_json   = EXCLUDED.visual_asset_json,
+  is_published        = EXCLUDED.is_published;
+
+-- #############################################################################
+-- PART 9 / 10: 009_seed_class10_sanskrit_part2.sql
+-- #############################################################################
+
+-- =============================================================================
+-- Students of Bihar (9-12) — BSEB Class 10 Sanskrit (पीयूषम् भाग-2 + व्याकरण-रचना) — Part 2 (Ch 9–16)
+-- Subject ID: bseb-10-sil-san (BSEB Code 105)
+-- Covers: स्वामी दयानन्दः, मन्दाकिनीवर्णनम्, व्याघ्रपथिककथा, कर्णस्य दानवीरता,
+--         विश्वशान्तिः, शास्त्रकाराः, संस्कृत व्याकरण मास्टरी (25+M), संस्कृत रचना एवं अनुवाद (34M)
+--         (8 Chapters, 8 Lesson Plans, 128 Questions)
+-- Deterministic UUID Namespace: 10000009-0001..0008-4000-8000-0000000000XX
+-- 100% Idempotent (ON CONFLICT DO UPDATE) · Verified against QUALITY_CHECKLIST.md
+-- =============================================================================
+
+-- -----------------------------------------------------------------------------
+-- 1. CHAPTERS CATALOG UPSERT
+-- -----------------------------------------------------------------------------
+
+INSERT INTO public.chapters (
+  id, subject_id, chapter_no, title_en, title_hi, summary_en, summary_hi, bseb_weightage_marks, estimated_mins, is_published
+) VALUES
+  ('bseb-10-san-ch9', 'bseb-10-sil-san', 9, 'Swami Dayanandah (Social Reformer & Founder of Arya Samaj)', 'स्वामी दयानन्दः (समाज-सुधारक एवं आर्यसमाज के संस्थापक)', 'Life and reform mission of Swami Dayananda Saraswati (Mulashankara, born 1824 in Tankara, Gujarat) — the Mahashivaratri awakening, tutelage under blind sage Virajananda in Mathura, founding Arya Samaj (1875 in Mumbai), authoring Satyarthaprakasha, and championing women’s education and D.A.V. schools.', 'आधुनिक भारत के महान समाज-उद्धारक स्वामी दयानन्द सरस्वती (मूल नाम: मूलशङ्कर, जन्म: 1824 टंकारा, गुजरात) का जीवन-चरित — महाशिवरात्रि का मूषक प्रसंग, मथुरा में प्रज्ञाचक्षु गुरु विरजानन्द से वेदाध्ययन, 1875 ई. में मुम्बई में आर्यसमाज की स्थापना, "सत्यार्थप्रकाश" रचना तथा D.A.V. विद्यालय।', 6, 17, true),
+  ('bseb-10-san-ch10', 'bseb-10-sil-san', 10, 'Mandakinivarnanam (Description of River Mandakini — Valmiki Ramayana)', 'मन्दाकिनीवर्णनम् (वाल्मीकि रामायण — अयोध्याकाण्ड, चित्रकूट वर्णन)', 'Ten lyrical Anushtubh verses from Valmiki Ramayana (Ayodhyakanda, Sarga 95) where Shri Rama lovingly shows the sacred Mandakini river at Chitrakuta to Sita — describing swan-graced ghats, deer-touched water, bark-clad sages raising arms to the Sun, and wind-tossed flowering mountain peaks.', 'महर्षि वाल्मीकि रचित रामायण के अयोध्याकाण्ड (सर्ग 95) से संकलित 10 अनुष्टुप् छन्द के रमणीय श्लोक, जिनमें वनवास काल में चित्रकूट पहुँचे श्रीराम देवी सीता (विशालाक्षि, सीते, तनुमध्यमे) को हंस-सारस से सुशोभित, हिरणों के पीए हुए जल वाली व ऋषियों द्वारा पूजित पावन मन्दाकिनी नदी की शोभा दिखाते हैं।', 6, 18, true),
+  ('bseb-10-san-ch11', 'bseb-10-sil-san', 11, 'Vyaghrapathikakatha (The Old Tiger & The Greedy Traveller — Hitopadesha)', 'व्याघ्रपथिककथा (नारायण पण्डित कृत "हितोपदेश" की नीति-कथा)', 'Narayana Pandita’s classic cautionary tale from Hitopadesha (Mitralabha): a toothless old tiger holds Kusha grass and a golden bangle (suvarnakankana) by a pond, luring a greedy traveller into deep mud (mahapanka) with pious quotes before devouring him.', 'नारायण पण्डित रचित सुप्रसिद्ध संस्कृत ग्रन्थ "हितोपदेश" (मित्रलाभ खण्ड) की नीति-कथा — हाथ में कुश और सोने का कङ्गन (सुवर्णकङ्कण) लेकर तालाब किनारे बैठे बूढ़े, नख-दन्तहीन बाघ के छल-वचनों से लोभी राहगीर (पथिक) का महापङ्क (गहरे कीचड़) में फँसकर मारा जाना और लोभ के दुष्परिणाम की शिक्षा।', 7, 18, true),
+  ('bseb-10-san-ch12', 'bseb-10-sil-san', 12, 'Karnasya Danavirata (Karna’s Heroic Generosity — Mahakavi Bhasa)', 'कर्णस्य दानवीरता (महाकवि भास कृत "कर्णभारम्" नाटक)', 'A dramatic Sanskrit one-act gem from Mahakavi Bhasa’s Karnabharam: disguised as a Brahmin, Lord Indra (Shakra) begs Karna for a "huge alms". Karna offers thousands of cows, horses, elephants, endless gold, the earth, and even his own head — Indra refuses all ("Nechchhami") until Karna willingly cuts off his innate protective armour and earrings (Kavacha-Kundala), uttering the immortal verse on charity enduring beyond time.', 'महाकवि भास के प्रसिद्ध एकांकी नाटक "कर्णभारम्" से संकलित अत्यन्त मर्मस्पर्शी प्रसंग — अर्जुन की सहायता हेतु ब्राह्मण वेश में आए इन्द्र (शक्र) द्वारा "महत्तरा भिक्षा" की याचना, कर्ण द्वारा क्रमशः गाय, घोड़े, हाथी, कनक, पृथ्वी व अपने सिर तक का दान-प्रस्ताव तथा इन्द्र के "नेच्छामि" कहने पर शल्य के मना करने पर भी जन्मजात कवच-कुण्डल का महादान।', 7, 19, true),
+  ('bseb-10-san-ch13', 'bseb-10-sil-san', 13, 'Vishwashantih (World Peace, Vasudhaiva Kutumbakam & Non-Enmity)', 'विश्वशान्तिः (विश्व में शान्ति, वैर-त्याग एवं "वसुधैव कुटुम्बकम्")', 'An insightful modern Sanskrit essay analyzing the twin roots of global unrest — hatred (Dvesha) and intolerance (Asahishnuta) — and prescribing Buddha’s maxim "Enmity never pacifies enmity", selfless altruism (Paropakara), crisis relief among nations, and the ideal of "Vasudhaiva Kutumbakam" (The whole world is one family).', 'आधुनिक विश्व के अशान्ति-संकट और उसके समाधान का सारगर्भित संस्कृत निबन्ध — अशान्ति के दो मूल कारण (द्वेष और असहिष्णुता), ईर्ष्या की उत्पत्ति, भगवान बुद्ध का उपदेश ("अवैरेण वैरस्य शमनम्"), परोपकार, संकटकाल में राष्ट्रों द्वारा सहयोग तथा भारत का कालजयी उद्घोष "वसुधैव कुटुम्बकम्"।', 6, 16, true),
+  ('bseb-10-san-ch14', 'bseb-10-sil-san', 14, 'Shastrakarah (Founders of India’s Classical Sciences & Philosophy)', 'शास्त्रकाराः (भारत के 6 वेदाङ्ग, षड्दर्शन और विज्ञान के आचार्य)', 'An encyclopaedic classroom dialogue between teacher and students surveying India’s vast Shastra tradition — eternal Vedas vs Rishi-authored Shastras, the 6 Vedangas (Panini’s Ashtadhyayi, Yaska’s Nirukta, Pingala’s Chhanda, Lagadha’s Jyotisha), the 6 philosophical Darshanas (Sankhya, Yoga, Nyaya, Vaisheshika, Mimamsa, Vedanta), and scientific treatises by Charaka, Sushruta, Aryabhata, Varahamihira, and Parashara.', 'अध्यापक और छात्रों के रोचक कक्षा-संवाद के माध्यम से भारत की प्राचीन ज्ञान-विज्ञान और दर्शन परम्परा का संपूर्ण परिचय — नित्य वेद व कृतक शास्त्र, 6 वेदाङ्ग (शिक्षा, कल्प, व्याकरण-पाणिनि, निरुक्त-यास्क, छन्द-पिङ्गल, ज्योतिष), षड्दर्शन (सांख्य-कपिल, योग-पतञ्जलि, न्याय-गौतम, वैशेषिक-कणाद, मीमांसा-जैमिनि, वेदान्त-बादरायण) तथा आयुर्वेद (चरक/सुश्रुत) व खगोल-कृषि विज्ञान (आर्यभट/वराहमिहिर/पराशर)।', 7, 22, true),
+  ('bseb-10-san-ch15', 'bseb-10-sil-san', 15, 'Sanskrit Grammar Mastery: Sandhi, Samasa, Karaka, Upasarga & Pratyaya (25+ Marks)', 'संस्कृत व्याकरण मास्टरी: संधि, समास, कारक-विभक्ति, उपसर्ग एवं प्रत्यय (बोर्ड 25+ अंक)', 'High-yield BSEB Class 10 Sanskrit Grammar powerhouse covering 25+ annual OMR marks: Svara/Vyanjana/Visarga Sandhi rules, all 7 Samasas with Sanskrit Vigraha, key Paninian Karaka & Upapada Vibhakti sutras (Yenanga-vikarah, Saharthe tritiya, Ruchyartha, Namah, Bhitrartha, Nirdharana), all 22 Upasargas, and Krit/Taddhita/Stri Pratyayas.', 'बिहार बोर्ड मैट्रिक परीक्षा के 25 से 30+ ऑब्जेक्टिव अंक पक्के करने वाला संपूर्ण व्याकरण अध्याय — स्वर/व्यंजन/विसर्ग संधि के सूत्र, सातों समास (अव्ययीभाव, तत्पुरुष, कर्मधारय, द्विगु, द्वन्द्व, बहुव्रीहि, नञ्), प्रमुख कारक व उपपद विभक्ति सूत्र, 22 उपसर्ग और कृत्/तद्धित/स्त्री प्रत्यय की अचूक तालिका।', 25, 28, true),
+  ('bseb-10-san-ch16', 'bseb-10-sil-san', 16, 'Sanskrit Translation, Letter Writing, 7-Line Paragraph & Unseen Passage (34 Marks)', 'संस्कृत रचना एवं अनुप्रयोग: अनुवाद (6M), पत्र (8M), अनुच्छेद (7M) व गद्यांश (13M)', 'Complete BSEB Section-B Subjective Mastery covering all 34 non-textbook composition marks: the 9-cell Karta-Kriya table across 5 Lakaras, 15 high-frequency board translations, 3 full-score Sanskrit letter templates (Leave Application to Principal, Father for Book Money, Friend Congratulations), 5 ready 7-sentence essays (Asmakam Vidyalayah, Ganga Nadi, Pataliputram, Himalayah, Mam Priyah Kavih), and the 13-mark Unseen Passage strategy.', 'बिहार बोर्ड कक्षा 10 संस्कृत परीक्षा के पूरे 34 रचनात्मक अंक (13M अपठित गद्यांश + 8M दो पत्र-लेखन + 7M 7-वाक्य अनुच्छेद + 6M 6-वाक्य अनुवाद) पक्के करने वाला निर्णायक अध्याय — पाँच लकार व 9-खाना कर्ता-क्रिया चक्र, 15 पक्के बोर्ड अनुवाद, 3 पूर्ण संस्कृत पत्र-टेम्पलेट व 5 आदर्श अनुच्छेद।', 34, 30, true)
+ON CONFLICT (id) DO UPDATE SET
+  subject_id           = EXCLUDED.subject_id,
+  chapter_no           = EXCLUDED.chapter_no,
+  title_en             = EXCLUDED.title_en,
+  title_hi             = EXCLUDED.title_hi,
+  summary_en           = EXCLUDED.summary_en,
+  summary_hi           = EXCLUDED.summary_hi,
+  bseb_weightage_marks = EXCLUDED.bseb_weightage_marks,
+  estimated_mins       = EXCLUDED.estimated_mins,
+  is_published         = EXCLUDED.is_published;
+
+-- #############################################################################
+-- CHAPTER 9: BSEB-10-SAN-CH9 — Swami Dayanandah (Social Reformer & Founder of Arya Samaj)
+-- #############################################################################
+
+INSERT INTO public.chapter_notes (
+  chapter_id, mindmap_json, sections_json, board_capsule_json, quality_checks_json, status, version
+) VALUES (
+  'bseb-10-san-ch9',
+  $json${
+  "title_hi": "30-सेकंड माइंडमैप: स्वामी दयानन्दः",
+  "title_en": "30-Second Mindmap: Swami Dayanandah",
+  "read_time_seconds": 30,
+  "central_node": {
+    "id": "san9-root",
+    "label_hi": "स्वामी दयानन्दः",
+    "label_en": "Swami Dayananda Saraswati",
+    "subtitle_hi": "पीयूषम्-2, पाठ 9 · 1824 (टंकारा) – 1883 ई.",
+    "subtitle_en": "Piyusham-2, Ch 9 · 1824 (Tankara) – 1883 CE"
+  },
+  "branches": [
+    {
+      "id": "san9-b1",
+      "label_hi": "1. जन्म, बचपन व वैराग्य (1824)",
+      "label_en": "1. Birth & Early Awakening",
+      "color": "#1E3A8A",
+      "children": [
+        {
+          "id": "san9-b1a",
+          "label_hi": "जन्म: 1824 ई., टंकारा ग्राम (गुजरात) | बचपन का नाम: \"मूलशङ्कर\"",
+          "label_en": "Born 1824 CE at Tankara (Gujarat) · Birth name: Mulashankara"
+        },
+        {
+          "id": "san9-b1b",
+          "label_hi": "रात्रिजागरण (महाशिवरात्रि): शिवलिंग पर चूहे को नैवेद्य खाते देख मूर्तिपूजा के प्रति अनास्था व गृहत्याग",
+          "label_en": "Mahashivaratri mouse incident sparked quest for true God; left home at ~21"
+        }
+      ]
+    },
+    {
+      "id": "san9-b2",
+      "label_hi": "2. गुरु विरजानन्द व सत्यार्थप्रकाश",
+      "label_en": "2. Guru Virajananda & Scriptures",
+      "color": "#059669",
+      "children": [
+        {
+          "id": "san9-b2a",
+          "label_hi": "मथुरा में नेत्रहीन (प्रज्ञाचक्षु) गुरु स्वामी विरजानन्द से आर्ष ग्रन्थों का अध्ययन",
+          "label_en": "Studied authentic Vedas under blind scholar Swami Virajananda in Mathura"
+        },
+        {
+          "id": "san9-b2b",
+          "label_hi": "प्रमुख ग्रन्थ: \"सत्यार्थप्रकाश\" (राष्ट्रभाषा हिन्दी में) तथा वेदाङ्गभाष्य",
+          "label_en": "Masterwork: \"Satyarthaprakasha\" in Hindi to reach common people"
+        }
+      ]
+    },
+    {
+      "id": "san9-b3",
+      "label_hi": "3. आर्यसमाज व समाज-सुधार (1875)",
+      "label_en": "3. Arya Samaj (1875) & Reforms",
+      "color": "#D97706",
+      "children": [
+        {
+          "id": "san9-b3a",
+          "label_hi": "स्थापना: 1875 ई. मुम्बई (बम्बई) में \"आर्यसमाज\" की स्थापना (वेद-प्रचार हेतु)",
+          "label_en": "Founded Arya Samaj in 1875 in Mumbai to spread Vedic truth"
+        },
+        {
+          "id": "san9-b3b",
+          "label_hi": "कुरीति-निवारण: जातिवाद, अस्पृश्यता, बालविवाह विरोध तथा स्त्री-शिक्षा व विधवा-सम्मान",
+          "label_en": "Opposed untouchability & child marriage; championed girls’ education"
+        }
+      ]
+    },
+    {
+      "id": "san9-b4",
+      "label_hi": "4. मृत्यु एवं D.A.V. धरोहर (1883)",
+      "label_en": "4. Passing & D.A.V. Legacy (1883)",
+      "color": "#7C3AED",
+      "children": [
+        {
+          "id": "san9-b4a",
+          "label_hi": "1883 ई. में मृत्यु; अनुयायियों ने \"दयानन्द ऐंग्लो वैदिक (D.A.V.)\" विद्यालय शुरू किए",
+          "label_en": "Passed away 1883; followers established D.A.V. schools nationwide"
+        },
+        {
+          "id": "san9-b4b",
+          "label_hi": "19वीं सदी में स्वामीजी का योगदान आधुनिक भारतीय समाज के नवनिर्माण में अविस्मरणीय",
+          "label_en": "Key 19th-century pioneer of Indian social & educational renaissance"
+        }
+      ]
+    }
+  ]
+}$json$::jsonb,
+  $json$[
+  {
+    "id": "san9-sec1",
+    "order": 1,
+    "heading_hi": "1. 19वीं सदी की कुरीतियाँ और टंकारा के मूलशङ्कर (1824) का हृदय-परिवर्तन",
+    "heading_en": "1. 19th-Century Social Evils & Young Mulashankara’s Mahashivaratri Awakening",
+    "analogy_hi": "सोचिए 19वीं सदी में भारतीय समाज में जातिगत भेदभाव, छुआछूत, बालविवाह और लड़कियों को पढ़ने से रोकने जैसी अनेक कुरीतियाँ थीं। तभी गुजरात के **टंकारा** गाँव में एक जिज्ञासु बालक **मूलशङ्कर** ने महाशिवरात्रि की रात एक छोटा-सा दृश्य देखा — एक चूहा शिवमूर्ति पर चढ़कर प्रसाद खा रहा था! उस छोटे प्रश्न ने उन्हें स्वामी **दयानन्द सरस्वती** बना दिया!",
+    "analogy_en": "In 19th-century India, social ills like untouchability, child marriage, and denying education to girls blocked progress. One Mahashivaratri night in **Tankara, Gujarat**, a mouse eating temple offerings moved curious young **Mulashankara** to seek Truth — transforming him into **Swami Dayananda**!",
+    "visual_diagram": {
+      "type": "TIMELINE",
+      "title_hi": "स्वामी दयानन्द सरस्वती (1824–1883) के जीवन का ऐतिहासिक कालक्रम",
+      "title_en": "Life Timeline of Swami Dayananda Saraswati (1824–1883)",
+      "events": [
+        {
+          "year": "1824 ई.",
+          "title_hi": "जन्म — टंकारा ग्राम (गुजरात प्रदेश)",
+          "title_en": "Birth at Tankara (Gujarat)",
+          "detail_hi": "कर्मकाण्डी परिवार में जन्म; बचपन का नाम \"मूलशङ्कर\" (संस्कृत शिक्षा का आरम्भ)।",
+          "detail_en": "Born into an orthodox family; named Mulashankara.",
+          "highlight": true
+        },
+        {
+          "year": "शिवरात्रि",
+          "title_hi": "महाशिवरात्रि मूषक प्रसंग व गृहत्याग",
+          "title_en": "Mahashivaratri & Leaving Home",
+          "detail_hi": "मूर्ति पर मूषक देख मूर्तिपूजा के प्रति अनास्था; प्रिय बहन की मृत्यु से वैराग्य हो गया।",
+          "detail_en": "Seeing a mouse on the idol & his sister’s untimely death awakened deep renunciation."
+        },
+        {
+          "year": "मथुरा",
+          "title_hi": "प्रज्ञाचक्षु गुरु विरजानन्द से भेंट",
+          "title_en": "Guru Swami Virajananda in Mathura",
+          "detail_hi": "अनेक स्थानों पर भटकने के बाद नेत्रहीन विद्वान् गुरु से शुद्ध आर्ष ग्रन्थ पढ़े।",
+          "detail_en": "Learned pure Vedic philosophy from blind sage Virajananda in Mathura."
+        },
+        {
+          "year": "1875 ई.",
+          "title_hi": "मुम्बई में \"आर्यसमाज\" की स्थापना व सत्यार्थप्रकाश",
+          "title_en": "Arya Samaj Founded in Mumbai",
+          "detail_hi": "हिन्दी में \"सत्यार्थप्रकाश\" लिखकर समाज-सुधार व स्त्री-शिक्षा का बिगुल बजाया (निधन: 1883)।",
+          "detail_en": "Founded Arya Samaj (1875) & wrote Satyarthaprakasha (passed away 1883).",
+          "highlight": true
+        }
+      ]
+    },
+    "concept_md_hi": "### मुख्य घटनाएँ (बोर्ड के प्रमुख ऑब्जेक्टिव आधार)\n- **19वीं सदी की कुरीतियाँ (मध्यकाल/उन्नीसवीं शती):** भारतीय समाज में जातिवाद-वैषम्य (जातिगत भेदभाव), **अस्पृश्यता** (छुआछूत), धर्मकार्यों में आडम्बर, **स्त्रीणामशिक्षा** (नारी अशिक्षा), **विधवानां गर्हिता स्थितिः** (विधवाओं की दुर्दशा), और शिक्षा की संकीर्णता प्रचलित थीं।\n- **महाशिवरात्रि रात्रिजागरण:** मूलशङ्कर के परिवार में **शिवोपासना** (भगवान शिव की पूजा) होती थी। महाशिवरात्रि की रात्रि में जागते हुए बालक ने देखा कि एक **मूषक (चूहा)** भगवान की मूर्ति पर चढ़कर अर्पित फल/प्रसाद खा रहा है।\n- **सच्चे शिव की खोज:** उन्होंने सोचा — *यदि यह विग्रह अपनी रक्षा एक चूहे से नहीं कर सकता, तो यह सच्चा महादेव नहीं!* इसी से उनके मन में **मूर्तिपूजा के प्रति अनास्था (अनास्था जाता)** उत्पन्न हुई और वे सत्य की खोज में घर त्यागकर निकल पड़े।",
+    "concept_md_en": "### Turning Points of His Youth\n- **Social Ills Targeted:** Caste discrimination, untouchability (*asprishyata*), religious hypocrisy, denial of girls’ education (*strinamashiksha*), and mistreatment of widows.\n- **Mahashivaratri Awakening:** Watching a mouse (*mushaka*) climb the Shiva idol to eat offerings shook young Mulashankara’s faith in idol worship, launching his lifelong search for true spiritual and social truth.",
+    "exam_tip_hi": "बार-बार पूछे जाने वाले 3 तथ्य: **(1) जन्म वर्ष = 1824 ई.**, **(2) जन्मस्थान = गुजरात का टंकारा ग्राम**, **(3) बचपन का नाम = मूलशङ्कर**!",
+    "exam_tip_en": "Memorize all 3: Birth year = **1824 CE**, Village = **Tankara (Gujarat)**, Childhood name = **Mulashankara**.",
+    "glossary_terms": [
+      {
+        "term_hi": "प्रज्ञाचक्षुः (प्र-ज्ञा-च-क्षुः)",
+        "term_en": "Prajnachakshuh",
+        "pronunciation_hi": "प्रज्ञाचक्षुः",
+        "definition_hi": "ज्ञान ही जिनकी आँख है (अंधे/नेत्रहीन विद्वान् — स्वामी विरजानन्द)।",
+        "definition_en": "Having wisdom as one’s eyes (respectful term for blind sage Virajananda)."
+      },
+      {
+        "term_hi": "मूषकः (मू-ष-कः)",
+        "term_en": "Mushakah",
+        "pronunciation_hi": "मूषकः",
+        "definition_hi": "चूहा (शिवरात्रि व्रत में मूर्ति पर चढ़ने वाला)।",
+        "definition_en": "Mouse."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "स्वामी दयानन्द के बचपन का क्या नाम था और उनके गुरु कौन थे?",
+      "q_en": "What was Swami Dayananda’s childhood name, and who was his Guru?",
+      "answer_hi": "बचपन का नाम **मूलशङ्कर** था और उनके गुरु मथुरा के प्रज्ञाचक्षु **स्वामी विरजानन्द** थे।",
+      "answer_en": "Childhood name: **Mulashankara**; Guru: blind scholar **Swami Virajananda** of Mathura."
+    }
+  },
+  {
+    "id": "san9-sec2",
+    "order": 2,
+    "heading_hi": "2. आर्यसमाज (1875), \"सत्यार्थप्रकाश\" एवं नारी व शिक्षा उत्थान (D.A.V.)",
+    "heading_en": "2. Arya Samaj (1875), Satyarthaprakasha & D.A.V. Educational Movement",
+    "analogy_hi": "यदि आप आज पूरे भारत और बिहार में फैले **D.A.V. (दयानन्द ऐंग्लो वैदिक)** स्कूलों को देखते हैं, तो वे सब स्वामी दयानन्द के निधन (1883) के बाद उन्हीं के अनुयायियों द्वारा शुरू किए गए थे — ताकि आधुनिक विज्ञान (English/Science) और भारतीय संस्कार (Vedic values) एक साथ पढ़ाए जा सकें!",
+    "analogy_en": "Every **D.A.V. (Dayanand Anglo-Vedic)** school standing across Bihar today is a living monument to Swami Dayananda’s vision — uniting modern science with Vedic ethics.",
+    "visual_diagram": {
+      "type": "FLOWCHART",
+      "title_hi": "स्वामी दयानन्द का समाज-सुधार एवं शिक्षा-क्रान्ति अभियान",
+      "title_en": "Swami Dayananda’s Reform & Educational Impact",
+      "direction": "LR",
+      "steps": [
+        {
+          "id": "dy-1",
+          "label_hi": "1. सत्यार्थप्रकाश (हिन्दी)",
+          "label_en": "1. Satyarthaprakasha",
+          "detail_hi": "सामान्य जनता तक वेदों का सत्य पहुँचाने हेतु राष्ट्रभाषा हिन्दी में ग्रन्थ रचा",
+          "detail_en": "Authored in Hindi so ordinary people could read truth directly",
+          "accent": "indigo"
+        },
+        {
+          "id": "dy-2",
+          "label_hi": "2. आर्यसमाज स्थापना (1875)",
+          "label_en": "2. Arya Samaj (1875)",
+          "detail_hi": "मुम्बई नगर में स्थापना; देश-विदेश में वेदों व समाज-सुधार के केन्द्र खुले",
+          "detail_en": "Founded in Mumbai; branches spread truth & reform widely",
+          "accent": "amber"
+        },
+        {
+          "id": "dy-3",
+          "label_hi": "3. कुरीति-विरोध व नारी उत्थान",
+          "label_en": "3. Abolishing Social Ills",
+          "detail_hi": "स्त्री-शिक्षा, विधवा-विवाह, बालविवाह-निषेध व अस्पृश्यता उन्मूलन",
+          "detail_en": "Advocated girls’ schooling, widow dignity, anti-untouchability",
+          "accent": "emerald"
+        },
+        {
+          "id": "dy-4",
+          "label_hi": "4. D.A.V. विद्यालय समूह",
+          "label_en": "4. D.A.V. Schools (Post-1883)",
+          "detail_hi": "1883 में निधन पश्चात् अनुयायियों ने D.A.V. विद्यालयों की शृङ्खला चलाई",
+          "detail_en": "Followers built Dayanand Anglo-Vedic schools preserving his mission",
+          "accent": "slate"
+        }
+      ],
+      "edges": [
+        {
+          "from": "dy-1",
+          "to": "dy-2",
+          "label_hi": "संगठन",
+          "label_en": "Organization"
+        },
+        {
+          "from": "dy-2",
+          "to": "dy-3",
+          "label_hi": "समाज कार्य",
+          "label_en": "Action"
+        },
+        {
+          "from": "dy-3",
+          "to": "dy-4",
+          "label_hi": "चिरस्थायी विरासत",
+          "label_en": "Legacy"
+        }
+      ]
+    },
+    "concept_md_hi": "### स्वामीजी की 4 बड़ी देनें\n1. **वेद-भाष्य व सत्यार्थप्रकाश:** संस्कृत व **हिन्दी** दोनों भाषाओं में वेदार्थ स्पष्ट किए। *\"सत्यार्थप्रकाश\"* राष्ट्रभाषा हिन्दी में लिखकर उन्होंने आम लोगों को धर्म के असली सत्य से जोड़ा।\n2. **आर्यसमाज (1875 ई.):** मुम्बई (बम्बई) नगर में आर्यसमाज की स्थापना की, जिसका उद्देश्य पाखण्ड रहित सत्य वैदिक धर्म और समाज सेवा फैलाना था।\n3. **सामाजिक समानता:** उन्होंने **बालविवाह, मूर्तिपूजा के आडम्बर, छुआछूत (अस्पृश्यता)** का कड़ा विरोध किया तथा **स्त्री-शिक्षा और विधवा-पुनर्विवाह/सम्मान** को बढ़ावा दिया।\n4. **शिक्षा पद्धति (D.A.V.):** 1883 ई. में उनके देहावसान के बाद उनके अनुयायियों ने **दयानन्द ऐंग्लो वैदिक (D.A.V.)** विद्यालयों की स्थापना कर शिक्षा में क्रान्ति ला दी।",
+    "concept_md_en": "### Four Landmark Contributions\n- **Hindi Commentary (*Satyarthaprakasha*):** Wrote in simple Hindi alongside Sanskrit so common citizens could verify truth themselves.\n- **Arya Samaj (1875, Mumbai):** Organized social & Vedic reform across India.\n- **Equal Rights:** Fought child marriage and untouchability while backing women’s education.\n- **D.A.V. Schools:** Established after his passing in 1883 to blend modern and Vedic education.",
+    "exam_tip_hi": "दो पक्के संवत् और स्थान: **आर्यसमाज स्थापना = 1875 ई. (मुम्बई)**, **स्वामी दयानन्द का निधन = 1883 ई.**, प्रसिद्ध पुस्तक = **सत्यार्थप्रकाश**!",
+    "exam_tip_en": "Dates lock: Born **1824 (Tankara)** -> Arya Samaj **1875 (Mumbai)** -> Passed away **1883** -> Book **Satyarthaprakasha**.",
+    "glossary_terms": [
+      {
+        "term_hi": "सत्यार्थप्रकाशः",
+        "term_en": "Satyarthaprakasha",
+        "pronunciation_hi": "सत्यार्थप्रकाशः",
+        "definition_hi": "स्वामी दयानन्द द्वारा राष्ट्रभाषा हिन्दी में रचित सुप्रसिद्ध ग्रन्थ।",
+        "definition_en": "Famous reformist book authored in Hindi by Swami Dayananda."
+      },
+      {
+        "term_hi": "अस्पृश्यता (अ-स्पृ-श्य-ता)",
+        "term_en": "Asprishyata",
+        "pronunciation_hi": "अस्पृश्यता",
+        "definition_hi": "छुआछूत की सामाजिक कुरीति (जिसका स्वामीजी ने प्रबल निवारण किया)।",
+        "definition_en": "Untouchability (social evil opposed by Dayananda)."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "आर्यसमाज की स्थापना कब और किस नगर में हुई थी?",
+      "q_en": "When and in which city was Arya Samaj founded?",
+      "answer_hi": "**1875 ई.** में **मुम्बई (बम्बई)** नगर में स्वामी दयानन्द द्वारा।",
+      "answer_en": "In **1875 CE** in **Mumbai** by Swami Dayananda."
+    }
+  },
+  {
+    "id": "san9-sec3",
+    "order": 3,
+    "heading_hi": "3. पाठगत व्याकरण (संधि, समास व प्रत्यय) विश्लेषण",
+    "heading_en": "3. Sandhi, Samasa & Grammar Highlights from Chapter 9",
+    "analogy_hi": "पाठ 9 के बड़े सामाजिक शब्द — जैसे **अस्पृश्यता, धर्माडम्बरम्, स्त्रीणामशिक्षा, विधवागर्हिता** — असल में दो आसान शब्दों के मेल से बने हैं। नीचे की तालिका से इन्हें तुरंत हल करें!",
+    "analogy_en": "Break down multi-part compounds from Chapter 9 cleanly to secure both grammar and translation marks.",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "स्वामी दयानन्दः पाठ के प्रमुख संधि-विच्छेद व समास",
+      "title_en": "Sandhi & Samasa from Chapter 9",
+      "headers_hi": [
+        "संयुक्त पद",
+        "विच्छेद / विग्रह",
+        "व्याकरण भेद"
+      ],
+      "headers_en": [
+        "Word",
+        "Split / Dissolve",
+        "Grammar Rule"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "अशिक्षा / अस्पृश्यता / अनास्था",
+            "न शिक्षा / न स्पृश्यता / न आस्था",
+            "नञ् तत्पुरुष समास (नकारार्थक)"
+          ],
+          "cells_en": [
+            "Ashiksha / Anasta",
+            "Na shiksha / Na astha",
+            "Nan-Tatpurusha Samasa"
+          ]
+        },
+        {
+          "cells_hi": [
+            "रात्रिजागरणम्",
+            "रात्रौ जागरणम् (रात में जागना)",
+            "सप्तमी तत्पुरुष समास"
+          ],
+          "cells_en": [
+            "Ratrijagaranam",
+            "Ratrau jagaranam",
+            "Saptami Tatpurusha"
+          ]
+        },
+        {
+          "cells_hi": [
+            "आर्यसमाजः",
+            "आर्याणां समाजः",
+            "षष्ठी तत्पुरुष समास"
+          ],
+          "cells_en": [
+            "Aryasamajah",
+            "Aryanam samajah",
+            "Shashthi Tatpurusha"
+          ]
+        },
+        {
+          "cells_hi": [
+            "सत्यार्थप्रकाशः",
+            "सत्य + अर्थ + प्रकाशः",
+            "दीर्घ स्वर संधि (अ + अ = आ)"
+          ],
+          "cells_en": [
+            "Satyarthaprakashah",
+            "Satya + artha + prakashah",
+            "Dirgha Svara Sandhi"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### प्रकृति-प्रत्यय टिप्पणी\n- **जाता** = जन् + क्त + टाप् (उत्पन्न हुई — *अनास्था जाता*)\n- **दृष्ट्वा** = दृश् + क्त्वा (देखकर — *मूषकं दृष्ट्वा*)\n- **कृता** = कृ + क्त + टाप् (स्थापित/की गई — *स्थापना कृता*)।",
+    "concept_md_en": "### Suffix Drill\n- *Jata* (born/arisen) = *jan + kta + tap*; *Drishtva* (having seen) = *drish + ktva*.",
+    "exam_tip_hi": "गौर करें: **\"शिवोपासकः\"** = शिवस्य उपासकः (षष्ठी तत्पुरुष) + गुण संधि (*शिव + उपासकः*)!",
+    "exam_tip_en": "Sandhi key: **Shivopasakah** = *Shiva + upasakah* (Guna Svara Sandhi).",
+    "glossary_terms": [
+      {
+        "term_hi": "वैराग्यम् (वै-रा-ग्यम्)",
+        "term_en": "Vairagyam",
+        "pronunciation_hi": "वैराग्यम्",
+        "definition_hi": "सांसारिक मोह-माया से विरक्ति / त्याग का भाव।",
+        "definition_en": "Detachment from worldly illusions."
+      },
+      {
+        "term_hi": "आर्षग्रन्थाः (आ-र्ष-ग्र-न्थाः)",
+        "term_en": "Arshagranthah",
+        "pronunciation_hi": "आर्षग्रन्थाः",
+        "definition_hi": "ऋषियों द्वारा रचित प्रामाणिक वेद-शास्त्रादि ग्रन्थ।",
+        "definition_en": "Authentic scriptures composed by ancient Rishis."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "\"सत्यार्थ\" शब्द का सही संधि-विच्छेद क्या है?",
+      "q_en": "What is the Sandhi split of \"Satyartha\"?",
+      "answer_hi": "**सत्य + अर्थ** (दीर्घ स्वर संधि: अ + अ = आ)।",
+      "answer_en": "**Satya + artha** (Dirgha Svara Sandhi)."
+    }
+  },
+  {
+    "id": "san9-sec4",
+    "order": 4,
+    "heading_hi": "4. बिहार बोर्ड 2-अंकीय व 5-अंकीय उत्तर लेखन (समाज-सुधार योगदान)",
+    "heading_en": "4. Full-Score BSEB 2M & 5M Answer Blueprints",
+    "analogy_hi": "स्वामी दयानन्द के पाठ से दो मुख्य लघु प्रश्न हर परीक्षा में घूम-फिरकर आते हैं: (1) मध्यकाल/19वीं सदी में फैली भारतीय कुरीतियाँ कौन-सी थीं? और (2) महाशिवरात्रि की रात मूलशङ्कर के जीवन में क्या मोड़ आया?",
+    "analogy_en": "Two hallmark BSEB questions dominate Ch 9: *19th-century social evils* and *how Mahashivaratri transformed Mulashankara*.",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "स्वामी दयानन्दः पाठ के मुख्य 2M प्रश्नोत्तर",
+      "title_en": "High-Probability 2-Mark Questions from Chapter 9",
+      "headers_hi": [
+        "बोर्ड प्रश्न",
+        "2 सटीक उत्तर बिंदु"
+      ],
+      "headers_en": [
+        "Board Question",
+        "2 Essential Points"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "स्वामी दयानन्द मूर्तिपूजा के विरोधी कैसे बने?",
+            "1. महाशिवरात्रि की रात एक चूहे को शिवमूर्ति पर चढ़कर नैवेद्य खाते देखा। 2. मूर्ति में देवत्व न मानकर वे सच्चे ईश्वर की खोज में लग गए।"
+          ],
+          "cells_en": [
+            "How did he reject idol worship?",
+            "1. Saw a mouse eat offerings atop the Shiva idol on Mahashivaratri. 2. Realized an idol cannot guard itself and sought true God."
+          ]
+        },
+        {
+          "cells_hi": [
+            "मध्यकाल में भारतीय समाज की प्रमुख कुरीतियाँ क्या थीं?",
+            "1. जातिवाद-भेदभाव, छुआछूत (अस्पृश्यता) व धार्मिक आडम्बर। 2. स्त्री-अशिक्षा व विधवाओं की दयनीय दशा।"
+          ],
+          "cells_en": [
+            "Main medieval social evils?",
+            "1. Caste discrimination, untouchability & hypocrisy. 2. Illiteracy of women & plight of widows."
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### 2-अंकीय सटीक मॉडल उत्तर\n- **प्रश्न: स्वामी दयानन्द समाज के महान उद्धारक कैसे थे?**\n  - **उत्तर:** स्वामी दयानन्द ने 19वीं सदी की कुरीतियों — जैसे **जातिवाद, अस्पृश्यता (छुआछूत), बालविवाह तथा धार्मिक आडम्बर** — का प्रबल खंडन किया। उन्होंने **स्त्री-शिक्षा, विधवा-सम्मान** का समर्थन किया तथा **1875 ई. में आर्यसमाज** की स्थापना और **\"सत्यार्थप्रकाश\"** की रचना कर समाज का नवनिर्माण किया।",
+    "concept_md_en": "### Key Summary Points\n- Opposed untouchability, casteism & child marriage -> Promoted girls’ education -> Founded Arya Samaj (1875) -> Inspired D.A.V. schools.",
+    "exam_tip_hi": "ध्यान रहे: **प्रज्ञाचक्षु** शब्द आए तो तुरंत समझें — यह स्वामीजी के गुरु **स्वामी विरजानन्द** का विशेषण है!",
+    "exam_tip_en": "If MCQ mentions **Prajnachakshu** (wisdom-eyed blind scholar), the answer is Guru **Swami Virajananda**!",
+    "glossary_terms": [
+      {
+        "term_hi": "गर्हिता (ग-र्हि-ता)",
+        "term_en": "Garhita",
+        "pronunciation_hi": "गर्हिता",
+        "definition_hi": "निन्दनीय / अत्यंत दयनीय (विधवाओं की गर्हिता स्थिति)।",
+        "definition_en": "Deplorable / miserable."
+      },
+      {
+        "term_hi": "समाजोद्धारकः",
+        "term_en": "Samajoddharakah",
+        "pronunciation_hi": "समाजोद्धारकः",
+        "definition_hi": "समाज का उद्धार (कल्याण व सुधार) करने वाला महापुरुष।",
+        "definition_en": "Social reformer / saviour of society."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "स्वामी दयानन्द का निधन किस वर्ष हुआ और उसके बाद उनके अनुयायियों ने क्या आरम्भ किया?",
+      "q_en": "In what year did Swami Dayananda pass away, and what schools did his followers start?",
+      "answer_hi": "**1883 ई.** में निधन हुआ; अनुयायियों ने **D.A.V. (दयानन्द ऐंग्लो वैदिक)** विद्यालयों की स्थापना की।",
+      "answer_en": "Passed away in **1883 CE**; followers founded **D.A.V. schools**."
+    }
+  }
+]$json$::jsonb,
+  $json${
+  "important_formulas": [],
+  "key_dates_or_facts": [
+    {
+      "tag": "जन्म व नाम",
+      "fact_hi": "जन्म: 1824 ई., टंकारा ग्राम (गुजरात) | बचपन का नाम: मूलशङ्कर।",
+      "fact_en": "Born 1824, Tankara (Gujarat) | Birth name: Mulashankara."
+    },
+    {
+      "tag": "प्रेरक घटना",
+      "fact_hi": "महाशिवरात्रि पर मूर्ति पर मूषक (चूहा) देख मूर्तिपूजा से अनास्था।",
+      "fact_en": "Mahashivaratri mouse incident awakened reformist quest."
+    },
+    {
+      "tag": "गुरु नाम",
+      "fact_hi": "मथुरा के प्रज्ञाचक्षु (नेत्रहीन) विद्वान् स्वामी विरजानन्द।",
+      "fact_en": "Blind scholar Swami Virajananda of Mathura."
+    },
+    {
+      "tag": "संस्था व ग्रन्थ",
+      "fact_hi": "1875 ई. मुम्बई में आर्यसमाज की स्थापना | प्रसिद्ध ग्रन्थ: सत्यार्थप्रकाश (हिन्दी)।",
+      "fact_en": "Arya Samaj (1875, Mumbai) | Book: Satyarthaprakasha (Hindi)."
+    },
+    {
+      "tag": "निधन व D.A.V.",
+      "fact_hi": "1883 ई. में निधन; अनुयायियों द्वारा D.A.V. विद्यालयों का प्रसार।",
+      "fact_en": "1883 passing; followers established D.A.V. school network."
+    }
+  ],
+  "common_bseb_mistakes": [
+    {
+      "mistake_hi": "टंकारा (गुजरात) की जगह भीखनटोला (बिहार) या मथुरा को जन्मस्थान लिख देना।",
+      "mistake_en": "Listing Mathura or Bhikhantola as Dayananda’s birthplace.",
+      "fix_hi": "जन्मस्थान = **टंकारा (गुजरात)**; **मथुरा** में वे गुरु विरजानन्द के पास पढ़ने गए; **मुम्बई** में आर्यसमाज बना!",
+      "fix_en": "Born in **Tankara**; studied in **Mathura**; founded Arya Samaj in **Mumbai**!"
+    },
+    {
+      "mistake_hi": "आर्यसमाज स्थापना का वर्ष 1824 (जन्म) या 1883 (निधन) लिख देना।",
+      "mistake_en": "Mixing up 1824, 1875, and 1883.",
+      "fix_hi": "क्रम रखें: **1824** (जन्म) → **1875** (आर्यसमाज) → **1883** (मृत्यु)!",
+      "fix_en": "Timeline: **1824** (Birth) -> **1875** (Arya Samaj) -> **1883** (Passing)!"
+    }
+  ],
+  "high_yield_pyq_topics": [
+    {
+      "topic_hi": "मध्यकालीन कुरीतियाँ व स्वामीजी का समाज-सुधार योगदान",
+      "topic_en": "19th-Century Social Evils & Dayananda’s Reforms",
+      "years": [
+        "2021",
+        "2023",
+        "2024"
+      ],
+      "expected_marks": 5
+    },
+    {
+      "topic_hi": "मूलशङ्कर को मूर्तिपूजा से अनास्था कैसे हुई (शिवरात्रि प्रसंग)",
+      "topic_en": "How Mahashivaratri Changed Mulashankara",
+      "years": [
+        "2020",
+        "2022",
+        "2024"
+      ],
+      "expected_marks": 2
+    }
+  ]
+}$json$::jsonb,
+  $json${"hindi_reviewed":true,"english_reviewed":true,"visuals_count":4,"analogy_count":4,"bseb_pyq_mapped":true,"syllabus_year":"2026-27"}$json$::jsonb,
+  'PUBLISHED',
+  1
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  mindmap_json        = EXCLUDED.mindmap_json,
+  sections_json       = EXCLUDED.sections_json,
+  board_capsule_json  = EXCLUDED.board_capsule_json,
+  quality_checks_json = EXCLUDED.quality_checks_json,
+  status              = EXCLUDED.status,
+  version             = EXCLUDED.version;
+
+INSERT INTO public.lesson_plans (
+  chapter_id, duration_periods, objectives_hi, objectives_en,
+  teaching_steps_json, blackboard_points_json, classroom_activities_json, homework_json, common_student_misconceptions_json
+) VALUES (
+  'bseb-10-san-ch9',
+  2,
+  'छात्र स्वामी दयानन्द के बचपन (मूलशङ्कर), महाशिवरात्रि प्रसंग, गुरु विरजानन्द, आर्यसमाज (1875) व समाज-सुधारों का सप्रमाण वर्णन कर सकेंगे।',
+  'Students will recount Mulashankara’s transformation, key dates (1824/1875/1883), Satyarthaprakasha, and Arya Samaj’s social impact.',
+  $json$[
+  {
+    "period_no": 1,
+    "duration_mins": 40,
+    "phase_hi": "जिज्ञासा का उदाहरण, 1824 जन्म व महाशिवरात्रि मूषक प्रसंग",
+    "phase_en": "Power of Questioning Hook & Mahashivaratri Episode",
+    "teacher_action_hi": "छात्रों को बताएँ कि प्रश्न पूछने की हिम्मत कैसे इतिहास बदलती है। टंकारा, मूलशङ्कर, शिवोपासक परिवार व रात्रिजागरण में चूहे वाला प्रसंग सुनाएँ और 1824-1875-1883 की समयरेखा बोर्ड पर बनाएँ।",
+    "teacher_action_en": "Inspire curiosity by narrating the Mahashivaratri mouse episode and draw the 1824 -> 1875 -> 1883 timeline on board.",
+    "student_check_hi": "पूछें: \"मूर्ति पर क्या चढ़ा देख मूलशङ्कर के मन में अनास्था हुई?\" (मूषक/चूहा)।",
+    "student_check_en": "Ask what Mulashankara saw on the idol (a mouse / Mushaka)."
+  },
+  {
+    "period_no": 2,
+    "duration_mins": 40,
+    "phase_hi": "विरजानन्द, आर्यसमाज, स्त्री-शिक्षा सुधार व बोर्ड लेखन",
+    "phase_en": "Virajananda, Arya Samaj Reforms & Exam Practice",
+    "teacher_action_hi": "प्रज्ञाचक्षु गुरु विरजानन्द से आर्ष ग्रन्थ शिक्षा, हिन्दी में सत्यार्थप्रकाश, D.A.V. विद्यालय और जाति-छुआछूत विरोध की चर्चा करें। संधि व 2M उत्तर लिखवाएँ।",
+    "teacher_action_en": "Cover Mathura training, Satyarthaprakasha, D.A.V. mission, social reforms, and guide 2-mark answers.",
+    "student_check_hi": "आर्यसमाज स्थापना वर्ष (1875), स्थान (मुम्बई) और पुस्तक (सत्यार्थप्रकाश) दोहरवाएँ।",
+    "student_check_en": "Verify class recall of 1875, Mumbai, and Satyarthaprakasha."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "heading_hi": "ब्लैकबोर्ड स्वामी दयानन्द समयरेखा",
+    "heading_en": "Blackboard Dayananda Timeline",
+    "points_hi": [
+      "बचपन का नाम: मूलशङ्कर | जन्म: 1824 ई. टंकारा ग्राम (गुजरात) | मृत्यु: 1883 ई.",
+      "प्रेरणा: महाशिवरात्रि रात्रिजागरण (मूर्ति पर मूषक) + बहन के निधन से वैराग्य",
+      "गुरु: स्वामी विरजानन्द (प्रज्ञाचक्षु — मथुरा) | ग्रन्थ: सत्यार्थप्रकाश (हिन्दी)",
+      "आर्यसमाज स्थापना: 1875 ई. मुम्बई | योगदान: स्त्री-शिक्षा, अस्पृश्यता निवारण, D.A.V. विद्यालय"
+    ],
+    "points_en": [
+      "Mulashankara | 1824 Tankara (Gujarat) – 1883",
+      "Guru Virajananda (Mathura) | Book: Satyarthaprakasha",
+      "Arya Samaj: 1875 Mumbai | Reforms & D.A.V. legacy"
+    ]
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "title_hi": "कुरीति बनाम समाधान जोड़ी चर्चा (5-मिनट वर्ग अभ्यास)",
+    "title_en": "Social Evil vs Reform Solution Matching",
+    "materials_hi": "बोर्ड पर दो स्तम्भ: 19वीं सदी की कुरीति | स्वामीजी का सुधार",
+    "materials_en": "Two columns on chalkboard",
+    "steps_hi": "छात्र बारी-बारी से कुरीति (बालविवाह, स्त्री-अशिक्षा, छुआछूत, पाखण्ड) के सामने स्वामीजी का सुधार उपाय बोलें।",
+    "steps_en": "Students pair each 19th-century social evil with Dayananda’s corresponding reform."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "level": "FOUNDATION",
+    "task_hi": "1824, 1875 और 1883 तीनों वर्षों से जुड़ी घटनाएँ व टंकारा, मथुरा, मुम्बई का महत्व लिखें।",
+    "task_en": "List what happened in 1824, 1875, 1883 and in Tankara, Mathura, Mumbai."
+  },
+  {
+    "level": "BOARD",
+    "task_hi": "\"स्वामी दयानन्द ने समाज के किन दोषों का विरोध किया?\" और \"शिवरात्रि घटना\" के 2-2 अंकीय उत्तर लिखें।",
+    "task_en": "Write 2-mark Hindi answers on social ills opposed and the Shivaratri event."
+  },
+  {
+    "level": "CHALLENGE",
+    "task_hi": "\"आधुनिक भारत के समाज-सुधार में स्वामी दयानन्द की भूमिका\" पर 5 अंक का सारगर्भित उत्तर लिखें।",
+    "task_en": "Write a 5-mark essay on Swami Dayananda as an architect of modern social reform."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "misconception_hi": "छात्र सत्यार्थप्रकाश की भाषा केवल संस्कृत समझ लेते हैं।",
+    "misconception_en": "Students assume Satyarthaprakasha was written only in Sanskrit.",
+    "correction_hi": "स्पष्ट करें: स्वामीजी ने आम जनमानस तक सत्य पहुँचाने के लिए **सत्यार्थप्रकाश राष्ट्रभाषा हिन्दी** में रचा!",
+    "correction_en": "Clarify: Satyarthaprakasha was famously authored in **Hindi** to reach everyone."
+  }
+]$json$::jsonb
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  duration_periods                   = EXCLUDED.duration_periods,
+  objectives_hi                      = EXCLUDED.objectives_hi,
+  objectives_en                      = EXCLUDED.objectives_en,
+  teaching_steps_json                = EXCLUDED.teaching_steps_json,
+  blackboard_points_json             = EXCLUDED.blackboard_points_json,
+  classroom_activities_json          = EXCLUDED.classroom_activities_json,
+  homework_json                      = EXCLUDED.homework_json,
+  common_student_misconceptions_json = EXCLUDED.common_student_misconceptions_json;
+
+INSERT INTO public.questions (
+  id, subject_id, chapter_id, topic_tag, bank_pool, question_type, difficulty_tier, exam_year_tag,
+  q_hi, q_en, options_json, correct_option, clue_hi, clue_en, explanation_hi, explanation_en,
+  model_answer_hi, model_answer_en, memory_cues_json, marking_scheme_json, visual_asset_json, is_published
+) VALUES
+  (
+    '10000009-0001-4000-8000-000000000001', 'bseb-10-sil-san', 'bseb-10-san-ch9', 'बचपन नाम व जन्म', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', 'BSEB 2023',
+    'स्वामी दयानन्द का जन्म कब, कहाँ हुआ और उनके बचपन का क्या नाम था?',
+    'When and where was Swami Dayananda born, and what was his childhood name?',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "स्वामी दयानन्द का बचपन नाम, जन्म-वर्ष व जन्म-ग्राम बताइए।",
+  "front_en": "Give Swami Dayananda’s childhood name, birth year, and village.",
+  "back_hi": "बचपन नाम: मूलशङ्कर · जन्म वर्ष: 1824 ई. · ग्राम/प्रदेश: टंकारा (गुजरात)।",
+  "back_en": "Name: Mulashankara · Year: 1824 CE · Birthplace: Tankara (Gujarat).",
+  "pronunciation_hi": "मू-ल-श-ङ्क-र · टं-का-रा (गु-ज-रा-त)",
+  "mnemonic_hi": "मूलशङ्कर → टंकारा (1824) → आर्यसमाज (1875) → निधन (1883)!",
+  "mnemonic_en": "Chain: 1824 Tankara -> 1875 Mumbai -> 1883 passing!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0001-4000-8000-000000000002', 'bseb-10-sil-san', 'bseb-10-san-ch9', 'गुरु व प्रसिद्ध ग्रन्थ', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', NULL,
+    'स्वामीजी के गुरु कौन थे और "सत्यार्थप्रकाश" किस भाषा में है?',
+    'Who was Swami Dayananda’s Guru, and in which language was Satyarthaprakasha written?',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "स्वामी दयानन्द के गुरु (मथुरा) व \"सत्यार्थप्रकाश\" ग्रन्थ की भाषा बताएँ।",
+  "front_en": "Name Dayananda’s Mathura Guru and the language of Satyarthaprakasha.",
+  "back_hi": "गुरु: प्रज्ञाचक्षु (नेत्रहीन) स्वामी विरजानन्द (मथुरा) · सत्यार्थप्रकाश भाषा: राष्ट्रभाषा हिन्दी।",
+  "back_en": "Guru: Blind scholar Swami Virajananda · Language of Satyarthaprakasha: Hindi.",
+  "pronunciation_hi": "स्वा-मी वि-र-जा-न-न्द · स-त्या-र्थ-प्र-का-शः",
+  "mnemonic_hi": "विरजानन्द ने आँख न होने पर भी ज्ञान-दृष्टि (प्रज्ञाचक्षु) दी; स्वामीजी ने हिन्दी में सत्यार्थप्रकाश दिया!",
+  "mnemonic_en": "Virajananda (Prajnachakshu) -> Satyarthaprakasha in Hindi!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0001-4000-8000-000000000003', 'bseb-10-sil-san', 'bseb-10-san-ch9', 'तथ्य व स्थान मिलान', 'PRACTICE', 'MATCH_PAIRS', 'FOUNDATION', 'BSEB 2024',
+    'स्वामी दयानन्द से जुड़े स्थानों और घटनाओं का सही मिलान करें:',
+    'Match each place or milestone with its exact significance in Swami Dayananda’s life:',
+    NULL, NULL,
+    'टंकारा, मथुरा, मुम्बई और D.A.V. को जोड़ें।', 'Pair Tankara, Mathura, Mumbai, and D.A.V. schools accurately.',
+    'टंकारा = जन्मस्थान (1824), मथुरा = गुरु विरजानन्द, मुम्बई = आर्यसमाज स्थापना (1875), D.A.V. = अनुयायियों द्वारा स्थापित विद्यालय।', 'All 4 historical landmarks match Chapter 9 cleanly.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "MATCH_PAIRS",
+  "instruction_hi": "सही जोड़े मिलाएँ",
+  "instruction_en": "Match the historical facts of Chapter 9",
+  "pairs": [
+    {
+      "id": "s9-m1",
+      "left_hi": "टंकारा ग्राम (गुजरात)",
+      "left_en": "Tankara (Gujarat)",
+      "right_hi": "1824 ई. में मूलशङ्कर का जन्मस्थान",
+      "right_en": "Birthplace of Mulashankara (1824)"
+    },
+    {
+      "id": "s9-m2",
+      "left_hi": "मथुरा (विरजानन्द)",
+      "left_en": "Mathura",
+      "right_hi": "प्रज्ञाचक्षु गुरु से आर्ष ग्रन्थों का अध्ययन",
+      "right_en": "Studied Vedas under blind sage Virajananda"
+    },
+    {
+      "id": "s9-m3",
+      "left_hi": "मुम्बई नगर (1875)",
+      "left_en": "Mumbai (1875)",
+      "right_hi": "आर्यसमाज संस्था की स्थापना",
+      "right_en": "Founding of Arya Samaj"
+    },
+    {
+      "id": "s9-m4",
+      "left_hi": "D.A.V. विद्यालय",
+      "left_en": "D.A.V. Schools",
+      "right_hi": "1883 निधन के बाद अनुयायियों द्वारा स्थापित",
+      "right_en": "Established by followers after 1883"
+    }
+  ]
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0001-4000-8000-000000000004', 'bseb-10-sil-san', 'bseb-10-san-ch9', 'संस्कृत वाक्य 1', 'PRACTICE', 'SENTENCE_BUILDER', 'FOUNDATION', 'BSEB 2023',
+    'सही संस्कृत वाक्य बनाएँ: "स्वामी दयानन्द का जन्म गुजरात के टंकारा गाँव में हुआ।"',
+    'Assemble the biographical sentence: "Swami Dayananda was born in Tankara village in Gujarat."',
+    NULL, NULL,
+    '"स्वामिदयानन्दस्य जन्म" से शुरू कर "गुजरातप्रदेशस्य टङ्कारानामके ग्रामे अभवत्" जोड़ें।', 'Sequence: "स्वामिदयानन्दस्य जन्म गुजरातप्रदेशस्य टङ्काराग्रामे अभवत्".',
+    'शुद्ध वाक्य: "स्वामिदयानन्दस्य जन्म गुजरातप्रदेशस्य टङ्काराग्रामे अभवत्"।', 'Exact sentence: "स्वामिदयानन्दस्य जन्म गुजरातप्रदेशस्य टङ्काराग्रामे अभवत्".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "स्वामी दयानन्द का जन्म गुजरात प्रदेश के टंकारा ग्राम में हुआ।",
+  "prompt_en": "Build the birth sentence of Swami Dayananda",
+  "grammar_formula": "षष्ठी + जन्म + षष्ठी (गुजरातप्रदेशस्य) + सप्तमी (टङ्काराग्रामे) + लङ् (अभवत्)",
+  "tokens": [
+    "स्वामिदयानन्दस्य",
+    "जन्म",
+    "गुजरातप्रदेशस्य",
+    "टङ्काराग्रामे",
+    "अभवत्"
+  ],
+  "distractors": [
+    "बिहारराज्यस्य",
+    "गच्छति"
+  ],
+  "correct_sentence": "स्वामिदयानन्दस्य जन्म गुजरातप्रदेशस्य टङ्काराग्रामे अभवत्",
+  "pronunciation_hi": "स्वा-मि-द-या-न-न्द-स्य ज-न्म गु-ज-रा-त-प्र-दे-श-स्य ट-ङ्का-रा-ग्रा-मे अ-भ-वत्"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0001-4000-8000-000000000005', 'bseb-10-sil-san', 'bseb-10-san-ch9', 'संस्कृत वाक्य 2', 'PRACTICE', 'SENTENCE_BUILDER', 'BOARD', NULL,
+    'संस्कृत वाक्य बनाएँ: "वे आधुनिक भारत में समाज और शिक्षा के महान उद्धारक थे।"',
+    'Build the Sanskrit tribute: "Swami Dayananda was a great social reformer in modern India."',
+    NULL, NULL,
+    'सप्तमी अधिकरण "आधुनिकभारते" से शुरू करें।', 'Order: "आधुनिकभारते स्वामिदयानन्दः महान् समाजोद्धारकः आसीत्".',
+    'सही क्रम: "आधुनिकभारते स्वामिदयानन्दः महान् समाजोद्धारकः आसीत्"।', 'Exact sentence: "आधुनिकभारते स्वामिदयानन्दः महान् समाजोद्धारकः आसीत्".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "आधुनिक भारत में स्वामी दयानन्द महान समाजोद्धारक थे।",
+  "prompt_en": "Build the concluding evaluation of Swami Dayananda",
+  "grammar_formula": "सप्तमी (आधुनिकभारते) + कर्ता + विशेषण (महान्) + पूरक + भूतकाल (आसीत्)",
+  "tokens": [
+    "आधुनिकभारते",
+    "स्वामिदयानन्दः",
+    "महान्",
+    "समाजोद्धारकः",
+    "आसीत्"
+  ],
+  "distractors": [
+    "प्राचीनभारते",
+    "वर्तन्ते"
+  ],
+  "correct_sentence": "आधुनिकभारते स्वामिदयानन्दः महान् समाजोद्धारकः आसीत्",
+  "pronunciation_hi": "आ-धु-नि-क-भा-र-ते स्वा-मि-द-या-न-न्दः म-हा-न् स-मा-जो-द्धा-र-कः आ-सी-त्"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0001-4000-8000-000000000006', 'bseb-10-sil-san', 'bseb-10-san-ch9', 'समाज-सुधार प्रयोगशाला', 'PRACTICE', 'SCENARIO_LAB', 'BOARD', 'BSEB 2024',
+    '19वीं सदी की किस सामाजिक अवस्था के विरुद्ध स्वामी दयानन्द ने आर्यसमाज द्वारा सुधार अभियान चलाया?',
+    'Which exact set of social reform causes was championed by Swami Dayananda?',
+    NULL, NULL,
+    'अस्पृश्यता-निवारण, स्त्री-शिक्षा, विधवा-सम्मान और बालविवाह विरोध देखें।', 'Look for anti-untouchability, women’s schooling, and anti-child-marriage.',
+    'स्वामी दयानन्द ने जाति-भेद, अस्पृश्यता व बालविवाह का खंडन किया तथा स्त्री-शिक्षा, विधवा-सम्मान व वैदिक सत्य का प्रचार किया।', 'Dayananda opposed untouchability & child marriage while promoting women’s education.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SCENARIO_LAB",
+  "variant": "WRITING_TEMPLATE",
+  "scene_title_hi": "समाज-सुधार विश्लेषण: स्वामी दयानन्द का मिशन",
+  "scene_title_en": "Reform Audit: Swami Dayananda’s Mission",
+  "prompt_hi": "पाठ के आधार पर स्वामी दयानन्द के प्रमुख सामाजिक कार्यों का शुद्ध समूह चुनें:",
+  "prompt_en": "Select the accurate summary of Swami Dayananda’s social mission:",
+  "scene_diagram": null,
+  "choices": [
+    {
+      "id": "c1",
+      "icon": "Sparkles",
+      "label_hi": "छुआछूत (अस्पृश्यता), जाति-भेद व बालविवाह का विरोध तथा स्त्री-शिक्षा व विधवा-सम्मान का समर्थन।",
+      "label_en": "Opposed untouchability, caste bias, and child marriage while promoting girls’ education and widow dignity."
+    },
+    {
+      "id": "c2",
+      "icon": "FileText",
+      "label_hi": "केवल स्त्रियों की शिक्षा को बंद करके प्राचीन रूढ़ियों को बढ़ावा देना।",
+      "label_en": "Halted girls’ schooling to preserve superstitions."
+    },
+    {
+      "id": "c3",
+      "icon": "PenTool",
+      "label_hi": "भारतीय भाषाओं की उपेक्षा कर केवल विदेशी ग्रन्थों का प्रचार करना।",
+      "label_en": "Rejected Indian languages completely."
+    },
+    {
+      "id": "c4",
+      "icon": "MessageSquare",
+      "label_hi": "राजनीतिक सत्ता पाकर केवल मंदिरों को बंद करना।",
+      "label_en": "Sought political office exclusively."
+    }
+  ],
+  "correct_choice_id": "c1"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0001-4000-8000-000000000007', 'bseb-10-sil-san', 'bseb-10-san-ch9', 'बचपन नाम MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2023',
+    'स्वामी दयानन्द के बचपन का नाम क्या था?',
+    'What was Swami Dayananda’s childhood name?',
+    $json$[{"key":"A","text_hi":"शङ्कर","text_en":"Shankara"},{"key":"B","text_hi":"शिवशङ्कर","text_en":"Shivashankara"},{"key":"C","text_hi":"मूलशङ्कर","text_en":"Mulashankara"},{"key":"D","text_hi":"उमाशङ्कर","text_en":"Umashankara"}]$json$::jsonb, 'C',
+    'संस्कृत में "मूल" उपसर्ग से जुड़ा नाम।', 'Begins with "Mula-".',
+    'स्वामी दयानन्द के बचपन का नाम **मूलशङ्कर** था।', 'His childhood name was Mulashankara.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0001-4000-8000-000000000008', 'bseb-10-sil-san', 'bseb-10-san-ch9', 'आर्यसमाज वर्ष MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2022',
+    'स्वामी दयानन्द ने "आर्यसमाज" की स्थापना किस वर्ष और कहाँ की थी?',
+    'When and where did Swami Dayananda establish Arya Samaj?',
+    $json$[{"key":"A","text_hi":"1883 ई. दिल्ली में","text_en":"1883, Delhi"},{"key":"B","text_hi":"1824 ई. टंकारा में","text_en":"1824, Tankara"},{"key":"C","text_hi":"1860 ई. मथुरा में","text_en":"1860, Mathura"},{"key":"D","text_hi":"1875 ई. मुम्बई में","text_en":"1875, Mumbai"}]$json$::jsonb, 'D',
+    '19वीं सदी के अंतिम चतुर्थांश की शुरुआत (पचहत्तर)।', '1875 in the port city of Mumbai.',
+    'स्वामी दयानन्द ने **1875 ई.** में **मुम्बई** नगर में आर्यसमाज की स्थापना की थी।', 'Arya Samaj was founded in 1875 CE in Mumbai.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0001-4000-8000-000000000009', 'bseb-10-sil-san', 'bseb-10-san-ch9', 'जन्मस्थान MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2024',
+    'स्वामी दयानन्द का जन्म किस प्रान्त के टंकारा नामक ग्राम में हुआ था?',
+    'In which state is Swami Dayananda’s birthplace Tankara located?',
+    $json$[{"key":"A","text_hi":"बिहार","text_en":"Bihar"},{"key":"B","text_hi":"गुजरात","text_en":"Gujarat"},{"key":"C","text_hi":"महाराष्ट्र","text_en":"Maharashtra"},{"key":"D","text_hi":"राजस्थान","text_en":"Rajasthan"}]$json$::jsonb, 'B',
+    'पश्चिमी भारत का तटीय राज्य जहाँ 1824 ई. में उनका जन्म हुआ।', 'Western Indian state where Tankara village lies.',
+    'टंकारा ग्राम **गुजरात** प्रदेश में स्थित है।', 'Tankara village is located in Gujarat.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0001-4000-8000-000000000010', 'bseb-10-sil-san', 'bseb-10-san-ch9', 'सत्यार्थप्रकाश MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2021',
+    '"सत्यार्थप्रकाश" नामक प्रसिद्ध ग्रन्थ के रचनाकार कौन हैं?',
+    'Who authored the renowned book "Satyarthaprakasha"?',
+    $json$[{"key":"A","text_hi":"स्वामी दयानन्द","text_en":"Swami Dayananda"},{"key":"B","text_hi":"स्वामी विरजानन्द","text_en":"Swami Virajananda"},{"key":"C","text_hi":"स्वामी विवेकानन्द","text_en":"Swami Vivekananda"},{"key":"D","text_hi":"महर्षि अरविन्द","text_en":"Sri Aurobindo"}]$json$::jsonb, 'A',
+    'जिन्होंने राष्ट्रभाषा हिन्दी में वेदों के सत्य अर्थ का प्रकाश फैलाया।', 'The founder of Arya Samaj.',
+    '**स्वामी दयानन्द** ने राष्ट्रभाषा हिन्दी में "सत्यार्थप्रकाश" की रचना की।', 'Swami Dayananda authored Satyarthaprakasha.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0001-4000-8000-000000000011', 'bseb-10-sil-san', 'bseb-10-san-ch9', 'शिवरात्रि घटना MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2023',
+    'महाशिवरात्रि के जागरण में शिवमूर्ति पर चढ़े प्रसाद को किसने खाया था जिससे बालक मूलशङ्कर को मूर्तिपूजा से अनास्था हुई?',
+    'What creature ate the offerings on the Shiva idol during Mahashivaratri, shaking Mulashankara’s faith in idol worship?',
+    $json$[{"key":"A","text_hi":"बिल्ली (बिडालः)","text_en":"Cat"},{"key":"B","text_hi":"सर्प (सर्पः)","text_en":"Snake"},{"key":"C","text_hi":"चूहा (मूषकः)","text_en":"Mouse (Mushakah)"},{"key":"D","text_hi":"कौआ (काकः)","text_en":"Crow"}]$json$::jsonb, 'C',
+    'संस्कृत शब्द "मूषकः" याद करें।', 'Recall the Sanskrit word "Mushakah".',
+    'शिवरात्रि में एक **चूहा (मूषकः)** मूर्ति पर चढ़कर अर्पित द्रव्य खा रहा था — इसे देखकर मूलशङ्कर के मन में मूर्तिपूजा के प्रति अनास्था हुई।', 'A mouse (Mushakah) climbed the idol and ate the offerings.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0001-4000-8000-000000000012', 'bseb-10-sil-san', 'bseb-10-san-ch9', 'D.A.V. व निधन MCQ', 'PRACTICE', 'MCQ', 'TOPPER', 'BSEB 2024',
+    'स्वामी दयानन्द के निधन (1883 ई.) के बाद उनके अनुयायियों ने आधुनिक शिक्षा हेतु किन विद्यालयों की स्थापना की?',
+    'Which school network did Swami Dayananda’s followers establish after his passing in 1883?',
+    $json$[{"key":"A","text_hi":"केवल संस्कृत पाठशाला","text_en":"Only Sanskrit pathshalas"},{"key":"B","text_hi":"नालन्दा महाविहार","text_en":"Nalanda Mahavihara"},{"key":"C","text_hi":"केवल मदरसा","text_en":"Madrasas only"},{"key":"D","text_hi":"D.A.V. (दयानन्द ऐंग्लो वैदिक) विद्यालय समूह","text_en":"D.A.V. (Dayanand Anglo-Vedic) Schools"}]$json$::jsonb, 'D',
+    'उनके नाम के साथ अंग्रेज़ी व वैदिक शिक्षा का संगम! ', 'Anglo-Vedic schools named in his honor.',
+    'उनके अनुयायियों ने वर्तमान शिक्षा में आधुनिक व वैदिक मूल्यों के समन्वय हेतु **D.A.V. विद्यालय समूह** स्थापित किए।', 'His followers founded the D.A.V. (Dayanand Anglo-Vedic) group of schools.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0001-4000-8000-000000000013', 'bseb-10-sil-san', 'bseb-10-san-ch9', 'Exam Pool: गुरु नाम', 'EXAM_ONLY', 'MCQ', 'BOARD', 'BSEB 2022',
+    'मथुरा में स्वामी दयानन्द को आर्ष ग्रन्थों की शिक्षा देने वाले प्रज्ञाचक्षु गुरु कौन थे?',
+    'Who was the blind scholar in Mathura who taught Vedic texts to Swami Dayananda?',
+    $json$[{"key":"A","text_hi":"स्वामी विरजानन्द","text_en":"Swami Virajananda"},{"key":"B","text_hi":"रामकृष्ण परमहंस","text_en":"Ramakrishna Paramahamsa"},{"key":"C","text_hi":"चाणक्य","text_en":"Chanakya"},{"key":"D","text_hi":"वसिष्ठ","text_en":"Vasishtha"}]$json$::jsonb, 'A',
+    'नेत्रहीन होने पर भी ज्ञान-दृष्टि वाले मथुरा के गुरु।', 'Prajnachakshu Guru in Mathura.',
+    'स्वामी दयानन्द ने मथुरा में प्रज्ञाचक्षु विद्वान् **स्वामी विरजानन्द** से आर्ष ग्रन्थ पढ़े।', 'He studied under blind sage Swami Virajananda.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0001-4000-8000-000000000014', 'bseb-10-sil-san', 'bseb-10-san-ch9', 'Exam Pool: जन्म वर्ष', 'EXAM_ONLY', 'MCQ', 'TOPPER', 'BSEB 2024',
+    'स्वामी दयानन्द का जन्म और निधन क्रमशः किन वर्षों में हुआ था?',
+    'In which respective years was Swami Dayananda born and passed away?',
+    $json$[{"key":"A","text_hi":"1857 और 1901 ई.","text_en":"1857 and 1901"},{"key":"B","text_hi":"1824 और 1883 ई.","text_en":"1824 and 1883"},{"key":"C","text_hi":"1875 और 1920 ई.","text_en":"1875 and 1920"},{"key":"D","text_hi":"1890 और 1953 ई.","text_en":"1890 and 1953"}]$json$::jsonb, 'B',
+    '19वीं सदी में जन्म (1824) और लगभग 59 वर्ष बाद मृत्यु (1883)।', 'Born 1824 in Tankara; passed away 1883.',
+    'स्वामी दयानन्द का जन्म **1824 ई.** में और निधन **1883 ई.** में हुआ था।', 'Swami Dayananda lived from 1824 to 1883 CE.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0001-4000-8000-000000000015', 'bseb-10-sil-san', 'bseb-10-san-ch9', 'लघु उत्तरीय (2 अंक)', 'PRACTICE', 'SHORT_2M', 'BOARD', 'BSEB 2024',
+    'महाशिवरात्रि पर्व स्वामी दयानन्द के जीवन का उद्बोधक कैसे सिद्ध हुआ? (हिंदी में लिखें)',
+    'How did the festival of Mahashivaratri prove to be an awakening in Swami Dayananda’s life?',
+    NULL, NULL,
+    'परिवार के शिवोपासक होने, रात्रिजागरण और मूर्ति पर चूहे (मूषक) को देखकर उत्पन्न विचार लिखें।', 'Mention the Shiva vigil, the mouse eating offerings, and his turn away from idol worship.',
+    NULL, NULL,
+    'स्वामी दयानन्द (मूलशङ्कर) का परिवार शिवोपासक था। महाशिवरात्रि की रात जब सभी सो गए और वे जाग रहे थे, तब उन्होंने देखा कि एक **चूहा (मूषक) शिवमूर्ति पर चढ़कर अर्पित प्रसाद खा रहा है**। उनके मन में विचार आया कि **जो विग्रह स्वयं की रक्षा नहीं कर सकता, वह सच्चे ईश्वर नहीं हो सकते।** इस प्रकार महाशिवरात्रि उनके लिए मूर्तिपूजा से विमुख होकर सत्य की खोज का उद्बोधक बनी।', 'Mulashankara’s family worshipped Shiva. Keeping vigil on Mahashivaratri night, he saw a **mouse climb the idol and eat the offerings**. Realizing that an idol unable to protect itself cannot be the true Almighty, he lost faith in idol worship and set out to discover eternal spiritual truth.',
+    $json$[{"cue_hi":"महाशिवरात्रि रात्रिजागरण (मूलशङ्कर)","cue_en":"Mahashivaratri vigil"},{"cue_hi":"मूर्ति पर मूषक (चूहा) → मूर्तिपूजा अनास्था","cue_en":"Mouse on idol -> quest for truth"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1,"criterion_hi":"महाशिवरात्रि रात्रिजागरण व चूहे द्वारा प्रसाद खाने का उल्लेख","criterion_en":"Describes vigil and mouse eating offerings"},{"step_no":2,"marks":1,"criterion_hi":"मूर्ति की असमर्थता देख मूर्तिपूजा से अनास्था व सत्य-खोज लिखने पर","criterion_en":"Explains realization and search for truth"}]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0001-4000-8000-000000000016', 'bseb-10-sil-san', 'bseb-10-san-ch9', 'दीर्घ / निबन्धात्मक (5 अंक)', 'PRACTICE', 'LONG_5M', 'TOPPER', 'BSEB 2023',
+    'स्वामी दयानन्द पाठ के आधार पर उन्नीसवीं सदी की सामाजिक कुरीतियों और उन्हें दूर करने में स्वामीजी के योगदान का वर्णन करें।',
+    'Describe the 19th-century social evils highlighted in Chapter 9 and Swami Dayananda’s contribution to reforming society.',
+    NULL, NULL,
+    'अस्पृश्यता/जातिवाद/स्त्री-अशिक्षा/विधवा-दुर्दशा + मथुरा शिक्षा + 1875 आर्यसमाज + सत्यार्थप्रकाश + D.A.V. लिखें।', 'Cover social evils, guru training, Arya Samaj 1875, Satyarthaprakasha & D.A.V.',
+    NULL, NULL,
+    'उन्नीसवीं सदी में भारतीय समाज अनेक कुरीतियों से जकड़ा हुआ था — **जातिगत भेदभाव, अस्पृश्यता (छुआछूत), धर्म में आडम्बर, बालविवाह, स्त्रियों की अशिक्षा** तथा **विधवाओं की दयनीय स्थिति**।
+
+**स्वामी दयानन्द का क्रांतिकारी योगदान:**
+1. **शुद्ध वैदिक ज्ञान:** मथुरा में प्रज्ञाचक्षु गुरु **स्वामी विरजानन्द** से आर्ष ग्रन्थ पढ़कर उन्होंने सत्य का प्रचार किया।
+2. **आर्यसमाज व सत्यार्थप्रकाश:** 1875 ई. में मुम्बई में **आर्यसमाज** की स्थापना की और आम जनता के लिए राष्ट्रभाषा हिन्दी में **सत्यार्थप्रकाश** लिखा।
+3. **सामाजिक सुधार:** उन्होंने छुआछूत, बालविवाह व पाखण्ड का कड़ा विरोध कर **स्त्री-शिक्षा** व **विधवा-सम्मान** का समर्थन किया।
+4. **D.A.V. शिक्षा क्रान्ति:** उनके आदर्शों पर आधारित **D.A.V. विद्यालयों** ने आधुनिक और वैदिक शिक्षा को घर-घर पहुँचाया।', 'In 19th-century India, society suffered under **caste bias, untouchability, religious hypocrisy, child marriage, female illiteracy, and mistreatment of widows**.
+
+**Swami Dayananda’s Reforms:**
+1. **Authentic Scholarship:** Trained by blind sage Virajananda in Mathura, he revived Vedic truth.
+2. **Arya Samaj & Satyarthaprakasha:** Founded Arya Samaj (1875, Mumbai) and authored *Satyarthaprakasha* in Hindi.
+3. **Equality & Women’s Rights:** Campaigned vigorously against untouchability and child marriage while championing girls’ education.
+4. **D.A.V. Legacy:** After his 1883 passing, followers built D.A.V. schools uniting modern knowledge with Indian values.',
+    $json$[{"cue_hi":"कुरीतियाँ: अस्पृश्यता, जाति-भेद, स्त्री-अशिक्षा","cue_en":"19th c. social evils"},{"cue_hi":"गुरु विरजानन्द + सत्यार्थप्रकाश (हिन्दी)","cue_en":"Guru & Satyarthaprakasha"},{"cue_hi":"आर्यसमाज (1875, मुम्बई)","cue_en":"Arya Samaj 1875"},{"cue_hi":"नारी शिक्षा + D.A.V. विद्यालय","cue_en":"Women education & D.A.V."}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1.5,"criterion_hi":"19वीं सदी की प्रमुख सामाजिक कुरीतियों का विवरण","criterion_en":"Lists 19th-century social ills"},{"step_no":2,"marks":1.5,"criterion_hi":"विरजानन्द शिक्षा, सत्यार्थप्रकाश व आर्यसमाज (1875)","criterion_en":"Covers Virajananda, book & Arya Samaj"},{"step_no":3,"marks":1,"criterion_hi":"छुआछूत-बालविवाह विरोध व स्त्री-शिक्षा समर्थन","criterion_en":"Explains social reforms"},{"step_no":4,"marks":1,"criterion_hi":"D.A.V. विद्यालय धरोहर व निष्कर्ष","criterion_en":"Concludes with D.A.V. legacy"}]$json$::jsonb,
+    NULL,
+    true
+  )
+ON CONFLICT (id) DO UPDATE SET
+  subject_id          = EXCLUDED.subject_id,
+  chapter_id          = EXCLUDED.chapter_id,
+  topic_tag           = EXCLUDED.topic_tag,
+  bank_pool           = EXCLUDED.bank_pool,
+  question_type       = EXCLUDED.question_type,
+  difficulty_tier     = EXCLUDED.difficulty_tier,
+  exam_year_tag       = EXCLUDED.exam_year_tag,
+  q_hi                = EXCLUDED.q_hi,
+  q_en                = EXCLUDED.q_en,
+  options_json        = EXCLUDED.options_json,
+  correct_option      = EXCLUDED.correct_option,
+  clue_hi             = EXCLUDED.clue_hi,
+  clue_en             = EXCLUDED.clue_en,
+  explanation_hi      = EXCLUDED.explanation_hi,
+  explanation_en      = EXCLUDED.explanation_en,
+  model_answer_hi     = EXCLUDED.model_answer_hi,
+  model_answer_en     = EXCLUDED.model_answer_en,
+  memory_cues_json    = EXCLUDED.memory_cues_json,
+  marking_scheme_json = EXCLUDED.marking_scheme_json,
+  visual_asset_json   = EXCLUDED.visual_asset_json,
+  is_published        = EXCLUDED.is_published;
+
+-- #############################################################################
+-- CHAPTER 10: BSEB-10-SAN-CH10 — Mandakinivarnanam (Description of River Mandakini — Valmiki Ramayana)
+-- #############################################################################
+
+INSERT INTO public.chapter_notes (
+  chapter_id, mindmap_json, sections_json, board_capsule_json, quality_checks_json, status, version
+) VALUES (
+  'bseb-10-san-ch10',
+  $json${
+  "title_hi": "30-सेकंड माइंडमैप: मन्दाकिनीवर्णनम् (वाल्मीकि रामायण)",
+  "title_en": "30-Second Mindmap: Description of River Mandakini",
+  "read_time_seconds": 30,
+  "central_node": {
+    "id": "san10-root",
+    "label_hi": "मन्दाकिनीवर्णनम्",
+    "label_en": "River Mandakini (Chitrakuta)",
+    "subtitle_hi": "पीयूषम्-2, पाठ 10 · महर्षि वाल्मीकि (अयोध्याकाण्ड, सर्ग 95)",
+    "subtitle_en": "Piyusham-2, Ch 10 · Valmiki Ramayana (Ayodhyakanda, Sarga 95)"
+  },
+  "branches": [
+    {
+      "id": "san10-b1",
+      "label_hi": "1. सन्दर्भ, छन्द व वक्ता-श्रोता",
+      "label_en": "1. Context, Meter & Speakers",
+      "color": "#1E3A8A",
+      "children": [
+        {
+          "id": "san10-b1a",
+          "label_hi": "रचयिता: महर्षि वाल्मीकि | काण्ड: अयोध्याकाण्ड (95वाँ सर्ग) | छन्द: अनुष्टुप्",
+          "label_en": "Valmiki | Ayodhyakanda Sarga 95 | Meter: Anushtubh"
+        },
+        {
+          "id": "san10-b1b",
+          "label_hi": "स्थान: चित्रकूट पर्वत पर मन्दाकिनी नदी | वक्ता: श्रीराम, श्रोता: सीता (लक्ष्मण सहित)",
+          "label_en": "Place: Chitrakuta | Rama describes the river to Sita"
+        }
+      ]
+    },
+    {
+      "id": "san10-b2",
+      "label_hi": "2. सीता के प्रमुख सम्बोधन",
+      "label_en": "2. Epithets Used for Sita",
+      "color": "#059669",
+      "children": [
+        {
+          "id": "san10-b2a",
+          "label_hi": "विशालाक्षि (विशाल नेत्रों वाली), प्रिये, सीते, तनुमध्यमे, शोभने, कल्यणि!",
+          "label_en": "Vishalakshi, Priye, Site, Tanumadhyame, Shobhane, Kalyani"
+        },
+        {
+          "id": "san10-b2b",
+          "label_hi": "लक्ष्य: वनवास के कष्ट में भी प्रकृति से मन को आनंदित रखना",
+          "label_en": "Shows serene joy in forest nature even during exile"
+        }
+      ]
+    },
+    {
+      "id": "san10-b3",
+      "label_hi": "3. मन्दाकिनी की प्राकृतिक व आध्यात्मिक शोभा",
+      "label_en": "3. Scenic & Spiritual Imagery",
+      "color": "#D97706",
+      "children": [
+        {
+          "id": "san10-b3a",
+          "label_hi": "हंस-सारस से सेवित व रंग-बिरंगे तटों (विचित्रपुलिनां रम्यां) वाली नदी",
+          "label_en": "Colourful sandbanks graced by swans & cranes; flower-laden banks"
+        },
+        {
+          "id": "san10-b3b",
+          "label_hi": "हिरणों के समूह द्वारा पीया गया गँदला जल (मृगयूथनिपीतानि कलुषाम्भांसि) भी तीर्थ बन जाता है!",
+          "label_en": "Deer herds muddle the water yet make every ghat holy"
+        },
+        {
+          "id": "san10-b3c",
+          "label_hi": "जटा-मृगचर्मधारी मुनि (जटाजिनधराः) दोनों भुजाएँ उठाकर सूर्य की उपासना (आदित्यमुपतिष्ठन्ते) करते हैं",
+          "label_en": "Hermits in matted locks & bark raise arms to worship the Sun"
+        }
+      ]
+    },
+    {
+      "id": "san10-b4",
+      "label_hi": "4. प्रमुख श्लोक-सूक्तियाँ व संधि",
+      "label_en": "4. Key Quotes & Sandhi",
+      "color": "#7C3AED",
+      "children": [
+        {
+          "id": "san10-b4a",
+          "label_hi": "विचित्रपुलिनाम् · नानावर्णैः कुसुमैः · नृत्यतीव पर्वतः (मानवीकरण — पर्वत मानो नाच रहा है)",
+          "label_en": "Personification: Mountain peaks crowned with wind-swept flowers seem to dance!"
+        },
+        {
+          "id": "san10-b4b",
+          "label_hi": "मन्दाकिनीव (मन्दाकिनी + इव), नृत्यतीव (नृत्यति + इव — दीर्घ संधि)",
+          "label_en": "Mandakiniva, Nrityativa (Dirgha Sandhi)"
+        }
+      ]
+    }
+  ]
+}$json$::jsonb,
+  $json$[
+  {
+    "id": "san10-sec1",
+    "order": 1,
+    "heading_hi": "1. चित्रकूट में मन्दाकिनी की पावन शोभा — वाल्मीकि का अनुष्टुप् छन्द व प्रथम 5 श्लोक",
+    "heading_en": "1. Mandakini’s Splendour at Chitrakuta: Verses 1–5 with Padachhed & Meaning",
+    "analogy_hi": "सोचिए राजमहल छोड़कर 14 वर्ष का वनवास! कोई भी उदास हो जाता, पर जब **भगवान श्रीराम** चित्रकूट पर्वत के किनारे बहती **मन्दाकिनी नदी** को देखते हैं, तो वे देवी सीता को *\"अरी बड़े नेत्रों वाली (विशालाक्षि)!\"* कहकर बुलाते हैं और कहते हैं — *\"देखो! हंस और सारस से भरी यह मन्दाकिनी कितनी रंग-बिरंगी और फूलों से सजी है — यह देखने पर तो अयोध्या से भी अधिक सुख मिल रहा है!\"*",
+    "analogy_en": "Banished from Ayodhya’s palaces, Shri Rama turns exile at **Chitrakuta** into poetic wonder — calling out tenderly to Sita (*Vishalakshi, Priye*) to admire swans, lotus blooms, and riverside sage-pilgrims.",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "मन्दाकिनीवर्णनम् के प्रमुख पद, सीता के सम्बोधन एवं प्रतीक",
+      "title_en": "Key Sanskrit Imagery, Epithets of Sita & Metaphors",
+      "headers_hi": [
+        "संस्कृत पद",
+        "पदच्छेद / रूप",
+        "प्रसंग व अर्थ"
+      ],
+      "headers_en": [
+        "Sanskrit Phrase",
+        "Breakdown",
+        "Meaning in Context"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "विशालाक्षि / सीते / शोभने",
+            "विशाल + अक्षि (सम्बोधन)",
+            "श्रीराम द्वारा पत्नी सीता के लिए प्रेमपूर्ण सम्बोधन"
+          ],
+          "cells_en": [
+            "Vishalakshi / Shobhane",
+            "Large-eyed one",
+            "Rama’s affectionate vocatives for Sita"
+          ]
+        },
+        {
+          "cells_hi": [
+            "विचित्रपुलिनां रम्याम्",
+            "विचित्र + पुलिनाम्",
+            "रंग-बिरंगे व सुन्दर तटों (पुलिन) वाली मन्दाकिनी"
+          ],
+          "cells_en": [
+            "Vichitrapulinam",
+            "Varied sandy banks",
+            "Mandakini with colourful, charming banks"
+          ]
+        },
+        {
+          "cells_hi": [
+            "मृगयूथनिपीतानि",
+            "मृग + यूथ + निपीतानि",
+            "हिरणों के झुंड (मृगयूथ) द्वारा जल पीने से तीर्थ बने घाट"
+          ],
+          "cells_en": [
+            "Mrigayuthanipitani",
+            "Drunk by deer herds",
+            "Waters touched by deer create holy ghats"
+          ]
+        },
+        {
+          "cells_hi": [
+            "जटाजिनधराः मुनयः",
+            "जटा + अजिन + धराः",
+            "जटा और मृगचर्म/वल्कल धारण करने वाले तपस्वी ऋषि"
+          ],
+          "cells_en": [
+            "Jatajinadharah",
+            "Matted locks & bark",
+            "Ascetics worshiping the Sun in the river"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### प्रमुख संस्कृत श्लोक (पदच्छेद, अन्वय व भावार्थ सहित)\n1. **श्लोक 1:**\n> **विचित्रपुलिनां रम्यां हंससारससेविताम्।**\n> **कुसुमैरुपसम्पन्नां पश्य मन्दाकिनीं नदीम्।।**\n- **पदच्छेद:** विचित्र-पुलिनाम् रम्याम् हंस-सारस-सेविताम्। **कुसुमैः + उपसम्पन्नाम्** पश्य मन्दाकिनीं नदीम्।\n- **भावार्थ:** श्रीराम सीता से कहते हैं — *\"हे सीते! रंग-बिरंगे तटों वाली, मनोहर, हंस और सारस पक्षियों से सेवित तथा भाँति-भाँति के फूलों से भरी इस मन्दाकिनी नदी को देखो!\"*\n\n2. **श्लोक 2 व 3 (वनस्पतियाँ व हिरणों द्वारा जलपान):**\n> **नानाविधैस्तीररुहैर्वृतां पुष्पफलद्रुमैः। राजन्तीं राजराजस्य नलिनीमिव सर्वतः।।**\n> **मृगयूथनिपीतानि कलुषाम्भांसि साम्प्रतम्। तीर्थानि रमणीयानि रतिं सञ्जनयन्ति मे।।**\n- **भावार्थ:** अनेक प्रकार के पुष्प-फल वाले वृक्षों से घिरी यह नदी कुबेर (राजराज) की कमलिनी सरोवर जैसी सुशोभित है। अभी-अभी हिरणों के झुंड द्वारा जल पीने से मटमैला (कलुष) जल भी अत्यंत रमणीय तीर्थ बनकर मेरे मन में आनंद (रति) जगा रहा है!",
+    "concept_md_en": "### Opening Verses (1–3)\n- **V. 1:** Behold River Mandakini, lovely with colourful banks (*vichitrapulinam*), frequented by swans and cranes (*hansa-sarasa*), and abundant in blossoms.\n- **V. 2–3:** Adorned with fruit and flowering trees on both banks like Kubera’s lotus lake, its ghats — slightly stirred where herds of deer have just drunk — appear like sacred, joy-inspiring places of pilgrimage (*tirthani*).",
+    "exam_tip_hi": "प्रसिद्ध बोर्ड प्रश्न: **मन्दाकिनी नदी किस पर्वत के निकट प्रवाहित होती है?** → **चित्रकूट पर्वत** के निकट! और किसकी कमलिनी सरोवर से तुलना हुई? → **राजराज (कुबेर)** की नलिनी से!",
+    "exam_tip_en": "Exact facts: Mountain = **Chitrakuta**; compared to **Kubera’s (Rajaraja’s) lotus-pond (Nalimi)**!",
+    "glossary_terms": [
+      {
+        "term_hi": "पुलिनम् (पु-लि-नम्)",
+        "term_en": "Pulinam",
+        "pronunciation_hi": "पुलिनम्",
+        "definition_hi": "नदी का रेतीला किनारा / तट (विचित्रपुलिनाम्)।",
+        "definition_en": "Riverbank / sandy shore."
+      },
+      {
+        "term_hi": "राजराजः (रा-ज-रा-जः)",
+        "term_en": "Rajarajah",
+        "pronunciation_hi": "राजराजः",
+        "definition_hi": "धन के देवता कुबेर (अथवा राजाओं के राजा)।",
+        "definition_en": "Kubera (Lord of wealth)."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "मन्दाकिनीवर्णनम् पाठ वाल्मीकि रामायण के किस काण्ड और सर्ग से संकलित है?",
+      "q_en": "From which Kanda and Sarga of Valmiki Ramayana is Mandakinivarnanam taken?",
+      "answer_hi": "**अयोध्याकाण्ड** के **95वें (पञ्चनवतितम) सर्ग** से।",
+      "answer_en": "From **Ayodhyakanda**, **95th Sarga**."
+    }
+  },
+  {
+    "id": "san10-sec2",
+    "order": 2,
+    "heading_hi": "2. ऋषियों की सूर्य-उपासना, नाचता पर्वत व चकवा-चकवी पक्षी (श्लोक 6–10)",
+    "heading_en": "2. Sun-Worshiping Sages, \"Dancing\" Peaks & River Poetry (Verses 6–10)",
+    "analogy_hi": "कभी पहाड़ भी नाचता है क्या? महाकवि **वाल्मीकि** कहते हैं — जब तेज़ हवा चलती है, तो चित्रकूट पर्वत के शिखर पर खड़े पेड़ों की फूलों से लदी डालियाँ लहराकर नीचे मन्दाकिनी में फूल बरसाती हैं — तब ऐसा लगता है मानो **पूरा पर्वत ही नाच रहा हो (*नृत्यतीव च पर्वतः*)**! और दोनों भुजाएँ ऊपर उठाए ऋषि **सूर्य भगवान (आदित्य)** की स्तुति कर रहे हैं!",
+    "analogy_en": "Look at Valmiki’s vivid poetry (*Utpreksha* metaphor): as breeze shakes flowering treetops on Chitrakuta peaks, showering petals into the Mandakini, the very **mountain appears to dance** (*nrityativa cha parvatah*)!",
+    "visual_diagram": {
+      "type": "FLOWCHART",
+      "title_hi": "मन्दाकिनी के 4 अलौकिक दृश्य (श्लोक 6 से 10 तक)",
+      "title_en": "Four Visual Scenes in Mandakinivarnanam (V. 6–10)",
+      "direction": "LR",
+      "steps": [
+        {
+          "id": "mk-1",
+          "label_hi": "1. जटा-वल्कलधारी मुनि",
+          "label_en": "1. Ascetics in Bark",
+          "detail_hi": "नियत समय पर स्नान व वल्कल-मृगचर्म (जटाजिनधराः) धारण",
+          "detail_en": "Sages bathing on schedule in bark & deerskin",
+          "accent": "slate"
+        },
+        {
+          "id": "mk-2",
+          "label_hi": "2. ऊर्ध्वबाहु सूर्य-उपासना",
+          "label_en": "2. Sun Worship",
+          "detail_hi": "संशय/नियम से दोनों भुजाएँ उठाए आदित्य (सूर्य) की स्तुति",
+          "detail_en": "With uplifted arms (Urdhvabahu), revering Aditya",
+          "accent": "amber"
+        },
+        {
+          "id": "mk-3",
+          "label_hi": "3. मानो नृत्य करता पर्वत",
+          "label_en": "3. Dancing Mountain",
+          "detail_hi": "हवा से हिलते फूलों के शिखर देख पर्वत नृत्य-सा प्रतीत होता है",
+          "detail_en": "Wind-swept blossoming peaks appear to dance",
+          "accent": "emerald"
+        },
+        {
+          "id": "mk-4",
+          "label_hi": "4. चकवा-चकवी व स्वर्ण-कमल",
+          "label_en": "4. Chakravaka Birds",
+          "detail_hi": "काञ्चन जैसे कमल-समूह व मधुर कलरव करते पक्षी; दर्शन अयोध्या से भी श्रेष्ठ!",
+          "detail_en": "Golden lotuses & sweet birdcalls surpassing city joy",
+          "accent": "indigo"
+        }
+      ],
+      "edges": [
+        {
+          "from": "mk-1",
+          "to": "mk-2",
+          "label_hi": "आध्यात्मिक",
+          "label_en": "Devotion"
+        },
+        {
+          "from": "mk-2",
+          "to": "mk-3",
+          "label_hi": "कवि-कल्पना",
+          "label_en": "Metaphor"
+        },
+        {
+          "from": "mk-3",
+          "to": "mk-4",
+          "label_hi": "निष्कर्ष",
+          "label_en": "Conclusion"
+        }
+      ]
+    },
+    "concept_md_hi": "### श्लोक 6 व 7 (सस्वर पाठ — ऋषियों का तपोवन व सूर्य-स्तवन)\n> **जटाजिनधराः काले वल्कलौत्तरवाससः।**\n> **ऋषयस्त्ववगाहन्ते नदीं मन्दाकिनीं प्रिये।।**\n> **आदित्यमुपतिष्ठन्ते नियमादूर्ध्वबाहवः।**\n> **एते परे विशालाक्षि मुनयः संशितव्रताः।।**\n- **भावार्थ:** हे प्रिये! **जटा और मृगचर्म (जटाजिनधराः)** तथा **वल्कल वस्त्र** धारण करने वाले मुनि निश्चित समय पर इस मन्दाकिनी नदी में स्नान करते हैं। हे विशालाक्षि! ये कठोर व्रत का पालन करने वाले मुनि नियमपूर्वक **दोनों भुजाएँ ऊपर उठाकर (ऊर्ध्वबाहवः) सूर्यदेव (आदित्यम्)** की उपासना कर रहे हैं।\n\n### श्लोक 8 व 10 (नाचता पर्वत एवं निष्कर्ष)\n> **मारुतेन प्रधूतानि शिखराणि ततः ततः। पुष्पपत्राणि सृजती नृत्यतीव च पर्वतः।।**\n- **भावार्थ:** हवा से हिलाए जाते हुए वृक्षों के शिखरों से फूल-पत्ते गिराता हुआ यह **पर्वत मानो नाच रहा है**।\n- **अंतिम श्लोक भाव:** *\"हे शोभने! तुम्हारे साथ मन्दाकिनी का दर्शन करना मुझे अयोध्यापुरी के राजसी निवास से भी अधिक आनंददायी प्रतीत होता है!\"* — *अधिकं मम दर्शनात् तव चापि पुरात् श्रेष्ठं वनवासमिमं विदुः।*",
+    "concept_md_en": "### Key Sages & Mountain Verses\n- **Jatajinadharah / Urdhvabahu Sages:** Clad in bark and deerskin with matted locks, strict-vowed Rishis bathe on time and stand with raised arms worshipping **Aditya (the Sun)**.\n- **Conclusion:** Rama assures Sita that beholding Mandakini with her brings greater joy than returning to the capital palace.",
+    "exam_tip_hi": "तीन सुपर-हिट बोर्ड MCQ: (1) मुनि दोनों भुजाएँ उठाकर किसकी उपासना करते हैं? → **आदित्य (सूर्य) की**! (2) कौन नृत्य करता-सा प्रतीत होता है? → **पर्वत (चित्रकूट)**! (3) पाठ का छन्द कौन-सा है? → **अनुष्टुप् छन्द**!",
+    "exam_tip_en": "Three guaranteed MCQs: Worshipped deity = **Aditya (Sun)**; What seems to dance = **Mountain (Parvata)**; Meter = **Anushtubh**!",
+    "glossary_terms": [
+      {
+        "term_hi": "ऊर्ध्वबाहवः (ऊ-र्ध्व-बा-ह-वः)",
+        "term_en": "Urdhvabahavah",
+        "pronunciation_hi": "ऊर्ध्वबाहवः",
+        "definition_hi": "दोनों भुजाएँ ऊपर उठाए हुए (सूर्य की उपासना करते ऋषि)।",
+        "definition_en": "With both arms raised upward in prayer."
+      },
+      {
+        "term_hi": "अजिनम् (अ-जि-नम्)",
+        "term_en": "Ajinam",
+        "pronunciation_hi": "अजिनम्",
+        "definition_hi": "मृगचर्म / हिरण की छाल (जटा + अजिन)।",
+        "definition_en": "Deerskin / bark-garment worn by ascetics."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "मन्दाकिनीवर्णनम् पाठ में ऋषिगण दोनों भुजाएँ उठाकर किसकी उपासना करते हैं?",
+      "q_en": "Whom do the Rishis worship with uplifted arms in the Mandakini river?",
+      "answer_hi": "**आदित्य (सूर्यदेव)** की उपासना (*आदित्यमुपतिष्ठन्ते नियमादूर्ध्वबाहवः*)।",
+      "answer_en": "**Aditya (the Sun)**."
+    }
+  },
+  {
+    "id": "san10-sec3",
+    "order": 3,
+    "heading_hi": "3. मन्दाकिनीवर्णनम् के प्रमुख संधि-विच्छेद, समास और लकार विश्लेषण",
+    "heading_en": "3. Sandhi, Samasa & Grammar in Mandakinivarnanam",
+    "analogy_hi": "अनुष्टुप् छन्द में लय बनाए रखने के लिए वाल्मीकि जी ने अनेक सुंदर संधियाँ की हैं — जैसे **नृत्यतीव**, **जटाजिनधराः**, **तीररुहैर्वृताम्**, **साम्प्रतम्**। इन्हें तोड़ना सीखें!",
+    "analogy_en": "Valmiki weaves graceful vowel and visarga Sandhis to match the 8-syllable Anushtubh meter — ideal grammar practice for the board exam.",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "पाठ 10 के प्रमुख संधि-विच्छेद, समास एवं छन्द",
+      "title_en": "Sandhi, Samasa & Grammar Breakdown (Ch 10)",
+      "headers_hi": [
+        "संयुक्त पद",
+        "विच्छेद / विश्लेषण",
+        "नियम"
+      ],
+      "headers_en": [
+        "Word",
+        "Split / Dissolve",
+        "Rule"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "जटाजिनधराः",
+            "जटा + अजिन + धराः",
+            "दीर्घ स्वर संधि (अ + अ = आ)"
+          ],
+          "cells_en": [
+            "Jatajinadharah",
+            "Jata + ajina + dharah",
+            "Dirgha Svara Sandhi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "नृत्यतीव",
+            "नृत्यति + इव (नाचता-सा)",
+            "दीर्घ स्वर संधि (इ + इ = ई)"
+          ],
+          "cells_en": [
+            "Nrityativa",
+            "Nrityati + iva",
+            "Dirgha Svara Sandhi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "हंससारससेविताम्",
+            "हंसैः सारसैः च सेविताम्",
+            "द्वन्द्व + तृतीया तत्पुरुष समास"
+          ],
+          "cells_en": [
+            "Hansasarasa-sevitam",
+            "Swans and cranes",
+            "Dvandva + Tatpurusha"
+          ]
+        },
+        {
+          "cells_hi": [
+            "मन्दाकिनीवर्णनम्",
+            "मन्दाकिन्याः वर्णनम्",
+            "षष्ठी तत्पुरुष समास"
+          ],
+          "cells_en": [
+            "Mandakinivarnanam",
+            "Mandakinyah varnanam",
+            "Shashthi Tatpurusha"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### छन्द व क्रियापद ज्ञान\n- **अनुष्टुप् छन्द:** वाल्मीकि रामायण के अधिकांश श्लोक 8-8 अक्षरों वाले चार चरणों के **अनुष्टुप्** छन्द में निबद्ध हैं।\n- **पश्य (देखो)** = दृश् धातु लोट् लकार मध्यम पुरुष एकवचन (श्रीराम सीता से कहते हैं — *\"मन्दाकिनीं नदीं पश्य\"*!)।",
+    "concept_md_en": "### Meter & Imperative Verb Note\n- *Anushtubh* has 8 syllables per quarter. *Pashya* (\"Behold!\") is Lot Lakara, 2nd person singular of *drish* addressed lovingly to Sita.",
+    "exam_tip_hi": "याद रखें: **आदित्यम् + उपतिष्ठन्ते** — यहाँ \"उपतिष्ठन्ते\" (आत्मनेपद) का अर्थ **\"उपासना करते हैं\"** है!",
+    "exam_tip_en": "Note: **Upatishthante** with Atmanepada ending here means \"worship / revere\" (*Adityam upatishthante*).",
+    "glossary_terms": [
+      {
+        "term_hi": "अनुष्टुप् (अ-नु-ष्टु-प्)",
+        "term_en": "Anushtubh",
+        "pronunciation_hi": "अनुष्टुप्",
+        "definition_hi": "प्रत्येक चरण में 8 वर्णों वाला प्रसिद्ध संस्कृत श्लोक-छन्द।",
+        "definition_en": "Classical 8-syllable-per-quarter Sanskrit verse meter."
+      },
+      {
+        "term_hi": "साम्प्रतम् (सा-म्प्र-तम्)",
+        "term_en": "Sampratam",
+        "pronunciation_hi": "साम्प्रतम्",
+        "definition_hi": "इस समय / अभी (अव्यय)।",
+        "definition_en": "Now / at this moment."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "\"नृत्यतीव\" का संधि-विच्छेद और हिंदी अर्थ क्या है?",
+      "q_en": "What is the Sandhi split and meaning of \"Nrityativa\"?",
+      "answer_hi": "**नृत्यति + इव** (दीर्घ संधि) = **मानो नाच रहा है**।",
+      "answer_en": "**Nrityati + iva** (Dirgha Sandhi) = **as if dancing**."
+    }
+  },
+  {
+    "id": "san10-sec4",
+    "order": 4,
+    "heading_hi": "4. बिहार बोर्ड 2-अंकीय व 5-अंकीय चित्रकूट वर्णन उत्तर-संरचना",
+    "heading_en": "4. Exact BSEB 2-Mark & 5-Mark Nature Essay Answers",
+    "analogy_hi": "यदि बोर्ड परीक्षा में आए — *\"मन्दाकिनी की शोभा का वर्णन करें\"* या *\"राम ने सीता को क्या-क्या दिखाया?\"* तो बस 4 दृश्य क्रम से लिख दें: (1) हंस-सारस व रंग-बिरंगे तट, (2) फूल-फल वृक्ष व कमल, (3) हिरणों का जलपान व तीर्थ, और (4) ऋषियों की सूर्य-पूजा व नाचता पर्वत!",
+    "analogy_en": "Four clear scenic images — Swans & colourful banks, Flower/lotus trees, Deer herds, and Sun-worshiping sages — make an unbeatable 5-mark answer.",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "मन्दाकिनीवर्णनम् के गारंटीड बोर्ड प्रश्न-उत्तर",
+      "title_en": "Board Q&A Checkpoints for Chapter 10",
+      "headers_hi": [
+        "बोर्ड प्रश्न",
+        "अनिवार्य उत्तर बिंदु"
+      ],
+      "headers_en": [
+        "Board Question",
+        "Key Answer Elements"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "मन्दाकिनीवर्णनम् से हमें क्या संदेश मिलता है?",
+            "प्रकृति की सुंदरता मन को शांत व शुद्ध करती है; कष्ट में भी प्रकृति के सान्निध्य में आनंद मिलता है।"
+          ],
+          "cells_en": [
+            "Message of Mandakinivarnanam?",
+            "Nature’s beauty calms the spirit even amid hardship; sacred rivers inspire reverence."
+          ]
+        },
+        {
+          "cells_hi": [
+            "श्रीराम सीता को मन्दाकिनी दिखाते समय किन नामों से बुलाते हैं?",
+            "सीते, विशालाक्षि, प्रिये, तनुमध्यमे, शोभने आदि।"
+          ],
+          "cells_en": [
+            "Epithets used for Sita?",
+            "Site, Vishalakshi, Priye, Tanumadhyame, Shobhane."
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### 2-अंकीय सटीक मॉडल उत्तर\n- **प्रश्न: मन्दाकिनी का जल कलुषित (गँदला) क्यों हो गया और वह कैसा लगता है?**\n  - **उत्तर:** चित्रकूट के जंगल में **हिरणों के झुण्ड (मृगयूथ)** द्वारा मन्दाकिनी का जल पीने के कारण अभी उसका जल कुछ मटमैला (कलुषित) हो गया है, किन्तु श्रीराम कहते हैं कि **वह मटमैला जल भी सुन्दर तीर्थों के समान अत्यंत रमणीय एवं मन में प्रेम जगाने वाला प्रतीत होता है।**",
+    "concept_md_en": "### Key 2-Mark Point\n- Water slightly stirred (*kalushambhansi*) by drinking deer herds (*mrigayutha*) feels like sacred tirthas filling Rama’s heart with joy.",
+    "exam_tip_hi": "कवि-ग्रन्थ सूत्र हमेशा पक्का रखें: **महर्षि वाल्मीकि → रामायण → अयोध्याकाण्ड (सर्ग 95) → चित्रकूट → मन्दाकिनी नदी**!",
+    "exam_tip_en": "Always verify: **Valmiki -> Ramayana -> Ayodhyakanda Sarga 95 -> Chitrakuta -> Mandakini**.",
+    "glossary_terms": [
+      {
+        "term_hi": "कलुषाम्भांसि",
+        "term_en": "Kalushambhansi",
+        "pronunciation_hi": "कलुषाम्भांसि",
+        "definition_hi": "मटमैला/गँदला हुआ जल (हिरणों के पीने से)।",
+        "definition_en": "Turbid/stirred waters."
+      },
+      {
+        "term_hi": "रतिः (र-तिः)",
+        "term_en": "Ratih",
+        "pronunciation_hi": "रतिः",
+        "definition_hi": "अनुराग / प्रेम / आनंद (रतिं सञ्जनयन्ति मे)।",
+        "definition_en": "Deep delight / affection."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "\"मन्दाकिनीवर्णनम्\" में वल्कल और जटा धारण करके नदी में कौन स्नान करते हैं?",
+      "q_en": "Who bathes in the Mandakini river wearing bark garments and matted hair?",
+      "answer_hi": "संशितव्रती **ऋषि-मुनि (मुनयः / ऋषयः)**।",
+      "answer_en": "Ascetic **sages / Rishis (Munayah)**. "
+    }
+  }
+]$json$::jsonb,
+  $json${
+  "important_formulas": [],
+  "key_dates_or_facts": [
+    {
+      "tag": "ग्रन्थ व काण्ड",
+      "fact_hi": "रचयिता: महर्षि वाल्मीकि | ग्रन्थ: रामायण (अयोध्याकाण्ड, सर्ग 95) | छन्द: अनुष्टुप्।",
+      "fact_en": "Valmiki Ramayana, Ayodhyakanda Sarga 95, Anushtubh meter."
+    },
+    {
+      "tag": "स्थल व पात्र",
+      "fact_hi": "स्थान: चित्रकूट पर्वत (मन्दाकिनी तट) | वक्ता: श्रीराम | श्रोता: देवी सीता (विशालाक्षि)।",
+      "fact_en": "Chitrakuta; Rama describing Mandakini to Sita."
+    },
+    {
+      "tag": "नदी के विशेषण",
+      "fact_hi": "विचित्रपुलिनां (रंग-बिरंगे तट), हंससारससेविताम्, कुसुमैरुपसम्पन्नाम्, राजराज (कुबेर) की नलिनी सरीखी।",
+      "fact_en": "Colourful banks, swans, blossoms, comparable to Kubera’s lotus pond."
+    },
+    {
+      "tag": "ऋषि-उपासना",
+      "fact_hi": "जटाजिनधराः ऋषयः दोनों भुजाएँ उठाकर (ऊर्ध्वबाहवः) आदित्य (सूर्य) की उपासना करते हैं।",
+      "fact_en": "Bark-clad sages with raised arms worship Aditya (Sun)."
+    },
+    {
+      "tag": "अलङ्कार दृश्य",
+      "fact_hi": "हवा से फूल झरते हुए चित्रकूट पर्वत मानो नृत्य कर रहा है (नृत्यतीव च पर्वतः)।",
+      "fact_en": "Flowering mountain peaks seem to dance in the breeze."
+    }
+  ],
+  "common_bseb_mistakes": [
+    {
+      "mistake_hi": "मन्दाकिनीवर्णनम् का काण्ड \"अरण्यकाण्ड\" या \"सुन्दरकाण्ड\" लिख देना।",
+      "mistake_en": "Writing Aranyakanda or Sundarakanda instead of Ayodhyakanda.",
+      "fix_hi": "चित्रकूट प्रसंग **अयोध्याकाण्ड (सर्ग 95)** में है!",
+      "fix_en": "The Chitrakuta Mandakini episode is in **Ayodhyakanda (Sarga 95)**!"
+    },
+    {
+      "mistake_hi": "ऋषियों द्वारा पूजित देव \"शिव\" या \"इन्द्र\" लिख देना।",
+      "mistake_en": "Saying sages worship Shiva or Indra in this chapter.",
+      "fix_hi": "श्लोक में स्पष्ट शब्द है: **\"आदित्यमुपतिष्ठन्ते\"** — अर्थात् **आदित्य (सूर्यदेव)** की उपासना करते हैं!",
+      "fix_en": "The text explicitly says **Adityam upatishthante** -> the **Sun**!"
+    }
+  ],
+  "high_yield_pyq_topics": [
+    {
+      "topic_hi": "मन्दाकिनी की प्राकृतिक शोभा व चित्रकूट प्रसंग (वाल्मीकि रामायण)",
+      "topic_en": "Natural Beauty of Mandakini & Valmiki Citation",
+      "years": [
+        "2021",
+        "2023",
+        "2024"
+      ],
+      "expected_marks": 5
+    },
+    {
+      "topic_hi": "मृगयूथ जलपान, सूर्य-उपासना व सीता के सम्बोधन",
+      "topic_en": "Deer Herds, Sun Worship & Epithets for Sita",
+      "years": [
+        "2020",
+        "2022",
+        "2024"
+      ],
+      "expected_marks": 2
+    }
+  ]
+}$json$::jsonb,
+  $json${"hindi_reviewed":true,"english_reviewed":true,"visuals_count":4,"analogy_count":4,"bseb_pyq_mapped":true,"syllabus_year":"2026-27"}$json$::jsonb,
+  'PUBLISHED',
+  1
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  mindmap_json        = EXCLUDED.mindmap_json,
+  sections_json       = EXCLUDED.sections_json,
+  board_capsule_json  = EXCLUDED.board_capsule_json,
+  quality_checks_json = EXCLUDED.quality_checks_json,
+  status              = EXCLUDED.status,
+  version             = EXCLUDED.version;
+
+INSERT INTO public.lesson_plans (
+  chapter_id, duration_periods, objectives_hi, objectives_en,
+  teaching_steps_json, blackboard_points_json, classroom_activities_json, homework_json, common_student_misconceptions_json
+) VALUES (
+  'bseb-10-san-ch10',
+  2,
+  'छात्र अनुष्टुप् छन्द में मन्दाकिनीवर्णनम् के श्लोकों का सस्वर गान कर प्राकृतिक व आध्यात्मिक चित्रण का हिंदी भावार्थ लिख सकेंगे।',
+  'Students will chant Anushtubh verses fluently, recognize nature metaphors, and write full-mark BSEB answers.',
+  $json$[
+  {
+    "period_no": 1,
+    "duration_mins": 40,
+    "phase_hi": "अनुष्टुप् छन्द सस्वर पाठ व श्लोक 1–5 (तट, हंस, कुबेर सरोवर व हिरण)",
+    "phase_en": "Anushtubh Chanting & Verses 1–5 (Swans, Trees & Deer)",
+    "teacher_action_hi": "वाल्मीकि रामायण के अयोध्याकाण्ड (सर्ग 95) का परिचय देकर श्लोक 1 व 3 लय में गवाएँ। श्रीराम द्वारा सीता को \"विशालाक्षि, सीते, प्रिये\" कहकर दिखाए गए तट, पुष्प, हंस-सारस व मृगयूथ का सजीव चित्र बोर्ड पर उकेरें।",
+    "teacher_action_en": "Introduce Ayodhyakanda Sarga 95, chant Verses 1 & 3, and sketch Mandakini’s banks, swans, and deer herds.",
+    "student_check_hi": "पूछें: \"मन्दाकिनी नदी किस पर्वत के पास है और किसकी कमलिनी सरोवर जैसी है?\"",
+    "student_check_en": "Check: Name the mountain (Chitrakuta) and deity’s lotus-lake comparison (Kubera)."
+  },
+  {
+    "period_no": 2,
+    "duration_mins": 40,
+    "phase_hi": "ऋषियों की सूर्य-उपासना, नाचता पर्वत, संधि व 2M लेखन",
+    "phase_en": "Sun-Worshiping Sages, Dancing Peaks & 2M Writing",
+    "teacher_action_hi": "श्लोक 6–8 पढ़ाकर \"जटाजिनधराः\", \"ऊर्ध्वबाहवः आदित्यमुपतिष्ठन्ते\" और \"नृत्यतीव च पर्वतः\" का भावार्थ समझाएँ। अंत में \"मन्दाकिनी वर्णन\" पर 2M प्रश्न लिखवाएँ।",
+    "teacher_action_en": "Teach Verses 6–8, highlight key vocatives and Sandhi (\"nrityativa\"), and guide 2-mark Hindi responses.",
+    "student_check_hi": "कमज़ोर छात्रों से बोलवाएँ: \"ऋषयः कम् उपतिष्ठन्ते? आदित्यम् (सूर्यम्)।\"",
+    "student_check_en": "Verify class recall: Who do the sages worship? Aditya (the Sun)!"
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "heading_hi": "ब्लैकबोर्ड मन्दाकिनीवर्णनम् कुञ्जी",
+    "heading_en": "Blackboard Chapter 10 Reference",
+    "points_hi": [
+      "रचयिता: महर्षि वाल्मीकि | काण्ड: अयोध्याकाण्ड (सर्ग 95) | छन्द: अनुष्टुप् | पर्वत: चित्रकूट",
+      "सीता के सम्बोधन: विशालाक्षि, प्रिये, सीते, तनुमध्यमे, शोभने",
+      "नदी दृश्य: विचित्रपुलिनाम् (सुंदर तट), हंस-सारस, राजराज (कुबेर) की नलिनी सरीखी, मृगयूथनिपीतानि",
+      "ऋषि व पर्वत: जटाजिनधराः मुनयः ऊर्ध्वबाहु होकर आदित्य (सूर्य) पूजते हैं; हवा से नृत्यतीव पर्वतः!"
+    ],
+    "points_en": [
+      "Valmiki | Ayodhyakanda Sarga 95 | Anushtubh | Chitrakuta",
+      "Vocatives for Sita: Vishalakshi, Priye, Site, Shobhane",
+      "Scenes: Swans, Kubera’s pond, deer herds, Aditya worship, dancing peaks"
+    ]
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "title_hi": "चित्र-निर्माण एवं श्लोक-मिलान (प्रकृति वर्णन)",
+    "title_en": "Sketch & Match River Mandakini Features",
+    "materials_hi": "श्यामपट्ट या छात्र कॉपी",
+    "materials_en": "Chalkboard / notebooks",
+    "steps_hi": "छात्र 1 मिनट में मन्दाकिनी नदी, दो पेड़, सूर्य, ऋषि और हिरण का सरल चित्र बनाकर नीचे उसका संस्कृत शब्द लिखें (जैसे: आदित्यः, मृगयूथः, पर्वतः, हंसः)।",
+    "steps_en": "Students quickly sketch the scene and label elements using exact Sanskrit words from the poem."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "level": "FOUNDATION",
+    "task_hi": "\"विचित्रपुलिनां रम्यां...\" श्लोक लिखकर उसका हिंदी अर्थ व सीता के 4 सम्बोधन लिखें।",
+    "task_en": "Write Verse 1 with Hindi meaning and 4 vocatives used for Sita."
+  },
+  {
+    "level": "BOARD",
+    "task_hi": "मन्दाकिनीवर्णनम् में वर्णित प्रकृति-सौन्दर्य और मुनियों की दिनचर्या पर 2-अंकीय दो उत्तर लिखें।",
+    "task_en": "Write 2-mark answers on Mandakini’s beauty and the sages’ worship."
+  },
+  {
+    "level": "CHALLENGE",
+    "task_hi": "\"मन्दाकिनीवर्णनम्\" पाठ के आधार पर चित्रकूट व मन्दाकिनी की शोभा पर 5-अंकीय निबंध लिखें।",
+    "task_en": "Write a 5-mark essay describing Chitrakuta and Mandakini."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "misconception_hi": "छात्र \"राजराजस्य\" को राजा दशरथ समझ लेते हैं।",
+    "misconception_en": "Students mistake \"Rajarajasya\" for King Dasharatha.",
+    "correction_hi": "संस्कृत कोष के अनुसार **राजराजः** **कुबेर** की उपाधि है — कुबेर की कमलिनी सरोवर (नलिनी) से तुलना हुई है!",
+    "correction_en": "Clarify: In Sanskrit literature, *Rajaraja* refers to **Kubera**, lord of wealth."
+  }
+]$json$::jsonb
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  duration_periods                   = EXCLUDED.duration_periods,
+  objectives_hi                      = EXCLUDED.objectives_hi,
+  objectives_en                      = EXCLUDED.objectives_en,
+  teaching_steps_json                = EXCLUDED.teaching_steps_json,
+  blackboard_points_json             = EXCLUDED.blackboard_points_json,
+  classroom_activities_json          = EXCLUDED.classroom_activities_json,
+  homework_json                      = EXCLUDED.homework_json,
+  common_student_misconceptions_json = EXCLUDED.common_student_misconceptions_json;
+
+INSERT INTO public.questions (
+  id, subject_id, chapter_id, topic_tag, bank_pool, question_type, difficulty_tier, exam_year_tag,
+  q_hi, q_en, options_json, correct_option, clue_hi, clue_en, explanation_hi, explanation_en,
+  model_answer_hi, model_answer_en, memory_cues_json, marking_scheme_json, visual_asset_json, is_published
+) VALUES
+  (
+    '10000009-0002-4000-8000-000000000001', 'bseb-10-sil-san', 'bseb-10-san-ch10', 'कवि, काण्ड व छन्द', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', 'BSEB 2023',
+    'मन्दाकिनीवर्णनम् के रचयिता, ग्रन्थ का काण्ड, सर्ग और छन्द बताइए।',
+    'State the poet, Ramayana Kanda, Sarga, and poetic meter of Mandakinivarnanam.',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "मन्दाकिनीवर्णनम् किसकी रचना है, किस काण्ड व सर्ग से है तथा इसमें कौन-सा छन्द है?",
+  "front_en": "Name the poet, Kanda, Sarga, and meter of Mandakinivarnanam.",
+  "back_hi": "रचयिता: महर्षि वाल्मीकि · काण्ड: अयोध्याकाण्ड (सर्ग 95) · छन्द: अनुष्टुप् छन्द · स्थान: चित्रकूट।",
+  "back_en": "Poet: Valmiki · Section: Ayodhyakanda (Sarga 95) · Meter: Anushtubh · Place: Chitrakuta.",
+  "pronunciation_hi": "अ-यो-ध्या-का-ण्ड (स-र्ग 95) · अ-नु-ष्टु-प् छ-न्द",
+  "mnemonic_hi": "वा-अ-95-अ: वाल्मीकि → अयोध्याकाण्ड → 95वाँ सर्ग → अनुष्टुप्!",
+  "mnemonic_en": "Anchor: Valmiki -> Ayodhyakanda -> Sarga 95 -> Anushtubh!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0002-4000-8000-000000000002', 'bseb-10-sil-san', 'bseb-10-san-ch10', 'श्लोक शब्दावली', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', NULL,
+    'विचित्रपुलिना, मृगयूथ, जटाजिनधराः और आदित्यम् का अर्थ क्या है?',
+    'Define Vichitrapulina, Mrigayutha, Jatajinadharah, and Adityam.',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "विचित्रपुलिना · मृगयूथ · जटाजिनधराः · आदित्यम् — चारों संस्कृत शब्दों का अर्थ बताइए।",
+  "front_en": "Give meanings of Vichitrapulina, Mrigayutha, Jatajinadharah, and Adityam.",
+  "back_hi": "विचित्रपुलिना = रंग-बिरंगे तटों वाली · मृगयूथ = हिरणों का झुंड · जटाजिनधराः = जटा व मृगचर्म धारी · आदित्यम् = सूर्यदेव को।",
+  "back_en": "Vichitrapulina = colourful banks · Mrigayutha = herd of deer · Jatajinadharah = wearing matted locks & deerskin · Adityam = the Sun.",
+  "pronunciation_hi": "वि-चि-त्र-पु-लि-ना · मृ-ग-यू-थ · ज-टा-जि-न-ध-राः · आ-दि-त्य-म्",
+  "mnemonic_hi": "पुलिन = नदी किनारा; अजिन = मृगचर्म; आदित्य = सूर्य!",
+  "mnemonic_en": "Pulina = bank; Ajina = deerskin; Aditya = Sun!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0002-4000-8000-000000000003', 'bseb-10-sil-san', 'bseb-10-san-ch10', 'सम्बोधन व प्रतीक मिलान', 'PRACTICE', 'MATCH_PAIRS', 'FOUNDATION', 'BSEB 2024',
+    'मन्दाकिनीवर्णनम् के पदों को उनके सटीक अर्थ से सुमेलित करें:',
+    'Match each key word from Mandakinivarnanam with its exact meaning:',
+    NULL, NULL,
+    'विशालाक्षि, राजराज, ऊर्ध्वबाहवः और नृत्यतीव पर्वतः देखें।', 'Match Sita’s epithet, Kubera, raised arms, and the dancing peak.',
+    'विशालाक्षि = सीता, राजराज = कुबेर, ऊर्ध्वबाहवः = हाथ उठाए ऋषि, नृत्यतीव पर्वतः = नाचता-सा पर्वत।', 'All 4 match Valmiki’s imagery in Chapter 10.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "MATCH_PAIRS",
+  "instruction_hi": "सही जोड़े मिलाएँ",
+  "instruction_en": "Match phrases of Mandakinivarnanam",
+  "pairs": [
+    {
+      "id": "s10-m1",
+      "left_hi": "विशालाक्षि / शोभने",
+      "left_en": "Vishalakshi / Shobhane",
+      "right_hi": "श्रीराम द्वारा सीता जी के लिए सम्बोधन",
+      "right_en": "Affectionate vocatives for Sita"
+    },
+    {
+      "id": "s10-m2",
+      "left_hi": "राजराजस्य नलिनी",
+      "left_en": "Rajarajasya nalini",
+      "right_hi": "कुबेर की कमलिनी सरोवर",
+      "right_en": "Lord Kubera’s lotus pond"
+    },
+    {
+      "id": "s10-m3",
+      "left_hi": "ऊर्ध्वबाहवः मुनयः",
+      "left_en": "Urdhvabahavah munayah",
+      "right_hi": "भुजा उठाकर सूर्य की उपासना करते ऋषि",
+      "right_en": "Sages worshiping Sun with raised arms"
+    },
+    {
+      "id": "s10-m4",
+      "left_hi": "नृत्यतीव च पर्वतः",
+      "left_en": "Nrityativa cha parvatah",
+      "right_hi": "हवा से झूमता पर्वत मानो नाच रहा हो",
+      "right_en": "Wind-tossed mountain seeming to dance"
+    }
+  ]
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0002-4000-8000-000000000004', 'bseb-10-sil-san', 'bseb-10-san-ch10', 'श्लोक निर्माण 1', 'PRACTICE', 'SENTENCE_BUILDER', 'FOUNDATION', 'BSEB 2023',
+    'श्लोकांश क्रम से सजाएँ: "सुन्दर, हंस-सारस से सेवित मन्दाकिनी नदी को देखो।"',
+    'Assemble Verse 1’s core instruction: "Behold the charming Mandakini river served by swans and cranes."',
+    NULL, NULL,
+    'पहले दोनों विशेषण ("रम्यां हंससारससेविताम्"), फिर क्रिया व कर्म ("पश्य मन्दाकिनीं नदीम्") रखें।', 'Order: "रम्यां हंससारससेविताम् पश्य मन्दाकिनीं नदीम्".',
+    'सही क्रम: "रम्यां हंससारससेविताम् पश्य मन्दाकिनीं नदीम्"।', 'Verse 1 line: "रम्यां हंससारससेविताम् पश्य मन्दाकिनीं नदीम्".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "रमणीय और हंस-सारस से सेवित मन्दाकिनी नदी को देखो।",
+  "prompt_en": "Build the iconic invitation from Verse 1",
+  "grammar_formula": "विशेषण (रम्याम्) + हंससारससेविताम् + लोट् (पश्य) + कर्म (मन्दाकिनीं नदीम्)",
+  "tokens": [
+    "रम्यां",
+    "हंससारससेविताम्",
+    "पश्य",
+    "मन्दाकिनीं",
+    "नदीम्"
+  ],
+  "distractors": [
+    "पर्वतम्",
+    "तिष्ठति"
+  ],
+  "correct_sentence": "रम्यां हंससारससेविताम् पश्य मन्दाकिनीं नदीम्",
+  "pronunciation_hi": "र-म्यां हं-स-सा-र-स-से-वि-ता-म् प-श्य म-न्दा-कि-नीं न-दी-म्"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0002-4000-8000-000000000005', 'bseb-10-sil-san', 'bseb-10-san-ch10', 'श्लोक निर्माण 2', 'PRACTICE', 'SENTENCE_BUILDER', 'BOARD', NULL,
+    'सही पंक्ति बनाएँ: "विशालाक्षि! ये मुनि नियम से सूर्य की उपासना करते हैं।"',
+    'Arrange the Sanskrit line on sages worshiping the Sun:',
+    NULL, NULL,
+    '"एते विशालाक्षि मुनयः नियमात् आदित्यम् उपतिष्ठन्ते"।', 'Combine "एते" -> "विशालाक्षि" -> "मुनयः" -> "नियमात्" -> "आदित्यम्" -> "उपतिष्ठन्ते".',
+    'सही क्रम: "एते विशालाक्षि मुनयः नियमात् आदित्यम् उपतिष्ठन्ते"।', 'Exact line: "एते विशालाक्षि मुनयः नियमात् आदित्यम् उपतिष्ठन्ते".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "हे विशालाक्षि! ये मुनि नियमपूर्वक सूर्य (आदित्य) की उपासना कर रहे हैं।",
+  "prompt_en": "Assemble the Sanskrit sentence praising the Sun-worshiping sages",
+  "grammar_formula": "सर्वनाम (एते) + सम्बोधन (विशालाक्षि) + कर्ता (मुनयः) + पञ्चमी + कर्म + क्रिया",
+  "tokens": [
+    "एते",
+    "विशालाक्षि",
+    "मुनयः",
+    "नियमात्",
+    "आदित्यम्",
+    "उपतिष्ठन्ते"
+  ],
+  "distractors": [
+    "चन्द्रम्",
+    "पठन्ति"
+  ],
+  "correct_sentence": "एते विशालाक्षि मुनयः नियमात् आदित्यम् उपतिष्ठन्ते",
+  "pronunciation_hi": "ए-ते वि-शा-ला-क्षि मु-न-यः नि-य-मा-त् आ-दि-त्य-म् उ-प-ति-ष्ठ-न्ते"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0002-4000-8000-000000000006', 'bseb-10-sil-san', 'bseb-10-san-ch10', 'काव्य-सौन्दर्य प्रयोगशाला', 'PRACTICE', 'SCENARIO_LAB', 'BOARD', 'BSEB 2024',
+    'वाल्मीकि के कथन "नृत्यतीव च पर्वतः" (पर्वत मानो नाच रहा है) के पीछे सही काव्य-भाव पहचानें:',
+    'What poetic imagery explains Valmiki’s line "Nrityativa cha parvatah" (the mountain seems to dance)?',
+    NULL, NULL,
+    'तेज हवा (मारुतेन), पर्वत-शिखर के फूलों से लदे पेड़ और नदी में झरते पत्ते/फूल देखें।', 'Think of wind-tossed flowering treetops dropping blossoms onto the river.',
+    'पवन के झोंकों से पर्वत-शिखर के वृक्ष हिलकर फूल-पत्ते गिराते हैं, जिससे ऐसा लगता है मानो चित्रकूट पर्वत स्वयं नृत्य कर रहा हो।', 'Wind shaking blossoms down from high mountain trees makes the peak look as though it is dancing.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SCENARIO_LAB",
+  "variant": "PICTURE_GRAMMAR",
+  "scene_title_hi": "काव्य-दृष्टि जाँच: \"नृत्यतीव च पर्वतः\" क्यों कहा गया?",
+  "scene_title_en": "Poetic Imagery Check: Why \"The Mountain Seems to Dance\"?",
+  "prompt_hi": "मन्दाकिनीवर्णनम् श्लोक के अनुसार पर्वत नृत्य करता-सा क्यों प्रतीत होता है?",
+  "prompt_en": "Pick the exact poetic reason given by Valmiki:",
+  "scene_diagram": null,
+  "choices": [
+    {
+      "id": "c1",
+      "icon": "FileText",
+      "label_hi": "भूकम्प आने के कारण पर्वत की चट्टानें खिसक रही हैं।",
+      "label_en": "An earthquake shakes the rocks."
+    },
+    {
+      "id": "c2",
+      "icon": "Sparkles",
+      "label_hi": "वायु से हिलाए जाते वृक्षों के शिखर फूल-पत्ते मन्दाकिनी में गिरा रहे हैं, जिससे पर्वत मानो नाच रहा है।",
+      "label_en": "Breeze sways blossoming treetops dropping flowers and leaves like a dancing mountain."
+    },
+    {
+      "id": "c3",
+      "icon": "PenTool",
+      "label_hi": "वन के हिरण पर्वत की चोटी पर इकट्ठे होकर नाच कर रहे हैं।",
+      "label_en": "Deer herds dance atop the mountain peak."
+    },
+    {
+      "id": "c4",
+      "icon": "Search",
+      "label_hi": "बादलों के गरजने से चट्टानें अंधेरे में छिप गई हैं।",
+      "label_en": "Dark clouds hide the peaks completely."
+    }
+  ],
+  "correct_choice_id": "c2"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0002-4000-8000-000000000007', 'bseb-10-sil-san', 'bseb-10-san-ch10', 'कवि व ग्रन्थ MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2023',
+    'मन्दाकिनीवर्णनम् पाठ रामायण के किस काण्ड से संकलित है?',
+    'From which Kanda of Valmiki Ramayana is "Mandakinivarnanam" compiled?',
+    $json$[{"key":"A","text_hi":"अयोध्याकाण्ड","text_en":"Ayodhyakanda"},{"key":"B","text_hi":"बालकाण्ड","text_en":"Balakanda"},{"key":"C","text_hi":"सुन्दरकाण्ड","text_en":"Sundarakanda"},{"key":"D","text_hi":"लंकाकाण्ड","text_en":"Lankakanda"}]$json$::jsonb, 'A',
+    'जहाँ श्रीराम वनवास प्रस्थान कर चित्रकूट पहुँचते हैं (सर्ग 95)।', 'The Kanda covering Rama’s journey to Chitrakuta (Sarga 95).',
+    'मन्दाकिनीवर्णनम् वाल्मीकि रामायण के **अयोध्याकाण्ड** के 95वें सर्ग से लिया गया है।', 'Mandakinivarnanam belongs to Ayodhyakanda (Sarga 95).',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0002-4000-8000-000000000008', 'bseb-10-sil-san', 'bseb-10-san-ch10', 'पर्वत स्थान MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2022',
+    'वनवास प्रसंग में राम-सीता-लक्ष्मण किस पर्वत के निकट बहती मन्दाकिनी नदी के तट पर थे?',
+    'Near which mountain were Rama, Sita, and Lakshmana viewing River Mandakini?',
+    $json$[{"key":"A","text_hi":"हिमालय","text_en":"Himalaya"},{"key":"B","text_hi":"विन्ध्याचल","text_en":"Vindhyachala"},{"key":"C","text_hi":"चित्रकूट","text_en":"Chitrakuta"},{"key":"D","text_hi":"किष्किन्धा","text_en":"Kishkindha"}]$json$::jsonb, 'C',
+    'अयोध्याकाण्ड का प्रसिद्ध तपोवन पर्वत।', 'Chitrakuta hill in Ayodhyakanda.',
+    'श्रीराम ने **चित्रकूट** पर्वत के पास बहती मन्दाकिनी नदी की शोभा सीता को दिखाई थी।', 'They stayed at Chitrakuta overlooking River Mandakini.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0002-4000-8000-000000000009', 'bseb-10-sil-san', 'bseb-10-san-ch10', 'सूर्य-उपासना MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2024',
+    'मन्दाकिनी नदी में मुनिगण अपनी दोनों भुजाएँ उठाकर किसकी उपासना करते हैं?',
+    'Whom do the Rishis worship with uplifted arms in Mandakini?',
+    $json$[{"key":"A","text_hi":"इन्द्र की","text_en":"Indra"},{"key":"B","text_hi":"सूर्य (आदित्य) की","text_en":"The Sun (Aditya)"},{"key":"C","text_hi":"चन्द्रमा की","text_en":"The Moon"},{"key":"D","text_hi":"पवन की","text_en":"Wind"}]$json$::jsonb, 'B',
+    '"आदित्यमुपतिष्ठन्ते नियमादूर्ध्वबाहवः"।', 'Translate "Adityam".',
+    'संशितव्रती मुनिगण दोनों भुजाएँ ऊपर उठाकर **आदित्य (सूर्यदेव)** की उपासना करते हैं।', 'Sages worship Aditya (the Sun).',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0002-4000-8000-000000000010', 'bseb-10-sil-san', 'bseb-10-san-ch10', 'पक्षी व तट MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2021',
+    'मन्दाकिनी नदी के सुन्दर तट किन पक्षियों से सेवित हैं?',
+    'Which birds frequent the banks of River Mandakini in Verse 1?',
+    $json$[{"key":"A","text_hi":"कौआ और कोयल","text_en":"Crows and cuckoos"},{"key":"B","text_hi":"गिद्ध और चील","text_en":"Vultures and kites"},{"key":"C","text_hi":"मोर और तोता","text_en":"Peacocks and parrots"},{"key":"D","text_hi":"हंस और सारस","text_en":"Swans and cranes (Hansa-sarasa)"}]$json$::jsonb, 'D',
+    '"हंससारससेविताम्" विशेषण पढ़ें।', 'Look at the compound "Hansa-sarasa-sevitam".',
+    'प्रथम श्लोक के अनुसार मन्दाकिनी **हंस और सारस** पक्षियों से सेवित है।', 'Swans (*Hansa*) and cranes (*Sarasa*) grace the riverbanks.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0002-4000-8000-000000000011', 'bseb-10-sil-san', 'bseb-10-san-ch10', 'हिरण व जल MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2023',
+    'मन्दाकिनी के तट पर किसके झुण्ड द्वारा जल पीने से कलुषित जल भी रमणीय तीर्थ लगता है?',
+    'Whose drinking makes the stirred Mandakini waters look like delightful holy tirthas?',
+    $json$[{"key":"A","text_hi":"सिंहों के झुण्ड द्वारा","text_en":"Pride of lions"},{"key":"B","text_hi":"हिरणों के झुण्ड (मृगयूथ) द्वारा","text_en":"Herds of deer (Mrigayutha)"},{"key":"C","text_hi":"हाथियों के झुण्ड द्वारा","text_en":"Herds of elephants"},{"key":"D","text_hi":"घोड़ों के झुण्ड द्वारा","text_en":"Herds of horses"}]$json$::jsonb, 'B',
+    '"मृगयूथनिपीतानि कलुषाम्भांसि साम्प्रतम्..."।', 'Translate "Mriga-yutha".',
+    'हिरणों के झुण्ड (**मृगयूथ**) द्वारा जल पीने से मटमैला जल भी पावन तीर्थ जैसा प्रतीत होता है।', 'Deer herds (*Mrigayutha*) muddle the river edge as they drink.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0002-4000-8000-000000000012', 'bseb-10-sil-san', 'bseb-10-san-ch10', 'संधि व छन्द MCQ', 'PRACTICE', 'MCQ', 'TOPPER', 'BSEB 2024',
+    '"नृत्यतीव" पद का शुद्ध संधि-विच्छेद कौन-सा है?',
+    'Choose the exact Sandhi split of "Nrityativa":',
+    $json$[{"key":"A","text_hi":"नृत्य + तीव","text_en":"Nritya + tiva"},{"key":"B","text_hi":"नृत्यत् + इव","text_en":"Nrityat + iva"},{"key":"C","text_hi":"नृत्यति + एव","text_en":"Nrityati + eva"},{"key":"D","text_hi":"नृत्यति + इव","text_en":"Nrityati + iva"}]$json$::jsonb, 'D',
+    'क्रियापद "नृत्यति" (इ) + उपमा अव्यय "इव" (इ) = दीर्घ "ई"।', 'Dirgha Sandhi of इ + इ = ई.',
+    'नृत्यति + इव = नृत्यतीव (अकः सवर्णे दीर्घः सूत्र से दीर्घ स्वर संधि)।', 'Nrityati + iva combines by Dirgha Sandhi into Nrityativa.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0002-4000-8000-000000000013', 'bseb-10-sil-san', 'bseb-10-san-ch10', 'Exam Pool: श्रोता व सम्बोधन', 'EXAM_ONLY', 'MCQ', 'BOARD', 'BSEB 2022',
+    'मन्दाकिनीवर्णनम् में श्रीराम ने "विशालाक्षि" कहकर किसे सम्बोधित किया है?',
+    'Whom does Shri Rama address as "Vishalakshi" (large-eyed one)?',
+    $json$[{"key":"A","text_hi":"कौशल्या को","text_en":"Kaushalya"},{"key":"B","text_hi":"शबरी को","text_en":"Shabari"},{"key":"C","text_hi":"सीता को","text_en":"Sita"},{"key":"D","text_hi":"कैकेयी को","text_en":"Kaikeyi"}]$json$::jsonb, 'C',
+    'वनवास में श्रीराम के साथ मन्दाकिनी दर्शन कर रही उनकी अर्द्धाङ्गिनी।', 'Rama’s wife accompanying him at Chitrakuta.',
+    'श्रीराम ने अपनी पत्नी **सीता** को विशालाक्षि, शोभने, प्रिये आदि नामों से सम्बोधित किया है।', 'Shri Rama lovingly calls Sita "Vishalakshi".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0002-4000-8000-000000000014', 'bseb-10-sil-san', 'bseb-10-san-ch10', 'Exam Pool: कुबेर उपमा', 'EXAM_ONLY', 'MCQ', 'TOPPER', 'BSEB 2024',
+    'श्लोक 2 में मन्दाकिनी नदी को "राजराजस्य नलिनीमिव" कहा गया है — यहाँ "राजराजः" किसका बोधक है?',
+    'Who is signified by "Rajarajasya" in the comparison "Rajarajasya nalinimiva"?',
+    $json$[{"key":"A","text_hi":"कुबेर का","text_en":"Kubera (Lord of wealth)"},{"key":"B","text_hi":"दशरथ का","text_en":"Dasharatha"},{"key":"C","text_hi":"जनक का","text_en":"Janaka"},{"key":"D","text_hi":"रावण का","text_en":"Ravana"}]$json$::jsonb, 'A',
+    'धनपति यक्षराज जिनकी अलकापुरी में कमलिनी सरोवर प्रसिद्ध हैं।', 'Lord of wealth in Sanskrit lexicon.',
+    'मन्दाकिनी की शोभा धनपति **कुबेर (राजराज)** की कमलिनी सरोवर (नलिनी) के समान बताई गई है।', 'Rajaraja refers to Kubera, lord of Alakapuri’s lotus lakes.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0002-4000-8000-000000000015', 'bseb-10-sil-san', 'bseb-10-san-ch10', 'लघु उत्तरीय (2 अंक)', 'PRACTICE', 'SHORT_2M', 'BOARD', 'BSEB 2024',
+    'मन्दाकिनी नदी में मुनि लोग किस वेशभूषा में क्या कर रहे हैं? (हिंदी में लिखें)',
+    'In what attire and what activity are the sages seen in River Mandakini?',
+    NULL, NULL,
+    'जटा-मृगचर्म व वल्कल वस्त्र तथा दोनों भुजाएँ उठाकर सूर्य (आदित्य) की उपासना लिखें।', 'Mention bark/deerskin, matted hair, bathing, and Sun-worship with raised arms.',
+    NULL, NULL,
+    'मन्दाकिनी नदी के तट पर संशितव्रती मुनिगण **जटा, मृगचर्म और वल्कल वस्त्र** धारण करके निश्चित समय पर स्नान कर रहे हैं। वे नियमपूर्वक **दोनों भुजाएँ ऊपर उठाकर (ऊर्ध्वबाहु) भगवान आदित्य (सूर्य) की उपासना** कर रहे हैं।', 'Sages adhering to strict vows wear **matted locks, deerskin, and bark garments**, bathe regularly in the Mandakini, and stand with **both arms raised upward worshipping Aditya (the Sun)**.',
+    $json$[{"cue_hi":"वेशभूषा: जटाजिनधराः वल्कल वस्त्र","cue_en":"Bark & deerskin attire"},{"cue_hi":"कर्म: स्नान व ऊर्ध्वबाहु आदित्य-उपासना","cue_en":"Sun worship with uplifted arms"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1,"criterion_hi":"जटा, मृगचर्म व वल्कल वस्त्र धारण का उल्लेख","criterion_en":"States sages’ bark & deerskin attire"},{"step_no":2,"marks":1,"criterion_hi":"ऊर्ध्वबाहु होकर सूर्य (आदित्य) उपासना लिखने पर","criterion_en":"Mentions Sun worship with raised arms"}]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0002-4000-8000-000000000016', 'bseb-10-sil-san', 'bseb-10-san-ch10', 'दीर्घ / निबन्धात्मक (5 अंक)', 'PRACTICE', 'LONG_5M', 'TOPPER', 'BSEB 2023',
+    'वाल्मीकि रामायण के "मन्दाकिनीवर्णनम्" पाठ के आधार पर मन्दाकिनी की प्राकृतिक एवं आध्यात्मिक शोभा का वर्णन करें।',
+    'Describe the natural scenery and spiritual charm of River Mandakini based on Valmiki’s Mandakinivarnanam.',
+    NULL, NULL,
+    'स्रोत (अयोध्याकाण्ड 95), रंग-बिरंगे तट-हंस-पुष्प, कुबेर नलिनी, हिरणों का जल, मुनि-सूर्यपूजा व नृत्यतीव पर्वत लिखें।', 'Include source, banks/swans, trees, deer herds, Sun-worshiping sages, and dancing peak.',
+    NULL, NULL,
+    'महर्षि वाल्मीकि रचित रामायण के **अयोध्याकाण्ड (सर्ग 95)** में चित्रकूट पहुँचे श्रीराम देवी सीता को मन्दाकिनी नदी की अलौकिक शोभा दिखाते हैं:
+
+1. **तट व पक्षी सौन्दर्य:** मन्दाकिनी रंग-बिरंगे रेतीले तटों वाली, हंस और सारस पक्षियों से सेवित तथा भाँति-भाँति के पुष्पों से सुशोभित है।
+2. **वनस्पति व कुबेर-उपमा:** दोनों किनारों पर फूल-फलों के वृक्ष लदे हैं जिससे वह कुबेर (राजराज) की कमलिनी सरोवर जैसी दिखती है।
+3. **मृगयूथ व तीर्थ:** हिरणों के झुण्ड द्वारा जल पीने से मटमैला हुआ जल भी श्रीराम के मन में तीर्थों जैसा आनंद जगाता है।
+4. **आध्यात्मिक वातावरण व नृत्य-पर्वत:** जटा-वल्कलधारी मुनि दोनों भुजाएँ उठाकर सूर्यदेव की उपासना करते हैं तथा हवा से झूमते पुष्पित शिखरों के कारण पर्वत मानो नृत्य करता प्रतीत होता है — जो अयोध्या के राजसुख से भी श्रेष्ठ प्रतीत होता है।', 'In Valmiki Ramayana (*Ayodhyakanda*, Sarga 95), Shri Rama shows Sita the serene majesty of River Mandakini at Chitrakuta:
+
+1. **Banks & Birds:** Colourful sandy shores graced by swans, cranes, and abundant blooms.
+2. **Forest Splendour:** Fruit-and-flower trees turn the stream into a rival of Kubera’s lotus lake.
+3. **Living Harmony:** Even waters stirred by drinking deer herds feel like holy tirthas.
+4. **Spiritual Glow:** Bark-clad sages worship Aditya with uplifted arms while wind-swept peaks seem to dance — making this forest stay sweeter than palace life in Ayodhya.',
+    $json$[{"cue_hi":"वाल्मीकि · अयोध्याकाण्ड (सर्ग 95) · अनुष्टुप्","cue_en":"Source & Anushtubh meter"},{"cue_hi":"रंग-बिरंगे तट, हंस-सारस, कुबेर नलिनी","cue_en":"Banks, birds & Kubera simile"},{"cue_hi":"हिरणों का जलपान व पावन तीर्थ भाव","cue_en":"Deer herds & holy vibe"},{"cue_hi":"ऋषि सूर्य-उपासना व नृत्यतीव पर्वतः","cue_en":"Sages & dancing peaks"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1,"criterion_hi":"वाल्मीकि, अयोध्याकाण्ड व चित्रकूट सन्दर्भ","criterion_en":"Source & Chitrakuta setting"},{"step_no":2,"marks":1.5,"criterion_hi":"हंस-सारस, पुष्पित वृक्ष व कुबेर कमलिनी वर्णन","criterion_en":"Birds, blooms & Kubera simile"},{"step_no":3,"marks":1.5,"criterion_hi":"हिरणों के जलपान व मुनियों की सूर्य-उपासना","criterion_en":"Deer herds & sage Sun-worship"},{"step_no":4,"marks":1,"criterion_hi":"नाचते पर्वत का अलङ्कार व निष्कर्ष","criterion_en":"Dancing peak & final impression"}]$json$::jsonb,
+    NULL,
+    true
+  )
+ON CONFLICT (id) DO UPDATE SET
+  subject_id          = EXCLUDED.subject_id,
+  chapter_id          = EXCLUDED.chapter_id,
+  topic_tag           = EXCLUDED.topic_tag,
+  bank_pool           = EXCLUDED.bank_pool,
+  question_type       = EXCLUDED.question_type,
+  difficulty_tier     = EXCLUDED.difficulty_tier,
+  exam_year_tag       = EXCLUDED.exam_year_tag,
+  q_hi                = EXCLUDED.q_hi,
+  q_en                = EXCLUDED.q_en,
+  options_json        = EXCLUDED.options_json,
+  correct_option      = EXCLUDED.correct_option,
+  clue_hi             = EXCLUDED.clue_hi,
+  clue_en             = EXCLUDED.clue_en,
+  explanation_hi      = EXCLUDED.explanation_hi,
+  explanation_en      = EXCLUDED.explanation_en,
+  model_answer_hi     = EXCLUDED.model_answer_hi,
+  model_answer_en     = EXCLUDED.model_answer_en,
+  memory_cues_json    = EXCLUDED.memory_cues_json,
+  marking_scheme_json = EXCLUDED.marking_scheme_json,
+  visual_asset_json   = EXCLUDED.visual_asset_json,
+  is_published        = EXCLUDED.is_published;
+
+-- #############################################################################
+-- CHAPTER 11: BSEB-10-SAN-CH11 — Vyaghrapathikakatha (The Old Tiger & The Greedy Traveller — Hitopadesha)
+-- #############################################################################
+
+INSERT INTO public.chapter_notes (
+  chapter_id, mindmap_json, sections_json, board_capsule_json, quality_checks_json, status, version
+) VALUES (
+  'bseb-10-san-ch11',
+  $json${
+  "title_hi": "30-सेकंड माइंडमैप: व्याघ्रपथिककथा (हितोपदेश)",
+  "title_en": "30-Second Mindmap: The Tiger & The Traveller",
+  "read_time_seconds": 30,
+  "central_node": {
+    "id": "san11-root",
+    "label_hi": "व्याघ्रपथिककथा",
+    "label_en": "Tiger & Greedy Traveller",
+    "subtitle_hi": "पीयूषम्-2, पाठ 11 · लेखक: नारायण पण्डित (हितोपदेश, मित्रलाभ)",
+    "subtitle_en": "Piyusham-2, Ch 11 · Narayana Pandita (Hitopadesha)"
+  },
+  "branches": [
+    {
+      "id": "san11-b1",
+      "label_hi": "1. लेखक, ग्रन्थ एवं बाघ की चाल",
+      "label_en": "1. Author, Source & The Bait",
+      "color": "#1E3A8A",
+      "children": [
+        {
+          "id": "san11-b1a",
+          "label_hi": "रचयिता: नारायण पण्डित | ग्रन्थ: हितोपदेश (मित्रलाभ खण्ड से)",
+          "label_en": "Author: Narayana Pandita | Source: Hitopadesha (Mitralabha)"
+        },
+        {
+          "id": "san11-b1b",
+          "label_hi": "बूढ़ा बाघ (गलितनखदन्तः) स्नान कर हाथ में कुश व सोने का कङ्गन (सुवर्णकङ्कण) लिए सरस्तट पर बैठा था",
+          "label_en": "Old toothless tiger bathed and held Kusha grass + golden bangle by a pond"
+        }
+      ]
+    },
+    {
+      "id": "san11-b2",
+      "label_hi": "2. बाघ के छलपूर्ण धर्म-श्लोक",
+      "label_en": "2. Tiger’s Deceptive Piety",
+      "color": "#059669",
+      "children": [
+        {
+          "id": "san11-b2a",
+          "label_hi": "जवानी में बहुत गायों-मनुष्यों को मारा; अब एक धार्मिक (पुत्र-पत्नीहीन) की सलाह से दान कर रहा हूँ!",
+          "label_en": "Claimed youthful sins led to losing wife & sons, now seeking merit via charity"
+        },
+        {
+          "id": "san11-b2b",
+          "label_hi": "\"दरिद्रान् भर कौन्तेय...\" (दवा की ज़रूरत रोगी को, दान की ज़रूरत दरिद्र को)",
+          "label_en": "Quoted scriptures: \"Support the poor like medicine is meant for the sick\""
+        }
+      ]
+    },
+    {
+      "id": "san11-b3",
+      "label_hi": "3. लोभी पथिक का पतन (महापङ्क)",
+      "label_en": "3. Greed Leads Into Deep Mud",
+      "color": "#D97706",
+      "children": [
+        {
+          "id": "san11-b3a",
+          "label_hi": "सोने के कङ्गन के लोभ में पथिक सरोवर में स्नान करने उतरा और गहरे कीचड़ (महापङ्के) में फँस गया",
+          "label_en": "Blinded by greed, traveller stepped in to bathe and sank into deep mud"
+        },
+        {
+          "id": "san11-b3b",
+          "label_hi": "बाघ धीरे से पास आकर: \"अहह! महापङ्के पतितोऽसि!\" कहकर पकड़कर खा गया",
+          "label_en": "Tiger pretended to help (\"Oh, you fell in mud!\") then seized and devoured him"
+        }
+      ]
+    },
+    {
+      "id": "san11-b4",
+      "label_hi": "4. अमर नीति-सूक्तियाँ",
+      "label_en": "4. Timeless Moral Sayings",
+      "color": "#7C3AED",
+      "children": [
+        {
+          "id": "san11-b4a",
+          "label_hi": "\"ज्ञानं भारः क्रियां विना\" (आचरण बिना ज्ञान भार है जैसे हाथी का स्नान — हस्तिस्नानमिव)",
+          "label_en": "\"Knowledge without practice is a burden\" (like an elephant bathing and dusting itself)"
+        },
+        {
+          "id": "san11-b4b",
+          "label_hi": "\"कङ्कणस्य तु लोभेन मग्नः पङ्के सुदुस्तरे\" — लोभ का फल विनाश!",
+          "label_en": "\"Through greed for a bangle, sunk in impassable mud\" — greed destroys!"
+        }
+      ]
+    }
+  ]
+}$json$::jsonb,
+  $json$[
+  {
+    "id": "san11-sec1",
+    "order": 1,
+    "heading_hi": "1. तालाब किनारे कुश व स्वर्ण-कङ्गन का जाल एवं लोभी पथिक का संदेह",
+    "heading_en": "1. The Old Tiger’s Golden Bait & The Traveller’s Initial Doubt",
+    "analogy_hi": "आज भी कोई अनजान ठग फोन या रास्ते में कहे — *\"भाई! मुफ़्त में सोने का सिक्का या लॉटरी ले लो!\"* तो पहले मन में शक होता है कि कहीं कोई धोखा तो नहीं! नारायण पण्डित के **हितोपदेश** की इस कहानी में भी राहगीर ने पहले शक किया — *\"हिसंक बाघ पर विश्वास कैसे करूँ?\"* पर **लालच** ने उसकी बुद्धि पर पर्दा डाल दिया!",
+    "analogy_en": "Just as \"free gold\" scams hook people today despite obvious red flags, **Narayana Pandita** shows how greed silences common sense: the traveller first distrusted the predatory tiger, yet stepped straight into the swamp for a golden bangle!",
+    "visual_diagram": {
+      "type": "FLOWCHART",
+      "title_hi": "व्याघ्रपथिककथा का घटना-चक्र: लोभ से विनाश तक",
+      "title_en": "Cause & Effect Flow: From Bait to Doom",
+      "direction": "TB",
+      "steps": [
+        {
+          "id": "vp-1",
+          "label_hi": "1. बूढ़े बाघ का जाल",
+          "label_en": "1. Old Tiger’s Disguise",
+          "detail_hi": "स्नातक, गलितनखदन्त बाघ हाथ में कुश और सुवर्णकङ्कण लेकर पुकारता है — \"इदं सुवर्णकङ्कणं गृह्यताम्!\"",
+          "detail_en": "Toothless tiger with Kusha grass offers a free golden bangle by a pond.",
+          "accent": "amber"
+        },
+        {
+          "id": "vp-2",
+          "label_hi": "2. पथिक का तर्क व अनिष्ट श्लोक",
+          "label_en": "2. Traveller’s Doubt",
+          "detail_hi": "अनिष्टादिष्टलाभेऽपि न गतिर्जायते शुभा (विष मिलाकर अमृत पीने जैसी अशुभ प्राप्ति)!",
+          "detail_en": "Initially doubts: profit from an untrustworthy source is like poisoned nectar.",
+          "accent": "slate"
+        },
+        {
+          "id": "vp-3",
+          "label_hi": "3. बाघ का धार्मिक ढोंग",
+          "label_en": "3. Pious Scriptural Illusion",
+          "detail_hi": "बाघ धर्मशास्त्र सुनाता है: \"मैं बूढ़ा हूँ, एक धार्मिक के उपदेश से दान कर पुण्य कमा रहा हूँ।\"",
+          "detail_en": "Tiger cites charity rules (\"support the poor\") to look reformed & harmless.",
+          "accent": "indigo"
+        },
+        {
+          "id": "vp-4",
+          "label_hi": "4. महापङ्क में पतन व वध",
+          "label_en": "4. Mud Trap & Destruction",
+          "detail_hi": "लोभ से स्नान करने उतरते ही पथिक कीचड़ में फँस गया और बाघ ने उसे खा लिया!",
+          "detail_en": "Stepped into deep mud while reaching for the gold and was devoured.",
+          "accent": "emerald"
+        }
+      ],
+      "edges": [
+        {
+          "from": "vp-1",
+          "to": "vp-2",
+          "label_hi": "लोभ जागा",
+          "label_en": "Temptation"
+        },
+        {
+          "from": "vp-2",
+          "to": "vp-3",
+          "label_hi": "विश्वास दिलाया",
+          "label_en": "Deception"
+        },
+        {
+          "from": "vp-3",
+          "to": "vp-4",
+          "label_hi": "विनाश",
+          "label_en": "Doom"
+        }
+      ]
+    },
+    "concept_md_hi": "### कथा के दो अद्भुत नीति-श्लोक (पदच्छेद व भावार्थ)\n- **श्लोक 1 (अशुभ स्रोत से लाभ भी अनर्थकारी):**\n> **अनिष्टादिष्टलाभेऽपि न गतिर्जायते शुभा।**\n> **यत्रास्ते विषसंसर्गोऽमृतं तदपि मृत्यवे।।**\n- **पदच्छेद:** **अनिष्टात् + इष्ट-लाभे + अपि** न गतिः जायते शुभा। **यत्र + आस्ते** **विष-संसर्गः + अमृतम्** **तत् + अपि** मृत्यवे।\n- **भावार्थ:** बुरे (हिंसक) स्रोत से यदि मनचाही चीज़ (सोना) मिले भी, तो भी शुभ परिणाम नहीं होता; जैसे **यदि अमृत में भी ज़हर (विष) मिल जाए, तो वह मृत्यु का कारण बन जाता है।** (यह श्लोक पथिक ने स्वयं सोचा था — फिर भी लोभ से मारा गया!)\n\n- **श्लोक 2 (बाघ की मीठी दलील):**\n> **दरिद्रान् भर कौन्तेय मा प्रयच्छेश्वरे धनम्।**\n> **व्याधितस्यौषधं पथ्यं नीरुजस्य किमौषधैः।।**\n- **भावार्थ:** हे कुन्तीपुत्र (युधिष्ठिर)! **दरिद्र (गरीब) का भरण-पोषण करो**, धनवान को धन मत दो; क्योंकि **रोगी को ही दवा लाभकारी होती है**, निरोग (स्वस्थ) व्यक्ति को दवा से क्या प्रयोजन?",
+    "concept_md_en": "### Two Core Moral Verses\n1. **Poisoned Nectar:** Even desired gain from a dangerous source brings ruin — just as nectar mixed with poison becomes fatal (*vishasamsargo-mritam tadapi mrityave*).\n2. **False Charity:** The cunning tiger quoted *\"Give to the needy, just as medicine benefits the sick\"* to flatter and trap the poor traveller.",
+    "exam_tip_hi": "अति-प्रचलित परीक्षा तथ्य: **(1) बाघ के हाथ में क्या था?** → **कुश और सोने का कङ्गन (सुवर्णकङ्कण)**! **(2) \"मरणं प्राप्नोति\" — पथिक कहाँ फँसा?** → **महापङ्के (गहरे कीचड़ में)**!",
+    "exam_tip_en": "Exam keys: Tiger held **Kusha grass & golden bangle**; traveller sank in **Mahapanka (deep mud)**.",
+    "glossary_terms": [
+      {
+        "term_hi": "गलितनखदन्तः",
+        "term_en": "Galitanakhadantah",
+        "pronunciation_hi": "गलितनखदन्तः",
+        "definition_hi": "जिसके नाखून और दाँत बुढ़ापे से झड़ चुके हों (बूढ़ा बाघ)।",
+        "definition_en": "Whose claws and teeth have worn/fallen out with old age."
+      },
+      {
+        "term_hi": "सुवर्णकङ्कणम्",
+        "term_en": "Suvarnakankanam",
+        "pronunciation_hi": "सुवर्णकङ्कणम्",
+        "definition_hi": "सोने का कड़ा / कङ्गन।",
+        "definition_en": "Golden bangle / bracelet."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "\"व्याघ्रपथिककथा\" किस प्रसिद्ध संस्कृत ग्रन्थ के किस खण्ड से संकलित है?",
+      "q_en": "From which book and section is Vyaghrapathikakatha taken?",
+      "answer_hi": "नारायण पण्डित रचित **\"हितोपदेश\"** के **\"मित्रलाभ\"** खण्ड से।",
+      "answer_en": "From Narayana Pandita’s **\"Hitopadesha\"** (**Mitralabha** section)."
+    }
+  },
+  {
+    "id": "san11-sec2",
+    "order": 2,
+    "heading_hi": "2. \"ज्ञानं भारः क्रियां विना\" एवं लोभ का अंतिम दुष्परिणाम (श्लोक व संवाद)",
+    "heading_en": "2. \"Knowledge Without Action is a Burden\" & Climax of the Story",
+    "analogy_hi": "हाथी बड़ी देर तक नदी में नहाता है, पर किनारे निकलते ही अपनी सूँड़ से धूल उठाकर फिर अपने ऊपर डाल लेता है! कहानी के अंतिम श्लोक में कहा गया कि **जो विद्वान् अपने ज्ञान का उपयोग व्यवहार में नहीं करता (जैसे पथिक जानता था कि बाघ पर भरोसा नहीं करना चाहिए, फिर भी लोभ में फँसा), उसका ज्ञान हाथी के स्नान (*दुर्भगाभरणप्रायं ज्ञानं भारः क्रियां विना*) की तरह बेकार और बोझ मात्र है!**",
+    "analogy_en": "Just as an elephant bathes only to throw dust right back onto its own head (*hastisnanam*), **book knowledge not applied in wise conduct becomes sheer deadweight**!",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "व्याघ्रपथिककथा की 3 अमर सूक्तियाँ व उनका बोर्ड परीक्षा अर्थ",
+      "title_en": "3 Immortal Proverbs from Chapter 11",
+      "headers_hi": [
+        "संस्कृत सूक्ति / चरण",
+        "हिन्दी अर्थ",
+        "पाठ का प्रसंग"
+      ],
+      "headers_en": [
+        "Sanskrit Maxim",
+        "Meaning",
+        "Context"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "अवशेन्द्रियचित्तानां हस्तिस्नानमिव क्रिया",
+            "जिसका मन-इन्द्रिय वश में नहीं, उसका ज्ञान हाथी के स्नान जैसा",
+            "पथिक जानते हुए भी लालच न रोक सका"
+          ],
+          "cells_en": [
+            "Hastisnanamiva kriya",
+            "Action without self-control is like elephant’s bath",
+            "Traveller ignored his own warning"
+          ]
+        },
+        {
+          "cells_hi": [
+            "ज्ञानं भारः क्रियां विना",
+            "अमल (क्रिया) के बिना ज्ञान केवल बोझ है",
+            "किताबी ज्ञान तब व्यर्थ जब संकट में बुद्धि न चले"
+          ],
+          "cells_en": [
+            "Jnanam bharah kriyam vina",
+            "Knowledge without practice is a burden",
+            "Moral conclusion of the story"
+          ]
+        },
+        {
+          "cells_hi": [
+            "कङ्कणस्य तु लोभेन मग्नः पङ्के सुदुस्तरे",
+            "कङ्गन के लोभ में वह दुस्तर कीचड़ में डूबकर बाघ का शिकार बना",
+            "निष्कर्ष पंक्ति — लोभ मृत्यु का द्वार"
+          ],
+          "cells_en": [
+            "Kankanasya tu lobhena...",
+            "Greed for a bangle sunk him in impassable mud",
+            "Final tragic verdict"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### कथा का नाटकीय अंत व नीति-श्लोक\n- **सरोवर प्रवेश व मृत्यु:** बाघ के विश्वास दिलाने पर (*विश्वासभूमिर्मे*), पथिक सरोवर में स्नान के लिए उतरा और गहरे कीचड़ में फँस गया (*महापङ्के निमग्नः पलायितुमक्षमः*)।\n- तब बाघ ने कपट-सहानुभूति दिखाते हुए कहा: *\"अहह! महापङ्के पतितोऽसि! अतः त्वामहमितः उत्थापयामि\"* (अरे, तुम बड़े कीचड़ में फँस गए, मैं तुम्हें निकालता हूँ) — और धीरे से पास आकर पथिक को पकड़कर खा गया (*शनैः शनैरुपगम्य तेन व्याघ्रेण धृतः सः पान्थः अचिन्तयत्...*)!\n\n> **अवशेन्द्रियचित्तानां हस्तिस्नानमिव क्रिया।**\n> **दुर्भगाभरणप्रायो ज्ञानं भारः क्रियां विना।।**\n> **कङ्कणस्य तु लोभेन मग्नः पङ्के सुदुस्तरे।**\n> **वृद्धव्याघ्रेण संप्राप्तः पथिकः स मृतो यथा।।**",
+    "concept_md_en": "### Climax & Final Verses\n- Trapped in impassable mud (*panke sudustare*), the traveller lamented too late that knowledge without self-control and practical application (*jnanam bharah kriyam vina*) is utterly useless — just like an elephant’s dusty bath or ornaments on an unfortunate soul.",
+    "exam_tip_hi": "बोर्ड के दो सबसे प्रसिद्ध खाली स्थान: **(1) \"ज्ञानं भारः ____ विना\"** → **क्रियां**! **(2) \"____ तु लोभेन मग्नः पङ्के सुदुस्तरे\"** → **कङ्कणस्य**!",
+    "exam_tip_en": "Exact fill-in clues: *Jnanam bharah **kriyam** vina*; ***Kankanasya** tu lobhena*!",
+    "glossary_terms": [
+      {
+        "term_hi": "पान्थः (पा-न्तः)",
+        "term_en": "Panthah",
+        "pronunciation_hi": "पान्थः",
+        "definition_hi": "पथिक / राहगीर / यात्री।",
+        "definition_en": "Traveller / wayfarer."
+      },
+      {
+        "term_hi": "हस्तिस्नानम्",
+        "term_en": "Hastisnanam",
+        "pronunciation_hi": "हस्तिस्नानम्",
+        "definition_hi": "हाथी का नहाना (नहाकर फिर धूल डाल लेना — व्यर्थ कर्म की उपमा)।",
+        "definition_en": "Elephant’s bath (futile act)."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "किसके लोभ में पथिक गहरे कीचड़ में फँस गया और क्रिया के बिना क्या भार के समान है?",
+      "q_en": "Greed for what trapped the traveller in deep mud, and what is a burden without practice?",
+      "answer_hi": "**सोने के कङ्गन (कङ्कणस्य लोभेन)** के लोभ में कीचड़ में फँसा; क्रिया के बिना **ज्ञान** भार है।",
+      "answer_en": "Greed for the **golden bangle** trapped him; **knowledge (Jnanam)** without practice is a burden."
+    }
+  },
+  {
+    "id": "san11-sec3",
+    "order": 3,
+    "heading_hi": "3. पाठ 11 के प्रमुख संधि-विच्छेद, समास एवं व्याकरण",
+    "heading_en": "3. Sandhi, Samasa & Suffix Breakdown in Chapter 11",
+    "analogy_hi": "इस कथा में *कौन्तेय, सुवर्णकङ्कणम्, गलितनखदन्तः, विषसंसर्गः, किमौषधैः* जैसे शब्द हर साल व्याकरण के प्रश्नों में भी पूछे जाते हैं!",
+    "analogy_en": "Story compounds like *Kaunteya* (Dhak suffix) and *Galitanakhadanta* (Bahuvrihi Samasa) frequently appear in Grammar MCQs too!",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "व्याघ्रपथिककथा के प्रमुख संधि, समास एवं तद्धित प्रत्यय",
+      "title_en": "Grammar Treasure From Vyaghrapathikakatha",
+      "headers_hi": [
+        "पद",
+        "विच्छेद / विग्रह",
+        "व्याकरण नियम"
+      ],
+      "headers_en": [
+        "Word",
+        "Analysis",
+        "Rule"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "कौन्तेयः",
+            "कुन्ती + ढक् (एय)",
+            "तद्धित प्रत्यय (कुन्ती का पुत्र — युधिष्ठिर/अर्जुन)"
+          ],
+          "cells_en": [
+            "Kaunteyah",
+            "Kunti + dhak",
+            "Taddhita (Son of Kunti)"
+          ]
+        },
+        {
+          "cells_hi": [
+            "गलितनखदन्तः",
+            "गलिताः नखाः दन्ताश्च यस्य सः",
+            "बहुव्रीहि समास (बूढ़ा बाघ)"
+          ],
+          "cells_en": [
+            "Galitanakhadantah",
+            "Worn claws & teeth",
+            "Bahuvrihi Samasa"
+          ]
+        },
+        {
+          "cells_hi": [
+            "हस्तिस्नानमिव",
+            "हस्तिनः स्नानम् + इव",
+            "षष्ठी तत्पुरुष + उपमा"
+          ],
+          "cells_en": [
+            "Hastisnanamiva",
+            "Elephant bath + like",
+            "Tatpurusha + Simile"
+          ]
+        },
+        {
+          "cells_hi": [
+            "दुराचरः / मत्सन्निधौ",
+            "दुः + आचारः / मत् + सन्निधौ",
+            "विसर्ग रत्व / अनुनासिक संधि"
+          ],
+          "cells_en": [
+            "Duracharah",
+            "Duh + acharah",
+            "Visarga Ratva Sandhi"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### मुख्य व्याकरण संकेत\n- **कुशहस्तः** = कुशः हस्ते यस्य सः (हाथ में कुश लिए हुए — बहुव्रीहि समास)।\n- **पलायितुमक्षमः** = पलायितुम् (पला + अय् + तुमुन्) + अक्षमः (भागने में असमर्थ)।\n- **कस्मात्** = किम् (पुल्लिंग/नपुंसकलिंग पञ्चमी एकवचन — *अहं वृद्धो गलितनखदन्तः कथं न विश्वासभूमिः*)।",
+    "concept_md_en": "### Word Formation Keys\n- *Palayitum* ends in *-tum* (**Tumun Pratyaya** = \"to flee\"). *Kushahastah* = **Bahuvrihi** (\"one holding Kusha grass in hand\").",
+    "exam_tip_hi": "प्रसिद्ध प्रत्यय प्रश्न: **\"कौन्तेय\"** में कौन-सा प्रत्यय है? → **ढक् प्रत्यय** (कुन्ती + ढक्)!",
+    "exam_tip_en": "Guaranteed Pratyaya MCQ: **Kaunteya** = *Kunti + **Dhak*** suffix!",
+    "glossary_terms": [
+      {
+        "term_hi": "दुस्तरे (दु-स्त-रे)",
+        "term_en": "Dustare",
+        "pronunciation_hi": "दुस्तरे",
+        "definition_hi": "जिसे पार करना या जिससे निकलना अत्यंत कठिन हो (गहरा कीचड़)।",
+        "definition_en": "Hard to cross / escape from."
+      },
+      {
+        "term_hi": "दातव्यम् (दा-त-व्यम्)",
+        "term_en": "Datavyam",
+        "pronunciation_hi": "दातव्यम्",
+        "definition_hi": "देना चाहिए (दा + तव्यत् प्रत्यय)।",
+        "definition_en": "Ought to be given (tavyat suffix)."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "\"पान्थः\" और \"कौन्तेयः\" शब्दों के सही अर्थ क्या हैं?",
+      "q_en": "What are the meanings of \"Panthah\" and \"Kaunteyah\"?",
+      "answer_hi": "**पान्थः** = राहगीर (पथिक); **कौन्तेयः** = कुन्तीपुत्र (युधिष्ठिर)।",
+      "answer_en": "**Panthah** = traveller; **Kaunteyah** = son of Kunti."
+    }
+  },
+  {
+    "id": "san11-sec4",
+    "order": 4,
+    "heading_hi": "4. बिहार बोर्ड 2-अंकीय व 5-अंकीय नीति-उत्तर तैयारी",
+    "heading_en": "4. BSEB 2-Mark & 5-Mark Moral Essay Preparation",
+    "analogy_hi": "कथा स्पष्ट है: बाघ की मीठी बातें, पथिक का लालच, कीचड़ में फँसना और अंत में जान गँवाना। बोर्ड में हर साल इस पर \"लोभ का दुष्परिणाम\" पूछा जाता है!",
+    "analogy_en": "Whether asked for a 2M reason or 5M moral analysis, always trace **temptation -> false trust -> mud trap -> lesson against greed**.",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "व्याघ्रपथिककथा के प्रमुख बोर्ड प्रश्न व सटीक बिंदु",
+      "title_en": "Key Board Q&A Points for Chapter 11",
+      "headers_hi": [
+        "प्रश्न",
+        "मुख्य उत्तर बिंदु"
+      ],
+      "headers_en": [
+        "Question",
+        "Scoring Points"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "पथिक वृद्ध बाघ के जाल में कैसे फँस गया?",
+            "1. बाघ ने जवानी के पापों के प्रायश्चित व दान का नाटक किया। 2. सोने के कङ्गन के लोभ में स्नान करते समय कीचड़ में फँस गया।"
+          ],
+          "cells_en": [
+            "How was the traveller trapped?",
+            "1. Tiger faked pious charity. 2. Greed for golden bangle led traveller into deep mud."
+          ]
+        },
+        {
+          "cells_hi": [
+            "व्याघ्रपथिककथा से हमें क्या शिक्षा मिलती है?",
+            "1. लोभ विनाश का कारण है। 2. हिंसक या दुष्ट व्यक्ति की मीठी बातों पर कभी विश्वास न करें; बिना सोचे कार्य न करें।"
+          ],
+          "cells_en": [
+            "What is the lesson of the story?",
+            "1. Greed causes ruin. 2. Never trust deceptive promises of naturally dangerous/dishonest people."
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### 2-अंकीय सटीक मॉडल उत्तर\n- **प्रश्न: बूढ़े बाघ ने पथिक को फँसाने के लिए क्या नाटक (प्रपञ्च) किया?**\n  - **उत्तर:** बूढ़े, नख-दन्तहीन बाघ ने स्नान करके हाथ में **कुश और सोने का कङ्गन** ले लिया और तालाब के किनारे बैठकर राहगीरों को पुकारा। उसने स्वयं को **दयालु व धार्मिक** दिखाते हुए कहा कि वह बुढ़ापे में अपने पिछले पापों से मुक्ति के लिए यह कङ्गन दान करना चाहता है। इसी नाटक में पथिक फँस गया।",
+    "concept_md_en": "### Model Answer Summary\n- Bathed, held Kusha grass + golden bangle, claimed old age & remorse, quoted charity verses -> hooked the greedy wayfarer into mud.",
+    "exam_tip_hi": "याद रखें: **हितोपदेश** के लेखक **नारायण पण्डित** हैं (पञ्चतन्त्र के विष्णु शर्मा हैं — दोनों में अंतर रखें)!",
+    "exam_tip_en": "Never confuse the two authors: **Hitopadesha = Narayana Pandita**; *Panchatantra = Vishnu Sharma*!",
+    "glossary_terms": [
+      {
+        "term_hi": "प्रायश्चित्तम्",
+        "term_en": "Prayashchittam",
+        "pronunciation_hi": "प्रायश्चित्तम्",
+        "definition_hi": "पिछले पापों के शुद्धिकरण हेतु किया गया सत्कर्म।",
+        "definition_en": "Atonement / penance for past misdeeds."
+      },
+      {
+        "term_hi": "प्रपञ्चः (प्र-प-ञ्चः)",
+        "term_en": "Prapanchah",
+        "pronunciation_hi": "प्रपञ्चः",
+        "definition_hi": "छल-कपट का जाल / ढोंग।",
+        "definition_en": "Deception / plotted trap."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "बाघ के किस दावे पर विश्वास करके पथिक सरोवर में स्नान करने उतर गया?",
+      "q_en": "Trusting which claim of the tiger did the traveller step into the pond to bathe?",
+      "answer_hi": "कि बाघ बुढ़ापे से नख-दन्तहीन हो गया है और धार्मिक उपदेश से दान करके पाप से मुक्त होना चाहता है।",
+      "answer_en": "That the tiger was toothless, pious, and seeking merit by donating the golden bangle."
+    }
+  }
+]$json$::jsonb,
+  $json${
+  "important_formulas": [],
+  "key_dates_or_facts": [
+    {
+      "tag": "लेखक व ग्रन्थ",
+      "fact_hi": "रचयिता: नारायण पण्डित | ग्रन्थ: हितोपदेश (मित्रलाभ खण्ड)।",
+      "fact_en": "Narayana Pandita | Hitopadesha (Mitralabha)."
+    },
+    {
+      "tag": "जाल की सामग्री",
+      "fact_hi": "तालाब किनारे बूढ़ा, गलितनखदन्त बाघ; हाथ में कुश व सोने का कङ्गन (सुवर्णकङ्कण)।",
+      "fact_en": "Toothless tiger holding Kusha grass & golden bangle."
+    },
+    {
+      "tag": "जाल व मृत्यु",
+      "fact_hi": "स्नान हेतु उतरते ही पथिक महापङ्क (गहरे कीचड़) में फँसा और मारा गया।",
+      "fact_en": "Sank in deep mud (mahapanka) & devoured."
+    },
+    {
+      "tag": "अमर सूक्तियाँ",
+      "fact_hi": "\"ज्ञानं भारः क्रियां विना\", \"अवशेन्द्रियचित्तानां हस्तिस्नानमिव क्रिया\", \"अमृतं विषसंसर्गे मृत्यवे\"।",
+      "fact_en": "Knowledge without action is a burden; greed brings death."
+    }
+  ],
+  "common_bseb_mistakes": [
+    {
+      "mistake_hi": "हितोपदेश के रचयिता \"विष्णु शर्मा\" या \"विद्यापति\" लिख देना।",
+      "mistake_en": "Writing Vishnu Sharma or Vidyapati as author of Hitopadesha.",
+      "fix_hi": "हितोपदेश के लेखक **नारायण पण्डित** हैं! (विद्यापति = पुरुषपरीक्षा/अलसकथा; विष्णु शर्मा = पञ्चतन्त्र)।",
+      "fix_en": "Hitopadesha author = **Narayana Pandita**!"
+    },
+    {
+      "mistake_hi": "यह लिखना कि पथिक ने बिना सोचे-समझे कङ्गन छीन लिया।",
+      "mistake_en": "Omitting the bath/mud sequence.",
+      "fix_hi": "कङ्गन लेने से पहले बाघ ने **सरोवर में स्नान** करने कहा, तभी पथिक **महापङ्क (कीचड़)** में फँसा!",
+      "fix_en": "The tiger told him to bathe in the pond first — that is how he sank in deep mud!"
+    }
+  ],
+  "high_yield_pyq_topics": [
+    {
+      "topic_hi": "पथिक बाघ के विश्वास में कैसे फँसा व लोभ का दुष्परिणाम",
+      "topic_en": "How the Tiger Tricked the Traveller & Moral",
+      "years": [
+        "2021",
+        "2023",
+        "2024"
+      ],
+      "expected_marks": 5
+    },
+    {
+      "topic_hi": "नारायण पण्डित (हितोपदेश), सुवर्णकङ्कण व \"ज्ञानं भारः क्रियां विना\"",
+      "topic_en": "Narayana Pandita, Golden Bangle & Proverbs",
+      "years": [
+        "2020",
+        "2022",
+        "2024"
+      ],
+      "expected_marks": 2
+    }
+  ]
+}$json$::jsonb,
+  $json${"hindi_reviewed":true,"english_reviewed":true,"visuals_count":4,"analogy_count":4,"bseb_pyq_mapped":true,"syllabus_year":"2026-27"}$json$::jsonb,
+  'PUBLISHED',
+  1
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  mindmap_json        = EXCLUDED.mindmap_json,
+  sections_json       = EXCLUDED.sections_json,
+  board_capsule_json  = EXCLUDED.board_capsule_json,
+  quality_checks_json = EXCLUDED.quality_checks_json,
+  status              = EXCLUDED.status,
+  version             = EXCLUDED.version;
+
+INSERT INTO public.lesson_plans (
+  chapter_id, duration_periods, objectives_hi, objectives_en,
+  teaching_steps_json, blackboard_points_json, classroom_activities_json, homework_json, common_student_misconceptions_json
+) VALUES (
+  'bseb-10-san-ch11',
+  2,
+  'छात्र हितोपदेश की व्याघ्रपथिककथा का नाट्य-संवाद प्रस्तुत कर लोभ से बचने व "ज्ञानं भारः क्रियां विना" की नीति स्पष्ट कर सकेंगे।',
+  'Students will analyze Narayana Pandita’s Hitopadesha tale, enact the dialogue, and explain why greed destroys wisdom.',
+  $json$[
+  {
+    "period_no": 1,
+    "duration_mins": 40,
+    "phase_hi": "हितोपदेश परिचय, बाघ-पथिक संवाद और छल के श्लोक",
+    "phase_en": "Hitopadesha Intro, Tiger’s Disguise & Persuasion",
+    "teacher_action_hi": "आज के साइबर/फोन लॉटरी ठगी से कहानी को जोड़ते हुए बाघ और पथिक का संवाद पढ़वाएँ। नारायण पण्डित व मित्रलाभ खण्ड लिखें और \"दरिद्रान् भर कौन्तेय...\" श्लोक समझाएँ।",
+    "teacher_action_en": "Relate the tiger’s fake-charity trick to modern \"free prize\" scams; introduce Narayana Pandita and teach the persuasive dialogue.",
+    "student_check_hi": "पूछें: \"बाघ के हाथ में क्या था?\" और \"पथिक ने पहले क्या शंका की?\"",
+    "student_check_en": "Ask what the tiger held and what doubt the traveller first raised."
+  },
+  {
+    "period_no": 2,
+    "duration_mins": 40,
+    "phase_hi": "महापङ्क घटना, \"ज्ञानं भारः क्रियां विना\" और 2M/5M लेखन",
+    "phase_en": "Mud Trap Climax, Elephant-Bath Maxim & Exam Writing",
+    "teacher_action_hi": "हाथी के स्नान वाला उदाहरण समझाकर सिखाएँ कि केवल परीक्षा रटने से नहीं, जीवन में सावधानी अपनाने से ज्ञान सार्थक होता है। कौन्तेयः (ढक्) व 2M/5M उत्तर लिखवाएँ।",
+    "teacher_action_en": "Explain the elephant-bath simile (\"knowledge without action is a burden\"), review grammar notes, and practice 2M answers.",
+    "student_check_hi": "खाली स्थान भरवाएँ: \"ज्ञानं भारः ____ विना\" (क्रियां) व \"____ पङ्के पतितोऽसि\" (महापङ्के)।",
+    "student_check_en": "Verify class recall of \"Kriyam\" and \"Mahapanke\"."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "heading_hi": "ब्लैकबोर्ड व्याघ्रपथिककथा सार",
+    "heading_en": "Blackboard Chapter 11 Summary",
+    "points_hi": [
+      "लेखक: नारायण पण्डित | ग्रन्थ: हितोपदेश (मित्रलाभ खण्ड)",
+      "पात्र: बूढ़ा बाघ (गलितनखदन्त, हाथ में कुश + सुवर्णकङ्कण) व लोभी पथिक (पान्थ)",
+      "फँसाने की चाल: धर्म-दान का ढोंग (\"दरिद्रान् भर कौन्तेय\") → सरोवर स्नान → महापङ्क (कीचड़)",
+      "प्रमुख सूक्तियाँ: \"ज्ञानं भारः क्रियां विना\" | \"कङ्कणस्य तु लोभेन मग्नः पङ्के सुदुस्तरे\""
+    ],
+    "points_en": [
+      "Narayana Pandita | Hitopadesha (Mitralabha)",
+      "Tiger (Kusha grass + golden bangle) traps greedy traveller in deep mud",
+      "Moral: Knowledge without practice is a burden; greed kills"
+    ]
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "title_hi": "बाघ बनाम पथिक तर्क-वितर्क संवाद (2-मिनट जोड़ी वाचन)",
+    "title_en": "Tiger vs Traveller Persuasion Dialogue Drill",
+    "materials_hi": "पाठ्यपुस्तक संवाद अंश",
+    "materials_en": "Textbook dialogue lines",
+    "steps_hi": "एक छात्र कपटी बाघ बने और दूसरा लोभी पथिक; शेष कक्षा बताए कि पथिक ने किस क्षण तर्क छोड़कर लोभ को चुना।",
+    "steps_en": "Pairs read the exchange aloud while classmates pinpoint the moment greed overrode caution."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "level": "FOUNDATION",
+    "task_hi": "\"ज्ञानं भारः क्रियां विना\" और \"कङ्कणस्य तु लोभेन...\" दोनों श्लोकांश अर्थ सहित लिखें।",
+    "task_en": "Copy both key moral lines with their Hindi meanings."
+  },
+  {
+    "level": "BOARD",
+    "task_hi": "पथिक बाघ के विश्वास में कैसे आ गया और अंत में क्या हुआ? 2-अंकीय उत्तर लिखें।",
+    "task_en": "Write a 2-mark answer on how the tiger tricked the traveller."
+  },
+  {
+    "level": "CHALLENGE",
+    "task_hi": "आधुनिक जीवन में बिना जाँचे \"मुफ़्त लालच\" के ख़तरों से व्याघ्रपथिककथा को जोड़कर 6 वाक्य लिखें।",
+    "task_en": "Connect this tale’s warning to modern scams in 6 sentences."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "misconception_hi": "छात्र बाघ के कहे श्लोकों को पाठ की सच्ची प्रशंसा मान लेते हैं कि बाघ सच में दानी हो गया था।",
+    "misconception_en": "Students miss that the tiger was faking his repentance.",
+    "correction_hi": "स्पष्ट बताएँ: बाघ केवल **कपट व प्रपञ्च** कर रहा था; उसका बुढ़ापा व धर्म-उपदेश पथिक को कीचड़ में उतारने का बहाना था!",
+    "correction_en": "Clarify: His pious quotes and humility were pure deception to lure the man into the swamp."
+  }
+]$json$::jsonb
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  duration_periods                   = EXCLUDED.duration_periods,
+  objectives_hi                      = EXCLUDED.objectives_hi,
+  objectives_en                      = EXCLUDED.objectives_en,
+  teaching_steps_json                = EXCLUDED.teaching_steps_json,
+  blackboard_points_json             = EXCLUDED.blackboard_points_json,
+  classroom_activities_json          = EXCLUDED.classroom_activities_json,
+  homework_json                      = EXCLUDED.homework_json,
+  common_student_misconceptions_json = EXCLUDED.common_student_misconceptions_json;
+
+INSERT INTO public.questions (
+  id, subject_id, chapter_id, topic_tag, bank_pool, question_type, difficulty_tier, exam_year_tag,
+  q_hi, q_en, options_json, correct_option, clue_hi, clue_en, explanation_hi, explanation_en,
+  model_answer_hi, model_answer_en, memory_cues_json, marking_scheme_json, visual_asset_json, is_published
+) VALUES
+  (
+    '10000009-0003-4000-8000-000000000001', 'bseb-10-sil-san', 'bseb-10-san-ch11', 'लेखक व ग्रन्थ', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', 'BSEB 2023',
+    'व्याघ्रपथिककथा के रचयिता और ग्रन्थ का नाम बताइए।',
+    'Name the author and exact source collection of Vyaghrapathikakatha.',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "व्याघ्रपथिककथा के रचनाकार, ग्रन्थ व खण्ड का नाम बताएँ।",
+  "front_en": "Who wrote Vyaghrapathikakatha, and in which book & section does it appear?",
+  "back_hi": "रचयिता: नारायण पण्डित · ग्रन्थ: हितोपदेश · खण्ड: मित्रलाभ।",
+  "back_en": "Author: Narayana Pandita · Book: Hitopadesha · Section: Mitralabha.",
+  "pronunciation_hi": "ना-रा-य-ण प-ण्डि-त · हि-तो-प-दे-श (मि-त्र-ला-भ)",
+  "mnemonic_hi": "हितोपदेश → नारायण पण्डित → मित्रलाभ (विष्णु शर्मा नहीं)!",
+  "mnemonic_en": "Remember: Hitopadesha = Narayana Pandita!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0003-4000-8000-000000000002', 'bseb-10-sil-san', 'bseb-10-san-ch11', 'कथा सूक्तियाँ', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', NULL,
+    'कौन्तेयः, गलितनखदन्तः और हस्तिस्नान का अर्थ बताएँ।',
+    'Explain Kaunteyah, Galitanakhadantah, and Hastisnanam.',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "कौन्तेयः · गलितनखदन्तः · हस्तिस्नानम् — तीनों पदों का अर्थ व व्याकरण बताएँ।",
+  "front_en": "Define Kaunteyah, Galitanakhadantah, and Hastisnanam.",
+  "back_hi": "कौन्तेयः = कुन्ती का पुत्र (कुन्ती + ढक्) · गलितनखदन्तः = झड़े नख-दाँत वाला बूढ़ा बाघ · हस्तिस्नानम् = हाथी का व्यर्थ स्नान।",
+  "back_en": "Kaunteyah = son of Kunti · Galitanakhadantah = toothless/clawless old tiger · Hastisnanam = futile elephant bath.",
+  "pronunciation_hi": "कौ-न्ते-यः · ग-लि-त-न-ख-द-न्तः · ह-स्ति-स्ना-न-म्",
+  "mnemonic_hi": "\"ज्ञानं भारः क्रियां विना\" = आचरण बिना ज्ञान हाथी के स्नान जैसा!",
+  "mnemonic_en": "Knowledge without action = futile elephant bath!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0003-4000-8000-000000000003', 'bseb-10-sil-san', 'bseb-10-san-ch11', 'पात्र एवं तथ्य मिलान', 'PRACTICE', 'MATCH_PAIRS', 'FOUNDATION', 'BSEB 2024',
+    'व्याघ्रपथिककथा के प्रमुख पदों को उनके सही अर्थ से मिलाएँ:',
+    'Match each key term from Chapter 11 with its exact role in the story:',
+    NULL, NULL,
+    'सुवर्णकङ्कण, महापङ्क, नारायण पण्डित और क्रिया जोड़ें।', 'Match bangle, deep mud, author, and action maxim.',
+    'नारायण पण्डित = हितोपदेश लेखक, सुवर्णकङ्कण = बाघ का लालच-जाल, महापङ्क = कीचड़ जिसमें पथिक फँसा, क्रियां विना = ज्ञान भार है।', 'All 4 facts belong directly to Chapter 11.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "MATCH_PAIRS",
+  "instruction_hi": "सही जोड़े मिलाएँ",
+  "instruction_en": "Match story facts & maxims",
+  "pairs": [
+    {
+      "id": "s11-m1",
+      "left_hi": "नारायण पण्डितः",
+      "left_en": "Narayana Pandita",
+      "right_hi": "हितोपदेश के सुप्रसिद्ध रचनाकार",
+      "right_en": "Author of Hitopadesha"
+    },
+    {
+      "id": "s11-m2",
+      "left_hi": "सुवर्णकङ्कणम्",
+      "left_en": "Suvarnakankanam",
+      "right_hi": "लोभ जगाने हेतु बाघ के हाथ का सोने का कङ्गन",
+      "right_en": "Golden bangle used as bait"
+    },
+    {
+      "id": "s11-m3",
+      "left_hi": "महापङ्कः",
+      "left_en": "Mahapankah",
+      "right_hi": "गहरा कीचड़ जिसमें पथिक फँस गया",
+      "right_en": "Deep mud where traveller sank"
+    },
+    {
+      "id": "s11-m4",
+      "left_hi": "ज्ञानं भारः",
+      "left_en": "Jnanam bharah",
+      "right_hi": "क्रियां विना (आचरण के बिना बोझ)",
+      "right_en": "Without practice (Kriyam vina)"
+    }
+  ]
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0003-4000-8000-000000000004', 'bseb-10-sil-san', 'bseb-10-san-ch11', 'नीति-सूक्ति 1', 'PRACTICE', 'SENTENCE_BUILDER', 'FOUNDATION', 'BSEB 2023',
+    'अमर नीति-पंक्ति सजाएँ: "बिना क्रिया (आचरण) के ज्ञान बोझ के समान है।"',
+    'Assemble the famous proverb: "Knowledge is a burden without practice/action."',
+    NULL, NULL,
+    '"ज्ञानं भारः" के बाद "क्रियां विना" रखें।', 'Order: "ज्ञानं भारः क्रियां विना".',
+    'सही सूक्ति: "ज्ञानं भारः क्रियां विना"।', 'Exact quote: "ज्ञानं भारः क्रियां विना".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "आचरण (क्रिया) के बिना ज्ञान केवल भार होता है।",
+  "prompt_en": "Build the iconic moral line from Vyaghrapathikakatha",
+  "grammar_formula": "कर्ता (ज्ञानम्) + पूरक (भारः) + द्वितीया (क्रियां) + अव्यय (विना)",
+  "tokens": [
+    "ज्ञानं",
+    "भारः",
+    "क्रियां",
+    "विना"
+  ],
+  "distractors": [
+    "धनेन",
+    "सह"
+  ],
+  "correct_sentence": "ज्ञानं भारः क्रियां विना",
+  "pronunciation_hi": "ज्ञा-नं भा-रः क्रि-यां वि-ना"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0003-4000-8000-000000000005', 'bseb-10-sil-san', 'bseb-10-san-ch11', 'बाघ-वाक्य 2', 'PRACTICE', 'SENTENCE_BUILDER', 'BOARD', NULL,
+    'बाघ द्वारा बोली गई पुकार बनाएँ: "भो पथिक! यह सोने का कङ्गन ग्रहण करो!"',
+    'Assemble the tiger’s tempting call: "O traveller, take this golden bangle!"',
+    NULL, NULL,
+    'सम्बोधन "भो भो पान्थ!" से आरम्भ कर "इदं सुवर्णकङ्कणं गृह्यताम्" जोड़ें।', 'Order: "भो पान्थ इदं सुवर्णकङ्कणं गृह्यताम्".',
+    'कथा की प्रसिद्ध पंक्ति: "भो पान्थ इदं सुवर्णकङ्कणं गृह्यताम्"।', 'Exact textbook line: "भो पान्थ इदं सुवर्णकङ्कणं गृह्यताम्".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "हे पथिक! यह सोने का कङ्गन ले लो।",
+  "prompt_en": "Build the old tiger’s luring call to passersby",
+  "grammar_formula": "सम्बोधन (भो पान्थ) + इदम् + कर्म (सुवर्णकङ्कणम्) + क्रिया (गृह्यताम्)",
+  "tokens": [
+    "भो",
+    "पान्थ",
+    "इदं",
+    "सुवर्णकङ्कणं",
+    "गृह्यताम्"
+  ],
+  "distractors": [
+    "त्यज्यताम्",
+    "लोहकङ्कणं"
+  ],
+  "correct_sentence": "भो पान्थ इदं सुवर्णकङ्कणं गृह्यताम्",
+  "pronunciation_hi": "भो पा-न्थ इ-दं सु-व-र्ण-क-ङ्क-णं गृ-ह्य-ता-म्"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0003-4000-8000-000000000006', 'bseb-10-sil-san', 'bseb-10-san-ch11', 'विवेक परीक्षण लैब', 'PRACTICE', 'SCENARIO_LAB', 'BOARD', 'BSEB 2024',
+    'पथिक के लिए कौन-सा श्लोक यह चेतावनी देता है कि "गलत स्रोत से मिला लाभ भी ज़हर मिले अमृत जैसा जानलेवा होता है"?',
+    'Identify the exact proverb from Chapter 11 warning against tempting gain from a dangerous source:',
+    NULL, NULL,
+    '"विषसंसर्ग" और "अमृतं तदपि मृत्यवे" वाला भाव देखें।', 'Look for the "nectar mixed with poison becomes fatal" warning.',
+    '"अनिष्टादिष्टलाभेऽपि न गतिर्जायते शुभा। यत्रास्ते विषसंसर्गोऽमृतं तदपि मृत्यवे।।" — अनिष्ट स्थान से इष्ट लाभ होने पर भी कल्याण नहीं होता।', 'Poison mixed into nectar makes even nectar deadly — illustrating gain from a predator.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SCENARIO_LAB",
+  "variant": "PICTURE_GRAMMAR",
+  "scene_title_hi": "विवेक बनाम लोभ: पथिक के मन का पहला सही विचार",
+  "scene_title_en": "Wisdom vs Greed: The Traveller’s Warning Thought",
+  "prompt_hi": "बूढ़े बाघ का प्रलोभन देखकर पथिक ने आरम्भ में कौन-सा सत्य विचार सोचा था?",
+  "prompt_en": "Select the accurate warning verse that crossed the traveller’s mind:",
+  "scene_diagram": null,
+  "choices": [
+    {
+      "id": "c1",
+      "icon": "FileText",
+      "label_hi": "बिना सोचे ही विष पीने से मनुष्य अमर हो जाता है।",
+      "label_en": "Drinking poison blindly grants immortality."
+    },
+    {
+      "id": "c2",
+      "icon": "MessageSquare",
+      "label_hi": "बाघ का कङ्गन लेने से ही संसार के सब धर्म पूरे हो जाते हैं।",
+      "label_en": "Taking a tiger’s bangle fulfills all Dharma."
+    },
+    {
+      "id": "c3",
+      "icon": "Sparkles",
+      "label_hi": "अनिष्ट से इष्ट लाभ भी शुभ नहीं होता; विष का संसर्ग होने पर अमृत भी मृत्यु का कारण बनता है।",
+      "label_en": "Gain from evil ends badly; nectar tainted by poison causes death."
+    },
+    {
+      "id": "c4",
+      "icon": "PenTool",
+      "label_hi": "गहरे कीचड़ में उतरने से शरीर सदा स्वच्छ और बलवान बनता है।",
+      "label_en": "Stepping into deep mud makes one stronger."
+    }
+  ],
+  "correct_choice_id": "c3"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0003-4000-8000-000000000007', 'bseb-10-sil-san', 'bseb-10-san-ch11', 'ग्रन्थ लेखक MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2023',
+    'व्याघ्रपथिककथा किस ग्रन्थ से संकलित है?',
+    'From which text is "Vyaghrapathikakatha" extracted?',
+    $json$[{"key":"A","text_hi":"पञ्चतन्त्र","text_en":"Panchatantra"},{"key":"B","text_hi":"हितोपदेश","text_en":"Hitopadesha"},{"key":"C","text_hi":"पुरुषपरीक्षा","text_en":"Purushapariksha"},{"key":"D","text_hi":"कादम्बरी","text_en":"Kadambari"}]$json$::jsonb, 'B',
+    'नारायण पण्डित रचित प्रसिद्ध नीतिकथा ग्रन्थ (मित्रलाभ खण्ड)।', 'Narayana Pandita’s didactic anthology.',
+    'व्याघ्रपथिककथा नारायण पण्डित रचित **"हितोपदेश"** के मित्रलाभ खण्ड से ली गई है।', 'It comes from Narayana Pandita’s Hitopadesha.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0003-4000-8000-000000000008', 'bseb-10-sil-san', 'bseb-10-san-ch11', 'प्रलोभन वस्तु MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2022',
+    'बूढ़े बाघ के हाथ में कुश के साथ क्या था?',
+    'What did the old tiger hold along with Kusha grass to tempt passersby?',
+    $json$[{"key":"A","text_hi":"ताँबे का कटोरा","text_en":"Copper bowl"},{"key":"B","text_hi":"मिट्टी का घड़ा","text_en":"Clay pot"},{"key":"C","text_hi":"चाँदी की अंगूठी","text_en":"Silver ring"},{"key":"D","text_hi":"सोने का कङ्गन (सुवर्णकङ्कणम्)","text_en":"Golden bangle (Suvarnakankana)"}]$json$::jsonb, 'D',
+    '"इदं सुवर्णकङ्कणं गृह्यताम्"।', 'Translate "Suvarna-kankana".',
+    'तालाब किनारे बैठा बूढ़ा बाघ हाथ में कुश और **सोने का कङ्गन (सुवर्णकङ्कणम्)** लिए हुए था।', 'He held a golden bangle (Suvarnakankana).',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0003-4000-8000-000000000009', 'bseb-10-sil-san', 'bseb-10-san-ch11', 'कीचड़ प्रसंग MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2024',
+    'पथिक कहाँ फँस गया था?',
+    'Where did the greedy traveller get trapped?',
+    $json$[{"key":"A","text_hi":"महापङ्क (गहरे कीचड़) में","text_en":"In deep mud (Mahapanka)"},{"key":"B","text_hi":"नदी की तेज धारा में","text_en":"Strong current"},{"key":"C","text_hi":"पहाड़ की गुफा में","text_en":"Mountain cave"},{"key":"D","text_hi":"घने जंगल की झाड़ी में","text_en":"Thick bushes"}]$json$::jsonb, 'A',
+    'बाघ बोला — "अहह! _____ पतितोऽसि!"।', 'Fill the Sanskrit phrase "_____ patito-si".',
+    'स्नान करने सरोवर में उतरते ही पथिक **महापङ्क (गहरे कीचड़)** में धँस गया।', 'He sank into deep impassable mud (Mahapanka).',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0003-4000-8000-000000000010', 'bseb-10-sil-san', 'bseb-10-san-ch11', 'सूक्ति रिक्त-स्थान MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2021',
+    '"दुर्भगाभरणप्रायो ज्ञानं भारः ____ विना" — इस श्लोक के रिक्त स्थान में सही पद क्या होगा?',
+    'Fill in the blank of the Hitopadesha maxim: "Jnanam bharah _____ vina":',
+    $json$[{"key":"A","text_hi":"धनं","text_en":"Dhanam"},{"key":"B","text_hi":"पुस्तकं","text_en":"Pustakam"},{"key":"C","text_hi":"क्रियां","text_en":"Kriyam (Practice/Action)"},{"key":"D","text_hi":"बलं","text_en":"Balam"}]$json$::jsonb, 'C',
+    'बिना आचरण (कर्म) के ज्ञान बोझ के समान है।', '"Practice / Action".',
+    '"ज्ञानं भारः क्रियां विना" — क्रिया (आचरण) के बिना ज्ञान बोझ मात्र है।', 'The missing word is "Kriyam" (action/practice).',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0003-4000-8000-000000000011', 'bseb-10-sil-san', 'bseb-10-san-ch11', 'कौन्तेय व औषध MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2023',
+    'बाघ द्वारा उद्धृत श्लोक "व्याधितस्यौषधं पथ्यं नीरुजस्य किमौषधैः" में किसे दवा की आवश्यकता होती है?',
+    'Who needs medicine according to the verse quoted by the tiger ("Vyadhitasyausadham pathyam...")?',
+    $json$[{"key":"A","text_hi":"स्वस्थ (नीरुज) व्यक्ति को","text_en":"Healthy person"},{"key":"B","text_hi":"रोगी (व्याधित) व्यक्ति को","text_en":"Sick person (Vyadhita)"},{"key":"C","text_hi":"धनवान व्यक्ति को","text_en":"Rich person"},{"key":"D","text_hi":"सोते हुए व्यक्ति को","text_en":"Sleeping person"}]$json$::jsonb, 'B',
+    'श्लोक का प्रथम शब्द "व्याधितस्य" (बीमार/रोगी का) देखें।', 'Translate "Vyadhitasya".',
+    'रोगी (**व्याधित**) के लिए ही औषधि उपयोगी होती है — इसी उपमा से बाघ ने कहा कि दान भी दरिद्र को देना चाहिए।', 'Medicine is beneficial only to the sick (Vyadhita).',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0003-4000-8000-000000000012', 'bseb-10-sil-san', 'bseb-10-san-ch11', 'तद्धित प्रत्यय MCQ', 'PRACTICE', 'MCQ', 'TOPPER', 'BSEB 2024',
+    'व्याघ्रपथिककथा में प्रयुक्त "कौन्तेयः" शब्द का प्रकृति-प्रत्यय विच्छेद क्या है?',
+    'Choose the exact root + suffix of "Kaunteyah":',
+    $json$[{"key":"A","text_hi":"कुन्ती + अण्","text_en":"Kunti + an"},{"key":"B","text_hi":"कुन्ती + त्व","text_en":"Kunti + tva"},{"key":"C","text_hi":"कुन्ती + मतुप्","text_en":"Kunti + matup"},{"key":"D","text_hi":"कुन्ती + ढक्","text_en":"Kunti + dhak"}]$json$::jsonb, 'D',
+    'स्त्रीणां ढक् (स्त्रीवाचक शब्दों से अपत्य अर्थ में ढक् = एय आदेश)!', 'Patronymic suffix creating "-eya" from feminine "Kunti".',
+    'कुन्ती + ढक् ("ढक्" का एय आदेश) से "कौन्तेयः" (कुन्ती का पुत्र) शब्द निष्पन्न होता है।', 'Kunti + dhak yields Kaunteyah.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0003-4000-8000-000000000013', 'bseb-10-sil-san', 'bseb-10-san-ch11', 'Exam Pool: लेखक पहचान', 'EXAM_ONLY', 'MCQ', 'BOARD', 'BSEB 2022',
+    'हितोपदेश (जिससे व्याघ्रपथिककथा संकलित है) के रचनाकार कौन हैं?',
+    'Who is the author of Hitopadesha?',
+    $json$[{"key":"A","text_hi":"नारायण पण्डित","text_en":"Narayana Pandita"},{"key":"B","text_hi":"विष्णु शर्मा","text_en":"Vishnu Sharma"},{"key":"C","text_hi":"भास","text_en":"Bhasa"},{"key":"D","text_hi":"विद्यापति","text_en":"Vidyapati"}]$json$::jsonb, 'A',
+    'पञ्चतन्त्र के बाद प्रसिद्ध नीतिकथा संग्रह।', 'Composed Hitopadesha with Mitralabha section.',
+    'हितोपदेश के रचयिता **नारायण पण्डित** हैं।', 'Narayana Pandita authored Hitopadesha.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0003-4000-8000-000000000014', 'bseb-10-sil-san', 'bseb-10-san-ch11', 'Exam Pool: विनाश का कारण', 'EXAM_ONLY', 'MCQ', 'TOPPER', 'BSEB 2024',
+    'व्याघ्रपथिककथा में पथिक की मृत्यु का मूल कारण क्या था?',
+    'What was the root cause of the traveller’s death in Vyaghrapathikakatha?',
+    $json$[{"key":"A","text_hi":"अधिक परिश्रम","text_en":"Hard work"},{"key":"B","text_hi":"दया","text_en":"Pity"},{"key":"C","text_hi":"लोभ (कङ्गन का लालच)","text_en":"Greed (for the golden bangle)"},{"key":"D","text_hi":"अज्ञानता केवल","text_en":"Total ignorance of tigers"}]$json$::jsonb, 'C',
+    '"_____ तु लोभेन मग्नः पङ्के सुदुस्तरे"।', 'Overcame his initial caution.',
+    'राहगीर ने स्वयं सोचा था कि बाघ हिंसक है, फिर भी **कङ्गन के लोभ** ने उसकी मति हर ली और वह कीचड़ में फँसकर मारा गया।', 'Greed (*Lobha*) for the golden bangle blinded him and caused his death.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0003-4000-8000-000000000015', 'bseb-10-sil-san', 'bseb-10-san-ch11', 'लघु उत्तरीय (2 अंक)', 'PRACTICE', 'SHORT_2M', 'BOARD', 'BSEB 2024',
+    'व्याघ्रपथिककथा पाठ से हमें क्या शिक्षा मिलती है? (हिंदी में लिखें)',
+    'What moral lesson does Vyaghrapathikakatha teach us?',
+    NULL, NULL,
+    'लोभ से बचने, दुष्ट/हिंसक की मीठी बातों पर आँख मूँदकर भरोसा न करने और ज्ञान के व्यावहारिक प्रयोग को लिखें।', 'Highlight avoiding greed, checking deceptive offers, and applying knowledge.',
+    NULL, NULL,
+    'नारायण पण्डित रचित **"व्याघ्रपथिककथा"** हमें यह अमूल्य शिक्षा देती है कि **लोभ (लालच) सदैव विनाश का कारण बनता है**। हमें किसी दुष्ट या हिंसक स्वभाव वाले व्यक्ति के मीठे और धार्मिक आडम्बर से भरे वचनों पर बिना सोचे विश्वास नहीं करना चाहिए, तथा **अपने ज्ञान का व्यावहारिक उपयोग** (*ज्ञानं भारः क्रियां विना*) करना चाहिए।', '**"Vyaghrapathikakatha"** teaches that **greed leads straight to destruction**. One must never blindly trust sweet, pious-sounding promises from untrustworthy sources, and must apply knowledge wisely in action (*jnanam bharah kriyam vina*).',
+    $json$[{"cue_hi":"लोभ विनाश का कारण (सुवर्णकङ्कण लोभ)","cue_en":"Greed brings ruin"},{"cue_hi":"कपटी पर अविश्वास व व्यावहारिक ज्ञान","cue_en":"Reject false piety; apply wisdom"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1,"criterion_hi":"लोभ से होने वाले विनाश का स्पष्ट उल्लेख","criterion_en":"States greed causes destruction"},{"step_no":2,"marks":1,"criterion_hi":"कपटी वचनों से सावधानी व व्यावहारिक ज्ञान की शिक्षा पर","criterion_en":"Mentions caution & applied wisdom"}]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0003-4000-8000-000000000016', 'bseb-10-sil-san', 'bseb-10-san-ch11', 'दीर्घ / कथा-सारांश (5 अंक)', 'PRACTICE', 'LONG_5M', 'TOPPER', 'BSEB 2023',
+    'हितोपदेश की "व्याघ्रपथिककथा" का सारांश अपने शब्दों में लिखते हुए इस कथा की प्रासंगिकता स्पष्ट करें।',
+    'Summarize Hitopadesha’s Vyaghrapathikakatha and explain its relevance today.',
+    NULL, NULL,
+    'नारायण पण्डित, बूढ़े बाघ का कुश-कङ्गन जाल, धर्मोपदेश, सरोवर महापङ्क और सूक्तियों सहित निष्कर्ष लिखें।', 'Cover author, golden bait, pious quotes, mud trap, and contemporary relevance.',
+    NULL, NULL,
+    '**"व्याघ्रपथिककथा"** नारायण पण्डित रचित *हितोपदेश* के *मित्रलाभ* खण्ड की शिक्षाप्रद कहानी है:
+
+1. **बाघ का प्रलोभन:** एक बूढ़ा, नख-दन्तहीन बाघ स्नान करके हाथ में कुश और **सोने का कङ्गन** लेकर तालाब किनारे बैठा था और पथिकों को मुफ्त दान लेने को पुकारता था।
+2. **छलपूर्ण धर्मोपदेश:** पथिक ने पहले हिंसक जीव पर संदेह किया, किन्तु बाघ ने जवानी के पापों के प्रायश्चित व *"दरिद्रान् भर कौन्तेय"* जैसे श्लोक सुनाकर उसका विश्वास जीत लिया।
+3. **महापङ्क में मृत्यु:** कङ्गन के लोभ में सरोवर में स्नान करने उतरा पथिक **गहरे कीचड़ (महापङ्क)** में फँस गया और बाघ ने सहायता का ढोंग कर उसे खा लिया।
+4. **आज की प्रासंगिकता:** आज भी अनजान मुफ़्त उपहार व मीठे झूठ के जाल में फँसकर लोग ठगी का शिकार होते हैं। कथा हमें **लोभ त्यागने, विवेक जाँचने और आचरणयुक्त ज्ञान** की सीख देती है।', '**"Vyaghrapathikakatha"** from Narayana Pandita’s *Hitopadesha* warns against blind greed:
+
+1. **The Bait:** A toothless tiger holding Kusha grass and a golden bangle called out by a pond offering free charity.
+2. **The Trick:** Though initially suspicious, the traveller was swayed by the tiger’s pious quotes about helping the poor.
+3. **The Trap:** Stepping into the pond to bathe before receiving the bangle, he sank into deep mud and was devoured.
+4. **Relevance:** Just like modern "free prize" scams, greed destroys common sense; true wisdom lies in disciplined action.',
+    $json$[{"cue_hi":"नारायण पण्डित · हितोपदेश (मित्रलाभ)","cue_en":"Author & book"},{"cue_hi":"कुश + सोने का कङ्गन + झूठा प्रायश्चित","cue_en":"Golden bait & pious lie"},{"cue_hi":"महापङ्क में फँसना व मृत्यु","cue_en":"Deep mud & doom"},{"cue_hi":"लोभ-त्याग व ज्ञानं भारः क्रियां विना","cue_en":"Modern moral & proverb"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1,"criterion_hi":"लेखक (नारायण पण्डित), ग्रन्थ (हितोपदेश) व जाल की भूमिका","criterion_en":"Author, book & tiger’s setup"},{"step_no":2,"marks":1.5,"criterion_hi":"बाघ का धर्म-ढोंग व पथिक की आरम्भिक शंका","criterion_en":"Pious deception & initial doubt"},{"step_no":3,"marks":1.5,"criterion_hi":"लोभ से सरोवर प्रवेश, महापङ्क पतन व वध","criterion_en":"Mud trap & tragic end"},{"step_no":4,"marks":1,"criterion_hi":"नीति-सूक्ति व वर्तमान प्रासंगिकता","criterion_en":"Moral maxim & modern relevance"}]$json$::jsonb,
+    NULL,
+    true
+  )
+ON CONFLICT (id) DO UPDATE SET
+  subject_id          = EXCLUDED.subject_id,
+  chapter_id          = EXCLUDED.chapter_id,
+  topic_tag           = EXCLUDED.topic_tag,
+  bank_pool           = EXCLUDED.bank_pool,
+  question_type       = EXCLUDED.question_type,
+  difficulty_tier     = EXCLUDED.difficulty_tier,
+  exam_year_tag       = EXCLUDED.exam_year_tag,
+  q_hi                = EXCLUDED.q_hi,
+  q_en                = EXCLUDED.q_en,
+  options_json        = EXCLUDED.options_json,
+  correct_option      = EXCLUDED.correct_option,
+  clue_hi             = EXCLUDED.clue_hi,
+  clue_en             = EXCLUDED.clue_en,
+  explanation_hi      = EXCLUDED.explanation_hi,
+  explanation_en      = EXCLUDED.explanation_en,
+  model_answer_hi     = EXCLUDED.model_answer_hi,
+  model_answer_en     = EXCLUDED.model_answer_en,
+  memory_cues_json    = EXCLUDED.memory_cues_json,
+  marking_scheme_json = EXCLUDED.marking_scheme_json,
+  visual_asset_json   = EXCLUDED.visual_asset_json,
+  is_published        = EXCLUDED.is_published;
+
+-- #############################################################################
+-- CHAPTER 12: BSEB-10-SAN-CH12 — Karnasya Danavirata (Karna’s Heroic Generosity — Mahakavi Bhasa)
+-- #############################################################################
+
+INSERT INTO public.chapter_notes (
+  chapter_id, mindmap_json, sections_json, board_capsule_json, quality_checks_json, status, version
+) VALUES (
+  'bseb-10-san-ch12',
+  $json${
+  "title_hi": "30-सेकंड माइंडमैप: कर्णस्य दानवीरता (भास)",
+  "title_en": "30-Second Mindmap: Karna’s Heroic Charity",
+  "read_time_seconds": 30,
+  "central_node": {
+    "id": "san12-root",
+    "label_hi": "कर्णस्य दानवीरता",
+    "label_en": "Karnasya Danavirata (Drama)",
+    "subtitle_hi": "पीयूषम्-2, पाठ 12 · नाटककार: भास (एकाङ्की: कर्णभारम्)",
+    "subtitle_en": "Piyusham-2, Ch 12 · Playwright: Bhasa (Karnabharam)"
+  },
+  "branches": [
+    {
+      "id": "san12-b1",
+      "label_hi": "1. नाटककार, स्रोत व उद्देश्य",
+      "label_en": "1. Playwright & Secret Plot",
+      "color": "#1E3A8A",
+      "children": [
+        {
+          "id": "san12-b1a",
+          "label_hi": "रचयिता: महाकवि भास (13 नाटकों में से \"कर्णभारम्\" से संकलित; आधार: महाभारत)",
+          "label_en": "Bhasa’s one-act play \"Karnabharam\" (based on Mahabharata)"
+        },
+        {
+          "id": "san12-b1b",
+          "label_hi": "ब्राह्मण वेश में शक्र (इन्द्र): अर्जुन की रक्षा हेतु कर्ण के जन्मजात कवच-कुण्डल माँगने आए!",
+          "label_en": "Indra (Shakra) came disguised as a Brahmin to take Karna’s invincible armour for Arjuna"
+        }
+      ]
+    },
+    {
+      "id": "san12-b2",
+      "label_hi": "2. कर्ण के 7 क्रमशः दान-प्रस्ताव",
+      "label_en": "2. Karna’s 7 Escalating Offers",
+      "color": "#059669",
+      "children": [
+        {
+          "id": "san12-b2a",
+          "label_hi": "1. गोसहस्रम् (हज़ार गाय) · 2. बहुसहस्रं वाजिनाम् (घोड़े) · 3. वारणानाम् वृन्दम् (हाथी) · 4. अपर्याप्तं कनकम् (सोना)",
+          "label_en": "Cows -> Horses -> Elephants -> Limitless Gold"
+        },
+        {
+          "id": "san12-b2b",
+          "label_hi": "5. जित्वा पृथ्वी (पृथ्वी) · 6. अग्निष्टोम फलम् · 7. मच्छिरः (मेरा सिर) — शक्र हर बार बोले: \"नेच्छामि!\"",
+          "label_en": "Earth -> Yajna-fruit -> Own head — Shakra kept saying \"Nechchhami!\""
+        }
+      ]
+    },
+    {
+      "id": "san12-b3",
+      "label_hi": "3. कवच-कुण्डल दान व शल्य चेतावनी",
+      "label_en": "3. Armour Gift & Shalya’s Warning",
+      "color": "#D97706",
+      "children": [
+        {
+          "id": "san12-b3a",
+          "label_hi": "कवच-कुण्डल = कर्ण के देह के साथ जन्मे (सहजम्), जो देवासुर संग्राम में भी अभेद्य थे",
+          "label_en": "Born attached to Karna’s body, impenetrable even to gods and demons"
+        },
+        {
+          "id": "san12-b3b",
+          "label_hi": "अंगराज कर्ण के सारथी \"शल्य\" ने रोका (\"न दातव्यम्!\"), पर कृष्ण-सदृश वचन से न डिगे",
+          "label_en": "Charioteer Shalya pleaded \"Do not give!\", yet Karna stood firm on truth"
+        }
+      ]
+    },
+    {
+      "id": "san12-b4",
+      "label_hi": "4. अमर दान-श्लोक (\"हुतं च दत्तं च...\")",
+      "label_en": "4. Immortal Closing Verse",
+      "color": "#7C3AED",
+      "children": [
+        {
+          "id": "san12-b4a",
+          "label_hi": "\"शिक्षा क्षयं गच्छति कालपर्ययात्, सुबद्धमूला निपतन्ति पादपाः\"",
+          "label_en": "Learning fades with time; firmly rooted trees fall; reservoirs dry up..."
+        },
+        {
+          "id": "san12-b4b",
+          "label_hi": "\"हुतं च दत्तं च तथैव तिष्ठति\" — यज्ञ और दान सदा अमर रहते हैं!",
+          "label_en": "Only sacrifice and genuine charity endure eternally!"
+        }
+      ]
+    }
+  ]
+}$json$::jsonb,
+  $json$[
+  {
+    "id": "san12-sec1",
+    "order": 1,
+    "heading_hi": "1. ब्राह्मण रूपधारी शक्र की \"महत्तरा भिक्षा\" और कर्ण के सात अद्भुत दान-प्रस्ताव",
+    "heading_en": "1. Disguised Indra’s \"Great Alms\" & Karna’s Escalating Generosity",
+    "analogy_hi": "सोचिए किसी दरवाज़े पर कोई याचक आकर कहे — *\"हे राजा, मुझे बहुत बड़ी भिक्षा चाहिए!\"* एक सामान्य व्यक्ति एक रुपया दे, बड़ा दानी हज़ार रुपये दे — पर महाभारत के **दानवीर कर्ण (अंगदेश — आज के भागलपुर-मुंगेर क्षेत्र के राजा!)** ने गाय, घोड़े, हाथी, अपार सोना, पूरी धरती और अपना सिर तक दे देने को कहा — पर **शक्र (इन्द्र)** को तो केवल एक ही चीज़ चाहिए थी: कर्ण की जान बचाने वाले **कवच और कुण्डल**!",
+    "analogy_en": "Remember how **Karna** ruled *Anga-desha* (right in Bihar’s Bhagalpur-Munger belt)! When disguised **Lord Indra (Shakra)** asked him for *\"mahattaram bhiksham\"*, Karna offered cows, horses, elephants, endless gold, the earth, and his own head — before joyfully cutting off his invincible body-armour (*Kavacha-Kundala*)!",
+    "visual_diagram": {
+      "type": "FLOWCHART",
+      "title_hi": "कर्ण के दान-प्रस्तावों की 7 सीढ़ियाँ (हर बार इन्द्र का उत्तर: \"नेच्छामि!\")",
+      "title_en": "Karna’s 7-Step Escalation vs Indra’s \"Nechchhami\" (I Do Not Want It)",
+      "direction": "LR",
+      "steps": [
+        {
+          "id": "kd-1",
+          "label_hi": "1–2. गोसहस्र व वाजि",
+          "label_en": "1–2. Cows & Horses",
+          "detail_hi": "अग्निष्टोम फल वाली 1000 गायें व अनेक हज़ार घोड़े — शक्र: नेच्छामि",
+          "detail_en": "1,000 cows & thousands of horses — Shakra: \"Nechchhami\"",
+          "accent": "slate"
+        },
+        {
+          "id": "kd-2",
+          "label_hi": "3–4. वारण व कनक",
+          "label_en": "3–4. Elephants & Gold",
+          "detail_hi": "हाथियों का झुंड (वारणानाम् वृन्दम्) व अपर्याप्त सोना — शक्र: नेच्छामि",
+          "detail_en": "Elephant herds & boundless gold — Shakra: \"Nechchhami\"",
+          "accent": "amber"
+        },
+        {
+          "id": "kd-3",
+          "label_hi": "5–7. पृथ्वी, यज्ञ-फल, सिर",
+          "label_en": "5–7. Earth, Merit, Head",
+          "detail_hi": "पृथ्वी, अग्निष्टोम फल और अपना सिर तक — शक्र: नेच्छामि!",
+          "detail_en": "Conquered earth, Yajna fruit & own head — Shakra: \"Nechchhami!\"",
+          "accent": "indigo"
+        },
+        {
+          "id": "kd-4",
+          "label_hi": "8. देहसहज कवच-कुण्डल",
+          "label_en": "8. Kavacha-Kundala",
+          "detail_hi": "कर्ण ने तुरंत कहा: \"मेरा सहज कवच और कुण्डल सहर्ष ले लें (गृह्यताम्)!\"",
+          "detail_en": "Karna instantly offered his innate protective armour & earrings!",
+          "accent": "emerald"
+        }
+      ],
+      "edges": [
+        {
+          "from": "kd-1",
+          "to": "kd-2",
+          "label_hi": "नेच्छामि",
+          "label_en": "Refused"
+        },
+        {
+          "from": "kd-2",
+          "to": "kd-3",
+          "label_hi": "नेच्छामि",
+          "label_en": "Refused"
+        },
+        {
+          "from": "kd-3",
+          "to": "kd-4",
+          "label_hi": "प्रसन्न शक्र",
+          "label_en": "Goal reached"
+        }
+      ]
+    },
+    "concept_md_hi": "### नाटक के मुख्य संवाद (संस्कृत + हिंदी)\n- **शक्र का प्रवेश:** *\"भो कर्ण! महत्तरां भिक्षां याचे।\"* (हे कर्ण! मैं बहुत बड़ी भिक्षा माँगता हूँ।)\n- **कर्ण का सत्कार:** *\"सप्रीतोऽस्मि भगवन्! नमस्करोमि... किं दातव्यम्?\"* (हे भगवन्, मैं प्रसन्न हूँ; आपको प्रणाम, क्या दूँ?)\n- **दो प्रमुख आशीर्वाद-शंका (अति-महत्वपूर्ण MCQ):** जब शक्र केवल *भिक्षा* कहते हैं तो अन्य ऋषि *\"दीर्घायु हो\"* कहते हैं, पर शक्र **चुप** रहते हैं और मन में सोचते हैं — यदि *\"दीर्घायु हो\"* कह दिया तो कर्ण मरेगा नहीं, और न कहूँ तो वह मुझे मूर्ख समझेगा — अतः शक्र बोले: **\"सूर्य इव, चन्द्र इव, हिमवानिव, सागर इव तिष्ठतु ते यशः!\"** (तुम्हारा यश सूर्य, चन्द्र, हिमालय व समुद्र जैसा अमर रहे!) — आयु का नहीं, बल्कि **यश** का आशीर्वाद दिया!\n- **शील और सत्य:** शक्र ने पूछा *\"यदि कवच-कुण्डल न दोगे?\"* — पर कर्ण ने अपने सारथी **शल्यराज** के *\"अङ्गराज! न दातव्यम्, न दातव्यम्\"* रोकने पर भी दान दे दिया!",
+    "concept_md_en": "### Subtle Dramatic Mastery of Bhasa\n- **Clever Blessing:** Shakra carefully avoided blessing Karna with *\"long life\"* (since he wanted Arjuna to defeat Karna) and instead blessed him: *\"May your fame endure like the Sun, Moon, Himalayas, and Ocean!\"*\n- **Charioteer Shalya’s Warning:** Realizing Indra’s trick, King Shalya cried *\"Angaraja! Do not give them!\"*, yet Karna chose immortal honour over mortal safety.",
+    "exam_tip_hi": "पक्के बिहार बोर्ड प्रश्न: (1) **\"महत्तरां भिक्षां याचे\"** किसकी उक्ति है? → **शक्र (इन्द्र) की**! (2) **\"न दातव्यम्, न दातव्यम्\"** किसने कहा? → **शल्य ने**! (3) शक्र ने कर्ण को **\"दीर्घायु\"** की जगह किसका आशीर्वाद दिया? → **यश (कीर्ति) अमर रहने का**!",
+    "exam_tip_en": "Lock all 3 quotes: *\"Mahattaram bhiksham yache\"* = **Shakra**; *\"Na datavyam\"* = **Shalya**; Blessing given = **Immortal Fame (Yashah)**, NOT long life!",
+    "glossary_terms": [
+      {
+        "term_hi": "शक्रः (श-क्रः)",
+        "term_en": "Shakrah",
+        "pronunciation_hi": "शक्रः",
+        "definition_hi": "देवराज इन्द्र (जो कर्ण से कवच-कुण्डल माँगने ब्राह्मण बनकर आए)।",
+        "definition_en": "Lord Indra (disguised as a Brahmin)."
+      },
+      {
+        "term_hi": "नेच्छामि (ने-च्छा-मि)",
+        "term_en": "Nechchhami",
+        "pronunciation_hi": "न + इच्छामि",
+        "definition_hi": "नहीं चाहता हूँ (शक्र का बार-बार उत्तर)।",
+        "definition_en": "I do not desire it (*Na + ichchhami*)."
+      },
+      {
+        "term_hi": "वारणानाम् (वा-र-णा-नाम्)",
+        "term_en": "Varananam",
+        "pronunciation_hi": "वारणानाम्",
+        "definition_hi": "हाथियों का (कर्ण अनेक हाथी दान करने को तैयार थे)।",
+        "definition_en": "Of elephants."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "कर्ण किस देश का राजा था और कर्ण की ओर से किसे रोकने की चेतावनी दी गई?",
+      "q_en": "Karna was king of which region, and who tried to stop him from giving the Kavacha-Kundala?",
+      "answer_hi": "कर्ण **अङ्गदेश (अङ्गराज)** का राजा था (सूर्यपुत्र व कुन्तीपुत्र); सारथी **शल्य** ने मना किया।",
+      "answer_en": "Karna was **Angaraja** (king of Anga); **Shalya** tried to stop him."
+    }
+  },
+  {
+    "id": "san12-sec2",
+    "order": 2,
+    "heading_hi": "2. अमर दान-श्लोक (\"शिक्षा क्षयं गच्छति...\") — पदच्छेद, अन्वय व भावार्थ",
+    "heading_en": "2. Karna’s Immortal Verse on Charity Beyond Time",
+    "analogy_hi": "जब शल्य ने कहा कि कपटी इन्द्र तुम्हारा कवच लेकर तुम्हें युद्ध में मरवा देगा, तब कर्ण ने संसार के सबसे सुंदर श्लोकों में से एक कहा: *\"समय बीतने पर पढ़ाई भी भूल जाती है, बड़ी जड़ों वाले विशाल पेड़ भी गिर जाते हैं, तालाबों का पानी सूख जाता है — लेकिन किसी सुपात्र को दिया गया **सच्चा दान और होम (यज्ञ)** समय के साथ कभी नष्ट नहीं होता!\"*",
+    "analogy_en": "To Shalya’s practical fear, Karna answered with immortal philosophy: book-learning decays, deep-rooted trees fall, lakes dry — **only true sacrifice and charity (*hutam cha dattam cha*) remain forever**!",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "कर्ण के अंतिम श्लोक की तुलना: क्या नश्वर है बनाम क्या अमर है?",
+      "title_en": "Temporal vs Eternal in Karna’s Concluding Verse",
+      "headers_hi": [
+        "वस्तु / कर्म",
+        "अवस्था (संस्कृत पद)",
+        "अर्थ"
+      ],
+      "headers_en": [
+        "Subject",
+        "Fate in Verse",
+        "Meaning"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "शिक्षा (विद्या/अभ्यास)",
+            "क्षयं गच्छति कालपर्ययात्",
+            "समय बीतने पर क्षीण (कम/नष्ट) हो जाती है"
+          ],
+          "cells_en": [
+            "Learning (Shiksha)",
+            "Kshayam gachchhati",
+            "Fades with the passage of time"
+          ]
+        },
+        {
+          "cells_hi": [
+            "सुबद्धमूल वृक्ष (पादपाः)",
+            "निपतन्ति (गिर जाते हैं)",
+            "मजबूत जड़ वाले पेड़ भी समय से गिर जाते हैं"
+          ],
+          "cells_en": [
+            "Deep-rooted Trees",
+            "Nipatanti",
+            "Eventually fall down"
+          ]
+        },
+        {
+          "cells_hi": [
+            "जलाशय का जल (जलम्)",
+            "शुष्यति जलस्थानगतम्",
+            "तालाब-सरोवर में स्थित जल भी सूख जाता है"
+          ],
+          "cells_en": [
+            "Water in Lakes",
+            "Shushyati",
+            "Dries up over time"
+          ]
+        },
+        {
+          "cells_hi": [
+            "हुतं च दत्तं च (हवन व दान)",
+            "तथैव तिष्ठति (अमर)",
+            "यज्ञ और दान सदैव ज्यों का त्यों अमर रहता है!"
+          ],
+          "cells_en": [
+            "Sacrifice & Charity",
+            "Tathaiva tishthati",
+            "Endures intact forever!"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### कर्णस्य दानवीरता का सर्वप्रसिद्ध श्लोक (100% कंठस्थ करें)\n> **शिक्षा क्षयं गच्छति कालपर्ययात्**\n> **सुबद्धमूला निपतन्ति पादपाः।**\n> **जलं जलस्थानगतं च शुष्यति**\n> **हुतं च दत्तं च तथैव तिष्ठति।।**\n- **पदच्छेद:** शिक्षा क्षयं गच्छति काल-पर्ययात्, सुबद्धमूलाः निपतन्ति पादपाः। जलं जलस्थान-गतं च शुष्यति, हुतं च दत्तं च **तथा + एव** तिष्ठति।\n- **अन्वय:** कालपर्ययात् शिक्षा क्षयं गच्छति, सुबद्धमूलाः पादपाः निपतन्ति, जलस्थानगतं जलं च शुष्यति; (परं) हुतं च दत्तं च तथा एव तिष्ठति।\n- **भावार्थ:** समय के बीत जाने पर शिक्षा नष्ट (क्षीण) हो जाती है, अत्यधिक मजबूत जड़ों वाले वृक्ष भी गिर जाते हैं, जलाशय का जल भी सूख जाता है — परन्तु **यज्ञ (हुतम्) और दिया हुआ दान (दत्तम्) सदा वैसे ही अमर रहते हैं!** इसलिए *कवच व कुण्डल ग्रहण करें (गृह्यताम्)!*",
+    "concept_md_en": "### The Immortal Shloka\n- *Shiksha kshayam gachchhati kalaparyayat, subaddhamula nipatanti padapah; Jalam jalasthanagatam cha shushyati, hutam cha dattam cha tathaiva tishthati.*\n- Karna then cheerfully removes his innate armour and earrings and hands them over to Shakra with *\"Grihyatam!\"*",
+    "exam_tip_hi": "बार-बार पूछा गया श्लोक-प्रश्न: **समय बीतने पर किसका क्षय हो जाता है?** → **शिक्षा (विद्या)** का; और **अमर क्या रहता है?** → **हुतं च दत्तं च (हवन व दान)**!",
+    "exam_tip_en": "Board favorite: Time erodes **Shiksha (learning)**; **Hutam & Dattam (sacrifice & charity)** endure forever!",
+    "glossary_terms": [
+      {
+        "term_hi": "कालपर्ययात् (का-ल-प-र्य-या-त्)",
+        "term_en": "Kalaparyayat",
+        "pronunciation_hi": "कालपर्ययात्",
+        "definition_hi": "समय के परिवर्तन / बीत जाने से।",
+        "definition_en": "With the passage/turn of time."
+      },
+      {
+        "term_hi": "तथैव (त-थै-व)",
+        "term_en": "Tathaiva",
+        "pronunciation_hi": "तथा + एव",
+        "definition_hi": "वैसे ही / उसी रूप में (वृद्धि स्वर संधि)।",
+        "definition_en": "Even so / remains unchanged."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "\"कर्णभारम्\" नाटक किस महाकवि की रचना है और यह किस महाकाव्य पर आधारित है?",
+      "q_en": "Who wrote the drama \"Karnabharam\", and on which epic is it based?",
+      "answer_hi": "महाकवि **भास** की रचना है (उनके 13 रूपकों में से एक), तथा **महाभारत** पर आधारित है।",
+      "answer_en": "By **Mahakavi Bhasa** (among his 13 plays), based on the **Mahabharata**."
+    }
+  },
+  {
+    "id": "san12-sec3",
+    "order": 3,
+    "heading_hi": "3. पाठगत प्रमुख संधि-विच्छेद, समास एवं नाट्य शब्दावली",
+    "heading_en": "3. Key Sandhi, Samasa & Drama Grammar in Chapter 12",
+    "analogy_hi": "महाकवि भास का नाटक छोटे, चुस्त संवादों के लिए प्रसिद्ध है — जैसे **मच्छिरः** (*मत् + शिरः*), **सप्रीतोऽस्मि** (*सप्रीतः + अस्मि*), **नेच्छामि** (*न + इच्छामि*), **तथैव** (*तथा + एव*)। परीक्षा में यह सीधे व्याकरण प्रश्नों में पूछे जाते हैं!",
+    "analogy_en": "Bhasa’s crisp dramatic dialogues contain top-frequency Sandhis (*Nechchhami, Tathaiva, Machchhirah, Saprito-smi*) tested directly in grammar MCQs.",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "कर्णस्य दानवीरता के प्रमुख संधि-विच्छेद व शब्द-विश्लेषण",
+      "title_en": "Key Sandhis & Compounds in Chapter 12",
+      "headers_hi": [
+        "संयुक्त पद",
+        "विच्छेद / विग्रह",
+        "व्याकरण प्रकार"
+      ],
+      "headers_en": [
+        "Word",
+        "Split / Breakdown",
+        "Grammar Type"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "नेच्छामि",
+            "न + इच्छामि",
+            "गुण स्वर संधि (अ + इ = ए)"
+          ],
+          "cells_en": [
+            "Nechchhami",
+            "Na + ichchhami",
+            "Guna Svara Sandhi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "तथैव",
+            "तथा + एव",
+            "वृद्धि स्वर संधि (आ + ए = ऐ)"
+          ],
+          "cells_en": [
+            "Tathaiva",
+            "Tatha + eva",
+            "Vriddhi Svara Sandhi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "मच्छिरः",
+            "मत् + शिरः (मेरा सिर)",
+            "श्चुत्व व छत्व व्यंजन संधि"
+          ],
+          "cells_en": [
+            "Machchhirah",
+            "Mat + shirah",
+            "Chhatva Consonant Sandhi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "सप्रीतोऽस्मि",
+            "सप्रीतः + अस्मि",
+            "विसर्ग + पूर्वरूप संधि"
+          ],
+          "cells_en": [
+            "Saprito-smi",
+            "Sapritah + asmi",
+            "Visarga + Purvarupa"
+          ]
+        },
+        {
+          "cells_hi": [
+            "दानवीरः",
+            "दाने वीरः (दान में वीर)",
+            "सप्तमी तत्पुरुष समास"
+          ],
+          "cells_en": [
+            "Danavirah",
+            "Dane virah",
+            "Saptami Tatpurusha"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### नाटक के महत्वपूर्ण पात्र एवं गुण\n- **कर्ण किसका पक्षधर था?** → **कौरव पक्ष** (दुर्योधन का मित्र) से युद्ध करता था।\n- **कर्ण के माता-पिता:** माता **कुन्ती**, पिता **सूर्य** (*अतः वह सूर्यपुत्र और कुन्तीपुत्र कहलाता है*)।\n- **कवच-कुण्डल की विशेषता:** शरीर के साथ ही उत्पन्न (*देहेन सहैव उत्पन्नम् = सहजम्*) और देवासुरों से भी अभेद्य थे!",
+    "concept_md_en": "### Essential Character Context\n- Fighting on the **Kaurava** side, **Karna** was the son of **Kunti and Surya**, protected by *Sahaja* (inborn) **Kavacha and Kundala**.",
+    "exam_tip_hi": "पक्के जोड़े: **गोसहस्रम्** (हज़ार गाय) → **नेच्छामि**; **अग्निष्टोम फल** → **वाजि/गो दान**; **कर्ण किस पक्ष से युद्ध करता था?** → **कौरव पक्ष से**!",
+    "exam_tip_en": "Lock: Karna fought on the **Kaurava** side; he was son of **Kunti** and **Surya**.",
+    "glossary_terms": [
+      {
+        "term_hi": "सहजम् (स-ह-जम्)",
+        "term_en": "Sahajam",
+        "pronunciation_hi": "सहजम्",
+        "definition_hi": "शरीर के साथ ही जन्म से उत्पन्न (कवच व कुण्डल)।",
+        "definition_en": "Innate / born together with the body."
+      },
+      {
+        "term_hi": "पादपाः (पा-द-पाः)",
+        "term_en": "Padapah",
+        "pronunciation_hi": "पादपाः",
+        "definition_hi": "वृक्ष / पेड़ (पैरों अर्थात् जड़ों से जल पीने वाले)।",
+        "definition_en": "Trees."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "\"नेच्छामि\" और \"तथैव\" किस संधि के उदाहरण हैं?",
+      "q_en": "Which Sandhi rules apply to \"Nechchhami\" and \"Tathaiva\"?",
+      "answer_hi": "नेच्छामि (**न + इच्छामि**) = **गुण स्वर संधि**; तथैव (**तथा + एव**) = **वृद्धि स्वर संधि**।",
+      "answer_en": "Nechchhami = **Guna Sandhi**; Tathaiva = **Vriddhi Sandhi**."
+    }
+  },
+  {
+    "id": "san12-sec4",
+    "order": 4,
+    "heading_hi": "4. बिहार बोर्ड 2-अंकीय व 5-अंकीय उत्तर-निर्माण (दानवीर कर्ण)",
+    "heading_en": "4. BSEB 2-Mark & 5-Mark Strategy on Karna’s Heroic Charity",
+    "analogy_hi": "बिहार के अपने अङ्गप्रदेश (भागलपुर-मुंगेर) से जुड़े अंगराज कर्ण पर 2 या 5 अंक का प्रश्न लगभग हर साल आता है — यदि आप **क्रम से 6 प्रस्ताव + कवच-कुण्डल + \"शिक्षा क्षयं गच्छति\" श्लोक** लिखें, तो उत्तर 10/10 बन जाता है!",
+    "analogy_en": "Listing the sequence of offers, Indra’s purpose, Shalya’s objection, and the closing verse turns any Karna essay into a 5/5 masterpiece.",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "कर्णस्य दानवीरता के प्रमुख बोर्ड प्रश्नोत्तर बिंदु",
+      "title_en": "Key Q&A Structure for Chapter 12",
+      "headers_hi": [
+        "बोर्ड प्रश्न",
+        "2 सटीक उत्तर बिंदु"
+      ],
+      "headers_en": [
+        "Question",
+        "2 Key Points"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "इन्द्र (शक्र) कर्ण के पास कवच-कुण्डल लेने क्यों आए थे?",
+            "1. अर्जुन की सहायता करने (ताकि युद्ध में कर्ण अभेद्य न रहे)। 2. इसलिए उन्होंने ब्राह्मण का छद्म वेश धारण किया।"
+          ],
+          "cells_en": [
+            "Why did Indra come disguised?",
+            "1. To help Arjuna by stripping Karna’s invincible protection. 2. Came disguised as a Brahmin beggar."
+          ]
+        },
+        {
+          "cells_hi": [
+            "कर्ण ने दान में शक्र को क्या-क्या देना चाहा व अंततः क्या दिया?",
+            "1. गोसहस्र, घोड़े, हाथी, सोना, पृथ्वी, अग्निष्टोम फल और सिर — सब पर \"नेच्छामि\"। 2. अंत में अपने जन्मजात कवच-कुण्डल दान कर दिए।"
+          ],
+          "cells_en": [
+            "What did Karna offer & finally give?",
+            "1. Cows, horses, elephants, gold, earth & head — all refused. 2. Finally gave his innate Kavacha-Kundala."
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### 2-अंकीय मॉडल उत्तर\n- **प्रश्न: कवच और कुण्डल की क्या विशेषता थी?**\n  - **उत्तर:** कर्ण के कवच और कुण्डल **उनके शरीर के साथ ही जन्म से उत्पन्न (सहज)** थे। वे इतने शक्तिशाली और अभेद्य थे कि उनके रहते देवताओं और असुरों द्वारा भी **कर्ण का वध नहीं किया जा सकता था**। फिर भी याचक इन्द्र के माँगने पर कर्ण ने उन्हें सहर्ष दान कर दिया।",
+    "concept_md_en": "### Model Note\n- The Kavacha and Kundala were *deha-sahaja* (inborn with Karna’s skin) and impenetrable to even gods and demons.",
+    "exam_tip_hi": "नाम कभी न भूलें: नाटक का नाम = **कर्णभारम्**, रचयिता = **भास**, कर्ण का राज्य = **अङ्गदेश**, याचक = **शक्र (इन्द्र)**, सारथी = **शल्य**!",
+    "exam_tip_en": "Check every character name: Play = **Karnabharam**, Author = **Bhasa**, Beggar = **Shakra/Indra**, Charioteer = **Shalya**.",
+    "glossary_terms": [
+      {
+        "term_hi": "अभेद्यम् (अ-भे-द्यम्)",
+        "term_en": "Abhedyam",
+        "pronunciation_hi": "अभेद्यम्",
+        "definition_hi": "जिसे भेदा (काटा या तोड़ा) न जा सके।",
+        "definition_en": "Impenetrable / invincible."
+      },
+      {
+        "term_hi": "याचकः (या-च-कः)",
+        "term_en": "Yachakah",
+        "pronunciation_hi": "याचकः",
+        "definition_hi": "भिक्षा माँगने वाला (यहाँ छद्मवेशी शक्र/इन्द्र)।",
+        "definition_en": "Beggar / seeker."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "दानवीर कर्ण ने शक्र को सबसे पहले क्या देना चाहा और अंतिम रूप से क्या दिया?",
+      "q_en": "What was Karna’s first offer to Shakra, and what did he finally donate?",
+      "answer_hi": "सबसे पहले **हज़ार गायें (गोसहस्रम्)** देना चाहा और अंततः अपने **कवच और कुण्डल** दान किए।",
+      "answer_en": "First offered **a thousand cows (Gosahasram)**; finally gave his **Kavacha and Kundala**."
+    }
+  }
+]$json$::jsonb,
+  $json${
+  "important_formulas": [],
+  "key_dates_or_facts": [
+    {
+      "tag": "नाटक व कवि",
+      "fact_hi": "रचयिता: महाकवि भास (13 रूपकों में प्रसिद्ध एकाङ्की \"कर्णभारम्\" से संकलित)।",
+      "fact_en": "By Mahakavi Bhasa, from his play Karnabharam."
+    },
+    {
+      "tag": "पात्र परिचय",
+      "fact_hi": "कर्ण (अङ्गराज, कुन्ती-सूर्यपुत्र, कौरव पक्ष); याचक = शक्र (इन्द्र); सारथी = शल्य।",
+      "fact_en": "Karna (Kaurava side), Shakra (Indra), Shalya (charioteer)."
+    },
+    {
+      "tag": "भिक्षा संवाद",
+      "fact_hi": "शक्र: \"महत्तरां भिक्षां याचे\" → गाय, घोड़े, हाथी, कनक, पृथ्वी, सिर सब पर \"नेच्छामि\" → अंत में कवच-कुण्डल।",
+      "fact_en": "7 offers refused (\"Nechchhami\") until Kavacha-Kundala."
+    },
+    {
+      "tag": "आशीर्वाद रहस्य",
+      "fact_hi": "इन्द्र ने \"दीर्घायु\" न कहकर सूर्य-चन्द्र-हिमालय-सागर समान \"यश\" स्थिर रहने का आशीर्वाद दिया।",
+      "fact_en": "Indra blessed fame (Yashah), avoiding \"long life\"."
+    },
+    {
+      "tag": "अमर श्लोक",
+      "fact_hi": "\"शिक्षा क्षयं गच्छति... हुतं च दत्तं च तथैव तिष्ठति।\" — यज्ञ और दान अमर रहते हैं।",
+      "fact_en": "Learning fades with time; sacrifice and charity endure forever."
+    }
+  ],
+  "common_bseb_mistakes": [
+    {
+      "mistake_hi": "कर्ण को \"पाण्डव पक्ष\" का योद्धा लिख देना (कुन्तीपुत्र होने के भ्रम में)।",
+      "mistake_en": "Stating Karna fought on the Pandava side because Kunti was his mother.",
+      "fix_hi": "जन्म कुन्ती से हुआ पर महाभारत युद्ध में कर्ण **कौरव पक्ष (दुर्योधन के मित्र)** से लड़ते थे!",
+      "fix_en": "Karna was Kunti’s son, yet fought on the **Kaurava** side as Duryodhana’s friend!"
+    },
+    {
+      "mistake_hi": "\"कर्णभारम्\" का लेखक कालिदास या व्यास लिख देना।",
+      "mistake_en": "Attributing Karnabharam to Kalidasa or Vyasa.",
+      "fix_hi": "कथा महाभारत की है, पर **\"कर्णभारम्\" नाटक के रचयिता महाकवि भास** हैं!",
+      "fix_en": "The play *Karnabharam* was written by **Mahakavi Bhasa**!"
+    }
+  ],
+  "high_yield_pyq_topics": [
+    {
+      "topic_hi": "दानवीर कर्ण द्वारा कवच-कुण्डल दान व शक्र का उद्देश्य",
+      "topic_en": "Karna’s Kavacha-Kundala Donation & Indra’s Motive",
+      "years": [
+        "2021",
+        "2023",
+        "2024"
+      ],
+      "expected_marks": 5
+    },
+    {
+      "topic_hi": "भास (कर्णभारम्), शल्य-रोक, और \"शिक्षा क्षयं गच्छति...\" श्लोक",
+      "topic_en": "Bhasa, Shalya & Concluding Verse on Charity",
+      "years": [
+        "2020",
+        "2022",
+        "2024"
+      ],
+      "expected_marks": 2
+    }
+  ]
+}$json$::jsonb,
+  $json${"hindi_reviewed":true,"english_reviewed":true,"visuals_count":4,"analogy_count":4,"bseb_pyq_mapped":true,"syllabus_year":"2026-27"}$json$::jsonb,
+  'PUBLISHED',
+  1
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  mindmap_json        = EXCLUDED.mindmap_json,
+  sections_json       = EXCLUDED.sections_json,
+  board_capsule_json  = EXCLUDED.board_capsule_json,
+  quality_checks_json = EXCLUDED.quality_checks_json,
+  status              = EXCLUDED.status,
+  version             = EXCLUDED.version;
+
+INSERT INTO public.lesson_plans (
+  chapter_id, duration_periods, objectives_hi, objectives_en,
+  teaching_steps_json, blackboard_points_json, classroom_activities_json, homework_json, common_student_misconceptions_json
+) VALUES (
+  'bseb-10-san-ch12',
+  2,
+  'छात्र "कर्णभारम्" नाटक के संवाद-अभिनय द्वारा कर्ण की दानवीरता, भास की नाट्य-कला व अमर दान-श्लोक की व्याख्या कर सकेंगे।',
+  'Students will enact Bhasa’s dramatic dialogue, trace Karna’s 7 escalating offers, and analyze the closing verse.',
+  $json$[
+  {
+    "period_no": 1,
+    "duration_mins": 40,
+    "phase_hi": "महाकवि भास परिचय, नाट्य-पाठ व शक्र का रहस्य",
+    "phase_en": "Introducing Bhasa, Karnabharam & Disguised Indra",
+    "teacher_action_hi": "बताएँ कि अङ्गदेश (भागलपुर क्षेत्र) के राजा कर्ण से जुड़े भास के नाटक में कैसे देवराज इन्द्र अर्जुन की खातिर भिक्षु बने। तीन छात्रों (कर्ण, शक्र, शल्य) से नाटक के आरम्भिक संवाद पढ़वाएँ।",
+    "teacher_action_en": "Mention Anga-desha’s link to Bihar, introduce Bhasa, and have 3 students read the opening lines of Karna, Shakra, and Shalya.",
+    "student_check_hi": "पूछें: \"इन्द्र ने कर्ण को दीर्घायु होने का आशीर्वाद क्यों नहीं दिया?\"",
+    "student_check_en": "Ask why Indra avoided blessing Karna with long life."
+  },
+  {
+    "period_no": 2,
+    "duration_mins": 40,
+    "phase_hi": "दान-प्रस्ताव सीढ़ी, \"शिक्षा क्षयं गच्छति\" श्लोक व 5M लेखन",
+    "phase_en": "Escalation Ladder, Immortal Verse & Exam Prep",
+    "teacher_action_hi": "बोर्ड पर गोसहस्र से कवच-कुण्डल तक 7-8 चरण बनाएँ। \"शिक्षा क्षयं गच्छति...\" श्लोक का सस्वर पाठ कराकर अर्थ समझाएँ कि केवल ज्ञान ही नहीं, परोपकार व दान ही जीवन को अमर बनाते हैं।",
+    "teacher_action_en": "Map Karna’s escalating offers on board, chant the final shloka, and guide 2M/5M answers.",
+    "student_check_hi": "अंतिम पंक्ति दोहरवाएँ: \"हुतं च दत्तं च तथैव तिष्ठति\"।",
+    "student_check_en": "Have class recite and translate \"Hutam cha dattam cha tathaiva tishthati\"."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "heading_hi": "ब्लैकबोर्ड कर्णस्य दानवीरता सार",
+    "heading_en": "Blackboard Chapter 12 Reference",
+    "points_hi": [
+      "नाटककार: महाकवि भास | नाटक: कर्णभारम् | महाभारत कथा (कर्ण = कौरव पक्ष, कुन्ती-सूर्यपुत्र)",
+      "याचक: ब्राह्मण वेश में शक्र (इन्द्र) — अर्जुन की सहायता हेतु | सारथी: शल्य (बोले: न दातव्यम्)",
+      "प्रस्ताव: गोसहस्र → घोड़े → हाथी → कनक → पृथ्वी → अग्निष्टोम फल → सिर → कवच-कुण्डल (सहज)",
+      "सन्देश: \"हुतं च दत्तं च तथैव तिष्ठति\" | संधि: नेच्छामि = न + इच्छामि, तथैव = तथा + एव"
+    ],
+    "points_en": [
+      "Bhasa | Karnabharam | Karna (Kaurava side), Indra (Shakra), Shalya",
+      "Offers refused until innate Kavacha-Kundala",
+      "Verse: Learning fades, sacrifice & charity endure forever"
+    ]
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "title_hi": "कर्णभारम् एकाङ्की कक्षा-मंचन (3 पात्र: कर्ण, शक्र, शल्य)",
+    "title_en": "3-Character Classroom Enactment of Karnabharam",
+    "materials_hi": "पाठ्यपुस्तक के संवाद",
+    "materials_en": "Textbook dialogue lines",
+    "steps_hi": "तीन छात्र आगे आकर \"महत्तरां भिक्षां याचे\" से \"गृह्यताम्\" तक नाटक बोलें; कक्षा हर प्रस्ताव पर एक स्वर में \"नेच्छामि\" बोले!",
+    "steps_en": "3 students play Karna, Shakra, and Shalya while the class echoes \"Nechchhami\" until Kavacha-Kundala."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "level": "FOUNDATION",
+    "task_hi": "\"शिक्षा क्षयं गच्छति...\" श्लोक को कंठस्थ कर शुद्ध लिखें तथा उसका हिंदी भावार्थ लिखें।",
+    "task_en": "Write the \"Shiksha kshayam gachchhati...\" verse cleanly with its Hindi meaning."
+  },
+  {
+    "level": "BOARD",
+    "task_hi": "\"शक्र कौन थे और क्या लेकर गए?\" तथा \"नेच्छामि/तथैव\" की संधि कर 2-अंकीय उत्तर लिखें।",
+    "task_en": "Answer who Shakra was, split Nechchhami/Tathaiva, and solve a 2-mark question."
+  },
+  {
+    "level": "CHALLENGE",
+    "task_hi": "महाकवि भास की नाट्य-कला के आधार पर \"दानवीर कर्ण\" का 5-अंकीय चरित्र-चित्रण लिखें।",
+    "task_en": "Write a 5-mark character sketch of Danavira Karna."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "misconception_hi": "छात्र समझते हैं कि कर्ण कवच-कुण्डल के बदले धन या राज्य चाहते थे।",
+    "misconception_en": "Students think Karna bargained for something in return.",
+    "correction_hi": "स्पष्ट बताएँ: याचक का सत्कार करते हुए कर्ण ने निःस्वार्थ व बिना किसी बदले की आशा के अपना प्राण-रक्षक कवच दान किया!",
+    "correction_en": "Clarify: Karna asked for nothing in return; he sacrificed life-saving armour purely to keep his vow of generosity."
+  }
+]$json$::jsonb
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  duration_periods                   = EXCLUDED.duration_periods,
+  objectives_hi                      = EXCLUDED.objectives_hi,
+  objectives_en                      = EXCLUDED.objectives_en,
+  teaching_steps_json                = EXCLUDED.teaching_steps_json,
+  blackboard_points_json             = EXCLUDED.blackboard_points_json,
+  classroom_activities_json          = EXCLUDED.classroom_activities_json,
+  homework_json                      = EXCLUDED.homework_json,
+  common_student_misconceptions_json = EXCLUDED.common_student_misconceptions_json;
+
+INSERT INTO public.questions (
+  id, subject_id, chapter_id, topic_tag, bank_pool, question_type, difficulty_tier, exam_year_tag,
+  q_hi, q_en, options_json, correct_option, clue_hi, clue_en, explanation_hi, explanation_en,
+  model_answer_hi, model_answer_en, memory_cues_json, marking_scheme_json, visual_asset_json, is_published
+) VALUES
+  (
+    '10000009-0004-4000-8000-000000000001', 'bseb-10-sil-san', 'bseb-10-san-ch12', 'नाटक व पात्र परिचय', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', 'BSEB 2023',
+    'कर्णस्य दानवीरता के नाटककार, नाटक, याचक और सारथी कौन हैं?',
+    'Name the playwright, play, disguised beggar, and Karna’s charioteer in Chapter 12.',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "कर्णस्य दानवीरता किस नाटक से है, लेखक कौन हैं, तथा ब्राह्मण-याचक और सारथी कौन थे?",
+  "front_en": "Identify playwright, play, disguised beggar, and charioteer in Chapter 12.",
+  "back_hi": "नाटककार: महाकवि भास · नाटक: कर्णभारम् · याचक: शक्र (इन्द्र, ब्राह्मण वेश में) · सारथी: शल्य।",
+  "back_en": "Playwright: Bhasa · Play: Karnabharam · Beggar: Shakra (Indra) · Charioteer: Shalya.",
+  "pronunciation_hi": "म-हा-क-वि भा-स · क-र्ण-भा-र-म् · श-क्रः (इ-न्द्रः) · श-ल्यः",
+  "mnemonic_hi": "भास ने रचा \"कर्णभारम्\"; इन्द्र माँगने आए; शल्य ने रोका!",
+  "mnemonic_en": "Bhasa -> Karnabharam; Shakra begged; Shalya warned!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0004-4000-8000-000000000002', 'bseb-10-sil-san', 'bseb-10-san-ch12', 'अमर दान-श्लोक', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', NULL,
+    'कर्ण के अनुसार समय के साथ क्या क्षीण होता है और क्या सदैव बना रहता है?',
+    'What decays with time, and what remains permanent according to Karna’s concluding verse?',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "\"शिक्षा क्षयं गच्छति...\" श्लोक के अनुसार समय से क्या नष्ट होता है और क्या हमेशा रहता है?",
+  "front_en": "Contrast what perishes vs what endures forever in Karna’s closing verse.",
+  "back_hi": "नष्ट/क्षीण: शिक्षा, जड़ वाले पेड़ (पादपाः) व जलाशय का जल · अमर/स्थायी: हुतं च दत्तं च (हवन/यज्ञ तथा सच्चा दान)।",
+  "back_en": "Fades/perishes: learning, trees & reservoir water · Endures forever: sacrifice (Hutam) & charity (Dattam).",
+  "pronunciation_hi": "हु-तं च द-त्तं च त-थै-व ति-ष्ठ-ति",
+  "mnemonic_hi": "सब सूखे-गिरेगा, पर \"हुतं च दत्तं च तथैव तिष्ठति\" (दान सदा अमर रहेगा)!",
+  "mnemonic_en": "Only \"Hutam cha dattam cha\" stays forever!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0004-4000-8000-000000000003', 'bseb-10-sil-san', 'bseb-10-san-ch12', 'संवाद एवं पात्र मिलान', 'PRACTICE', 'MATCH_PAIRS', 'FOUNDATION', 'BSEB 2024',
+    'कर्णस्य दानवीरता के प्रमुख संवादों को उनके सही वक्ता/अर्थ से मिलाएँ:',
+    'Match each famous quote or term from Chapter 12 with its exact speaker/meaning:',
+    NULL, NULL,
+    'महत्तरां भिक्षां याचे, न दातव्यम्, गोसहस्र व हुतं च दत्तं च देखें।', 'Match Shakra, Shalya, first offer, and closing moral.',
+    'शक्र = महत्तरां भिक्षां याचे + नेच्छामि, शल्य = न दातव्यम्, प्रथम प्रस्ताव = गोसहस्र, अमर = हुतं च दत्तं च।', 'All 4 match Mahakavi Bhasa’s Karnabharam.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "MATCH_PAIRS",
+  "instruction_hi": "सही जोड़े मिलाएँ",
+  "instruction_en": "Match dialogues & details of Karnasya Danavirata",
+  "pairs": [
+    {
+      "id": "s12-m1",
+      "left_hi": "शक्रः (ब्राह्मणवेशी इन्द्रः)",
+      "left_en": "Shakra (Indra)",
+      "right_hi": "महत्तरां भिक्षां याचे / नेच्छामि",
+      "right_en": "Requested great alms / refused prior offers"
+    },
+    {
+      "id": "s12-m2",
+      "left_hi": "शल्यः (सारथी)",
+      "left_en": "Shalya (Charioteer)",
+      "right_hi": "अङ्गराज! न दातव्यम्, न दातव्यम्",
+      "right_en": "Warned Karna: Do not give it!"
+    },
+    {
+      "id": "s12-m3",
+      "left_hi": "कर्णस्य प्रथमः प्रस्तावः",
+      "left_en": "Karna’s 1st Offer",
+      "right_hi": "गोसहस्रम् (अग्निष्टोम फल सहित 1000 गायें)",
+      "right_en": "1,000 cows (Gosahasram)"
+    },
+    {
+      "id": "s12-m4",
+      "left_hi": "हुतं च दत्तं च",
+      "left_en": "Hutam cha dattam cha",
+      "right_hi": "तथैव तिष्ठति (यज्ञ व दान सदा अमर)",
+      "right_en": "Endures forever intact"
+    }
+  ]
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0004-4000-8000-000000000004', 'bseb-10-sil-san', 'bseb-10-san-ch12', 'अमर श्लोकांश 1', 'PRACTICE', 'SENTENCE_BUILDER', 'FOUNDATION', 'BSEB 2023',
+    'अमर दान-पंक्ति सजाएँ: "यज्ञ (हवन) और दान वैसे ही (अमर) रहते हैं।"',
+    'Assemble the immortal closing phrase: "Sacrifice and charity endure just as they are."',
+    NULL, NULL,
+    'अंतिम चरण के शब्द "हुतं च दत्तं च तथा एव तिष्ठति" क्रम से जोड़ें।', 'Order: "हुतं च दत्तं च तथा एव तिष्ठति".',
+    'मूल पंक्ति: "हुतं च दत्तं च तथा एव तिष्ठति" (संधि: तथैव)।', 'Exact closing line: "हुतं च दत्तं च तथा एव तिष्ठति".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "यज्ञ और दान सदा वैसे ही अमर रहते हैं।",
+  "prompt_en": "Build the final half-line of Karna’s immortal verse",
+  "grammar_formula": "कृदन्त (हुतम्) + च + दत्तम् + च + अव्यय (तथा एव) + क्रिया (तिष्ठति)",
+  "tokens": [
+    "हुतं",
+    "च",
+    "दत्तं",
+    "च",
+    "तथा",
+    "एव",
+    "तिष्ठति"
+  ],
+  "distractors": [
+    "क्षयति",
+    "नश्यति"
+  ],
+  "correct_sentence": "हुतं च दत्तं च तथा एव तिष्ठति",
+  "pronunciation_hi": "हु-तं च द-त्तं च त-थै-व ति-ष्ठ-ति"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0004-4000-8000-000000000005', 'bseb-10-sil-san', 'bseb-10-san-ch12', 'नाट्य संवाद 2', 'PRACTICE', 'SENTENCE_BUILDER', 'BOARD', NULL,
+    'शक्र का प्रसिद्ध संवाद बनाएँ: "हे कर्ण! मैं बहुत बड़ी भिक्षा माँगता हूँ।"',
+    'Arrange Shakra’s opening appeal to Karna:',
+    NULL, NULL,
+    'सम्बोधन "भो कर्ण" से आरम्भ कर "महत्तरां भिक्षां याचे" रखें।', 'Order: "भो कर्ण महत्तरां भिक्षां याचे".',
+    'सही नाटकीय संवाद: "भो कर्ण महत्तरां भिक्षां याचे"।', 'Exact opening request: "भो कर्ण महत्तरां भिक्षां याचे".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "हे कर्ण! मैं अत्यन्त बड़ी भिक्षा माँगता हूँ।",
+  "prompt_en": "Build Shakra’s opening dialogue from Karnabharam",
+  "grammar_formula": "सम्बोधन (भो कर्ण) + विशेषण (महत्तराम्) + कर्म (भिक्षाम्) + क्रिया (याचे)",
+  "tokens": [
+    "भो",
+    "कर्ण",
+    "महत्तरां",
+    "भिक्षां",
+    "याचे"
+  ],
+  "distractors": [
+    "अल्पाम्",
+    "ददामि"
+  ],
+  "correct_sentence": "भो कर्ण महत्तरां भिक्षां याचे",
+  "pronunciation_hi": "भो क-र्ण म-ह-त्त-रां भि-क्षां या-चे"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0004-4000-8000-000000000006', 'bseb-10-sil-san', 'bseb-10-san-ch12', 'नाट्य विश्लेषण लैब', 'PRACTICE', 'SCENARIO_LAB', 'BOARD', 'BSEB 2024',
+    'कवच-कुण्डल माँगने आए छद्मवेशी शक्र (इन्द्र) ने कर्ण को "दीर्घायु हो" आशीर्वाद क्यों नहीं दिया?',
+    'Why did disguised Shakra carefully avoid blessing Karna with "May you live long"?',
+    NULL, NULL,
+    'युद्ध में अर्जुन की विजय सुनिश्चित करना तथा झूठा आशीर्वाद न देना सोचें।', 'Consider Indra’s goal to let Arjuna defeat Karna in war.',
+    'शक्र जानते थे कि "दीर्घायु" कहने से कर्ण युद्ध में अवध्य रहेगा और अर्जुन की विजय नहीं हो पाएगी; इसलिए उन्होंने सूर्य-चन्द्र जैसा "यश" स्थिर रहने का आशीर्वाद दिया।', 'Blessing long life would thwart Arjuna; silence would expose him — so Indra blessed immortal fame instead.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SCENARIO_LAB",
+  "variant": "PICTURE_GRAMMAR",
+  "scene_title_hi": "महाकवि भास की सूक्ष्म नाट्य-बुद्धि: आशीर्वाद का रहस्य",
+  "scene_title_en": "Bhasa’s Dramatic Subtext: Why No Blessing of Long Life?",
+  "prompt_hi": "शक्र (इन्द्र) ने दीर्घायु का आशीर्वाद न देकर कर्ण को क्या कहा और क्यों?",
+  "prompt_en": "Select the accurate explanation of Shakra’s clever blessing:",
+  "scene_diagram": null,
+  "choices": [
+    {
+      "id": "c1",
+      "icon": "FileText",
+      "label_hi": "शक्र को संस्कृत में \"दीर्घायु\" बोलना नहीं आता था।",
+      "label_en": "Shakra forgot the word for long life."
+    },
+    {
+      "id": "c2",
+      "icon": "PenTool",
+      "label_hi": "कर्ण ने स्वयं कहा था कि मुझे कोई भी आशीर्वाद नहीं चाहिए।",
+      "label_en": "Karna strictly refused all blessings."
+    },
+    {
+      "id": "c3",
+      "icon": "MessageSquare",
+      "label_hi": "शक्र कर्ण को दीर्घायु बनाकर कौरवों को जिताना चाहते थे।",
+      "label_en": "Indra wanted the Kauravas to win the war."
+    },
+    {
+      "id": "c4",
+      "icon": "Sparkles",
+      "label_hi": "दीर्घायु होने पर कर्ण मारा न जाता, इसलिए अर्जुन के हित में शक्र ने सूर्य-चन्द्र समान \"यश\" रहने का आशीर्वाद दिया।",
+      "label_en": "To help Arjuna, Indra avoided long life and instead blessed Karna’s fame to shine like Sun and Moon."
+    }
+  ],
+  "correct_choice_id": "c4"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0004-4000-8000-000000000007', 'bseb-10-sil-san', 'bseb-10-san-ch12', 'नाटककार MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2023',
+    'कर्णस्य दानवीरता पाठ किस नाटक से और किस महाकवि की रचना से लिया गया है?',
+    'Which poet wrote the play from which "Karnasya Danavirata" is taken?',
+    $json$[{"key":"A","text_hi":"कालिदास (अभिज्ञानशाकुन्तलम्)","text_en":"Kalidasa"},{"key":"B","text_hi":"महाकवि भास (कर्णभारम्)","text_en":"Mahakavi Bhasa (Karnabharam)"},{"key":"C","text_hi":"भवभूति (उत्तररामचरितम्)","text_en":"Bhavabhuti"},{"key":"D","text_hi":"शूद्रक (मृच्छकटिकम्)","text_en":"Shudraka"}]$json$::jsonb, 'B',
+    '13 प्रसिद्ध संस्कृत नाटकों के रचयिता का एकाङ्की।', 'Composed 13 classical Sanskrit dramas including Karnabharam.',
+    'कर्णस्य दानवीरता महाकवि **भास** रचित **"कर्णभारम्"** एकाङ्की नाटक का अंश है।', 'It comes from Mahakavi Bhasa’s play Karnabharam.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0004-4000-8000-000000000008', 'bseb-10-sil-san', 'bseb-10-san-ch12', 'अन्तिम दान MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2022',
+    'कर्ण ने याचक शक्र (इन्द्र) को अंत में क्या दान कर दिया?',
+    'What did Karna finally gift to Shakra (Indra)?',
+    $json$[{"key":"A","text_hi":"केवल एक हज़ार गायें","text_en":"Only 1,000 cows"},{"key":"B","text_hi":"केवल अपना रथ","text_en":"Only his chariot"},{"key":"C","text_hi":"अपने जन्मजात कवच और कुण्डल","text_en":"His inborn Kavacha and Kundala"},{"key":"D","text_hi":"केवल सुवर्णकङ्कण","text_en":"Golden bangle only"}]$json$::jsonb, 'C',
+    'जो उनके शरीर के साथ ही जन्मे थे और देवासुरों से भी अभेद्य थे।', 'His innate protective armour and earrings.',
+    'सात प्रस्ताव ठुकराए जाने के बाद कर्ण ने अपने शरीर के सहज **कवच और कुण्डल** दान में दे दिए।', 'Karna generously donated his innate Kavacha and Kundala.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0004-4000-8000-000000000009', 'bseb-10-sil-san', 'bseb-10-san-ch12', 'भिक्षुक रूप MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2024',
+    'कवच-कुण्डल माँगने के लिए इन्द्र (शक्र) किस वेश में कर्ण के पास आए थे?',
+    'In what disguise did Indra approach Karna to beg for his Kavacha and Kundala?',
+    $json$[{"key":"A","text_hi":"ब्राह्मण के वेश में","text_en":"Disguised as a Brahmin"},{"key":"B","text_hi":"सैनिक के वेश में","text_en":"As a soldier"},{"key":"C","text_hi":"राजा के वेश में","text_en":"As a king"},{"key":"D","text_hi":"व्यापारी के वेश में","text_en":"As a merchant"}]$json$::jsonb, 'A',
+    'नाट्य निर्देश में "ब्राह्मणरूपेण शक्रः प्रविशति" लिखा है।', 'Stage direction: "Brahmanarupena Shakrah".',
+    'इन्द्र देवराज होते हुए भी याचक **ब्राह्मण के छद्म वेश** में प्रवेश करते हैं।', 'Indra entered disguised as a Brahmin beggar.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0004-4000-8000-000000000010', 'bseb-10-sil-san', 'bseb-10-san-ch12', 'शल्य चेतावनी MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2021',
+    '"अङ्गराज! न दातव्यम्, न दातव्यम्" (हे अंगराज! मत दीजिए) — यह कर्ण से किसने कहा?',
+    'Who urged Karna "Do not give! Do not give!" when he prepared to gift his armour?',
+    $json$[{"key":"A","text_hi":"दुर्योधन ने","text_en":"Duryodhana"},{"key":"B","text_hi":"द्रोणाचार्य ने","text_en":"Dronacharya"},{"key":"C","text_hi":"भीष्म ने","text_en":"Bhishma"},{"key":"D","text_hi":"शल्य ने","text_en":"Shalya"}]$json$::jsonb, 'D',
+    'युद्धभूमि में कर्ण के रथ के सारथी बने मद्रराज।', 'Karna’s charioteer King Shalya.',
+    'कर्ण के सारथी **शल्य** ने शक्र का कपट भाँपकर कहा — *"न दातव्यम्, न दातव्यम्"*!', 'Charioteer Shalya begged him not to give away his armour.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0004-4000-8000-000000000011', 'bseb-10-sil-san', 'bseb-10-san-ch12', 'युद्ध पक्ष व कुल MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2023',
+    'महाभारत युद्ध में कर्ण किसके पक्ष से युद्ध लड़ते थे?',
+    'On whose side did Karna fight in the Mahabharata war?',
+    $json$[{"key":"A","text_hi":"पाण्डव पक्ष से","text_en":"Pandavas"},{"key":"B","text_hi":"कौरव पक्ष से","text_en":"Kauravas"},{"key":"C","text_hi":"मगध पक्ष से","text_en":"Magadha"},{"key":"D","text_hi":"किसी भी पक्ष से नहीं","text_en":"Neither side"}]$json$::jsonb, 'B',
+    'दुर्योधन ने उन्हें अंगदेश का राजा बनाया था; इसी कारण शक्र अर्जुन की मदद करने आए।', 'Friend of Duryodhana and rival of Arjuna.',
+    'कर्ण कुन्तीपुत्र होते हुए भी मित्रता के कारण **कौरव पक्ष** से युद्ध करते थे।', 'Karna fought on the Kaurava side.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0004-4000-8000-000000000012', 'bseb-10-sil-san', 'bseb-10-san-ch12', 'संधि व श्लोक MCQ', 'PRACTICE', 'MCQ', 'TOPPER', 'BSEB 2024',
+    'कर्ण के अनुसार समय बीतने पर (कालपर्ययात्) क्या क्षीण हो जाती है और क्या ज्यों का त्यों रहता है?',
+    'What decays with time, whereas sacrifice and charity remain intact?',
+    $json$[{"key":"A","text_hi":"शिक्षा क्षीण हो जाती है; हुतं व दत्तं (यज्ञ व दान) स्थिर रहता है","text_en":"Learning decays; Sacrifice & charity remain forever"},{"key":"B","text_hi":"दान क्षीण होता है; धन स्थिर रहता है","text_en":"Charity fades; money stays"},{"key":"C","text_hi":"हवन नष्ट होता है; वृक्ष अमर रहते हैं","text_en":"Trees stay forever"},{"key":"D","text_hi":"समुद्र बढ़ता है; कीर्ति मिटती है","text_en":"Fame fades"}]$json$::jsonb, 'A',
+    '"शिक्षा क्षयं गच्छति कालपर्ययात्... हुतं च दत्तं च तथैव तिष्ठति"।', 'Match the first quarter and last quarter of the concluding verse.',
+    'श्लोक के अनुसार समय के साथ **शिक्षा** क्षय हो जाती है, जबकि **यज्ञ (हुतम्) और दान (दत्तम्)** सदैव अमर रहते हैं।', 'Time erodes learning (*Shiksha*), whereas *Hutam* and *Dattam* endure forever.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0004-4000-8000-000000000013', 'bseb-10-sil-san', 'bseb-10-san-ch12', 'Exam Pool: प्रथम दान', 'EXAM_ONLY', 'MCQ', 'BOARD', 'BSEB 2022',
+    'शक्र के भिक्षा माँगने पर कर्ण ने सबसे पहले क्या देने की पेशकश की थी?',
+    'What was the very first gift Karna offered when Shakra asked for alms?',
+    $json$[{"key":"A","text_hi":"पृथ्वी","text_en":"Whole earth"},{"key":"B","text_hi":"अपना सिर","text_en":"His own head"},{"key":"C","text_hi":"गोसहस्रम् (हज़ार गायें)","text_en":"1,000 cows (Gosahasram)"},{"key":"D","text_hi":"हाथियों का झुंड","text_en":"Herd of elephants"}]$json$::jsonb, 'C',
+    'अग्निष्टोम फल देने वाली एक हज़ार गायें ("गोसहस्रं ददामि")!', 'One thousand cows carrying Agnishtoma merit.',
+    'कर्ण ने सर्वप्रथम **"गोसहस्रम्"** (हज़ार गायें) देने का प्रस्ताव रखा।', 'Karna first offered 1,000 cows (Gosahasram).',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0004-4000-8000-000000000014', 'bseb-10-sil-san', 'bseb-10-san-ch12', 'Exam Pool: नेच्छामि संधि', 'EXAM_ONLY', 'MCQ', 'TOPPER', 'BSEB 2024',
+    'शक्र बार-बार "नेच्छामि" बोलते रहे — "नेच्छामि" शब्द का सही संधि-विच्छेद क्या है?',
+    'What is the exact Sandhi split of Shakra’s repeated reply "Nechchhami"?',
+    $json$[{"key":"A","text_hi":"ने + इच्छामि","text_en":"Ne + ichchhami"},{"key":"B","text_hi":"न + च्छामि","text_en":"Na + chchhami"},{"key":"C","text_hi":"नै + इच्छामि","text_en":"Nai + ichchhami"},{"key":"D","text_hi":"न + इच्छामि","text_en":"Na + ichchhami"}]$json$::jsonb, 'D',
+    'अ + इ = ए (गुण स्वर संधि — "नहीं चाहता हूँ")।', 'Guna Svara Sandhi (अ + इ = ए).',
+    'न + इच्छामि में आद्गुणः से अ + इ = ए होकर "नेच्छामि" बनता है।', 'Na + ichchhami forms Nechchhami via Guna Sandhi.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0004-4000-8000-000000000015', 'bseb-10-sil-san', 'bseb-10-san-ch12', 'लघु उत्तरीय (2 अंक)', 'PRACTICE', 'SHORT_2M', 'BOARD', 'BSEB 2024',
+    'दानवीर कर्ण ने शक्र (इन्द्र) को कवच और कुण्डल क्यों दे दिए, जबकि शल्य ने उन्हें रोका था?',
+    'Why did generous Karna still give his Kavacha and Kundala to Shakra despite Shalya’s warning?',
+    NULL, NULL,
+    'याचक को निराश न करने के व्रत और "हुतं च दत्तं च तथैव तिष्ठति" सिद्धांत को लिखें।', 'Mention his vow of charity and belief that sacrifice & charity endure past mortality.',
+    NULL, NULL,
+    'कर्ण एक सच्चे दानवीर थे। जब शक्र ने भिक्षा में कुछ भी स्वीकार न किया और केवल जन्मजात कवच-कुण्डल चाहे, तब सारथी शल्य के मना करने पर भी कर्ण ने कहा — **समय के साथ शिक्षा, वृक्ष और जल सब नष्ट हो जाते हैं, किन्तु यज्ञ (हुतम्) और दिया गया दान (दत्तम्) सदैव अमर रहते हैं।** अपने यश और दान-व्रत की रक्षा के लिए उन्होंने अपने प्राणों की परवाह न कर कवच-कुण्डल दान कर दिए।', 'Even though Shalya warned him of Indra’s trick, Karna valued his vow of charity and immortal fame above physical safety. Quoting that learning, trees, and lakes vanish while **sacrifice (*hutam*) and charity (*dattam*) endure forever**, he gladly surrendered his invincible Kavacha and Kundala.',
+    $json$[{"cue_hi":"दानवीर का प्रण: याचक को खाली हाथ न भेजना","cue_en":"Never refuse a genuine beggar"},{"cue_hi":"हुतं च दत्तं च तथैव तिष्ठति","cue_en":"Charity endures forever"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1,"criterion_hi":"कर्ण के दानव्रत व शल्य के निषेध के बावजूद निर्णय का उल्लेख","criterion_en":"Mentions Karna’s vow despite Shalya’s plea"},{"step_no":2,"marks":1,"criterion_hi":"\"शिक्षा क्षयं गच्छति... हुतं च दत्तं च\" सिद्धांत लिखने पर","criterion_en":"Explains immortality of charity"}]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0004-4000-8000-000000000016', 'bseb-10-sil-san', 'bseb-10-san-ch12', 'दीर्घ / चरित्र-चित्रण (5 अंक)', 'PRACTICE', 'LONG_5M', 'TOPPER', 'BSEB 2023',
+    '"कर्णस्य दानवीरता" पाठ के आधार पर कर्ण की दानशीलता का सविस्तार वर्णन करें।',
+    'Give a detailed account of Karna’s heroic generosity based on Bhasa’s Karnasya Danavirata.',
+    NULL, NULL,
+    'भास (कर्णभारम्), इन्द्र का छल, गो-अश्व-हाथी-कनक-पृथ्वी-सिर प्रस्ताव, शल्य-रोक, कवच-कुण्डल दान व अंतिम श्लोक लिखें।', 'Include Bhasa’s play, Indra’s disguise, the 7 offers, Shalya, armour gift & closing verse.',
+    NULL, NULL,
+    'महाकवि **भास** रचित **"कर्णभारम्"** एकाङ्की से संकलित **"कर्णस्य दानवीरता"** पाठ में अङ्गराज कर्ण के महादानी चरित्र का अद्भुत वर्णन है:
+
+1. **इन्द्र की कूटनीति:** महाभारत युद्ध में अर्जुन की रक्षा के लिए इन्द्र ब्राह्मण वेश में कर्ण के पास जाकर *"महत्तरां भिक्षां याचे"* कहते हैं।
+2. **निःसंकोच दान-प्रस्ताव:** कर्ण याचक को खाली न भेजते हुए क्रमशः **एक हज़ार गायें, अनेक घोड़े, हाथियों के झुण्ड, अपार सोना, जीती हुई पृथ्वी, अग्निष्टोम फल और अपना सिर** तक देने को तत्पर हो जाते हैं — पर शक्र हर बार *"नेच्छामि"* कहकर मना करते हैं।
+3. **कवच-कुण्डल का महादान:** अंत में कर्ण जब अपने देह के साथ जन्मे अभेद्य **कवच और कुण्डल** देने लगते हैं, तब सारथी **शल्य** उन्हें रोकते हैं।
+4. **अमर जीवन-दर्शन:** कर्ण *"शिक्षा क्षयं गच्छति... हुतं च दत्तं च तथैव तिष्ठति"* कहते हुए समझाते हैं कि सब कुछ नाशवान है, केवल यज्ञ और दान अमर रहते हैं — और हँसते हुए अपने कवच-कुण्डल इन्द्र को सौंप देते हैं।', 'Extracted from Mahakavi **Bhasa’s** play *Karnabharam*, **"Karnasya Danavirata"** immortalizes Karna’s peerless generosity:
+
+1. **Indra’s Plot:** Disguised as a Brahmin beggar (*Shakra*), Indra approaches Karna on Arjuna’s behalf demanding a massive alms.
+2. **Escalating Offers:** Karna spontaneously offers 1,000 cows, horses, elephants, endless gold, the earth, Yajna fruit, and even his own head — Indra rejects all (*"Nechchhami"*).
+3. **Ultimate Sacrifice:** Ignoring charioteer Shalya’s urgent plea (*"Na datavyam"*), Karna joyfully removes his inborn impenetrable Kavacha and Kundala.
+4. **Philosophy:** Declaring *"Learning fades, trees fall, waters dry, yet sacrifice and charity stand forever"*, Karna earns eternal glory as Danavira.',
+    $json$[{"cue_hi":"भास (कर्णभारम्) + ब्राह्मणवेशी शक्र","cue_en":"Playwright & disguised Indra"},{"cue_hi":"गाय से सिर तक 7 प्रस्ताव + नेच्छामि","cue_en":"7 escalating offers"},{"cue_hi":"शल्य की चेतावनी व अभेद्य कवच-कुण्डल दान","cue_en":"Shalya & armour gift"},{"cue_hi":"हुतं च दत्तं च तथैव तिष्ठति","cue_en":"Immortal charity verse"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1,"criterion_hi":"भास, कर्णभारम् व शक्र के आने का उद्देश्य","criterion_en":"Author, play & Indra’s motive"},{"step_no":2,"marks":1.5,"criterion_hi":"गाय-घोड़े-हाथी-सोना-पृथ्वी-सिर प्रस्तावों का क्रम","criterion_en":"Sequence of escalating offers"},{"step_no":3,"marks":1.5,"criterion_hi":"शल्य की रोक के बाद भी कवच-कुण्डल दान","criterion_en":"Shalya’s warning & armour sacrifice"},{"step_no":4,"marks":1,"criterion_hi":"\"शिक्षा क्षयं गच्छति...\" श्लोक भाव व निष्कर्ष","criterion_en":"Closing verse philosophy"}]$json$::jsonb,
+    NULL,
+    true
+  )
+ON CONFLICT (id) DO UPDATE SET
+  subject_id          = EXCLUDED.subject_id,
+  chapter_id          = EXCLUDED.chapter_id,
+  topic_tag           = EXCLUDED.topic_tag,
+  bank_pool           = EXCLUDED.bank_pool,
+  question_type       = EXCLUDED.question_type,
+  difficulty_tier     = EXCLUDED.difficulty_tier,
+  exam_year_tag       = EXCLUDED.exam_year_tag,
+  q_hi                = EXCLUDED.q_hi,
+  q_en                = EXCLUDED.q_en,
+  options_json        = EXCLUDED.options_json,
+  correct_option      = EXCLUDED.correct_option,
+  clue_hi             = EXCLUDED.clue_hi,
+  clue_en             = EXCLUDED.clue_en,
+  explanation_hi      = EXCLUDED.explanation_hi,
+  explanation_en      = EXCLUDED.explanation_en,
+  model_answer_hi     = EXCLUDED.model_answer_hi,
+  model_answer_en     = EXCLUDED.model_answer_en,
+  memory_cues_json    = EXCLUDED.memory_cues_json,
+  marking_scheme_json = EXCLUDED.marking_scheme_json,
+  visual_asset_json   = EXCLUDED.visual_asset_json,
+  is_published        = EXCLUDED.is_published;
+
+-- #############################################################################
+-- CHAPTER 13: BSEB-10-SAN-CH13 — Vishwashantih (World Peace, Vasudhaiva Kutumbakam & Non-Enmity)
+-- #############################################################################
+
+INSERT INTO public.chapter_notes (
+  chapter_id, mindmap_json, sections_json, board_capsule_json, quality_checks_json, status, version
+) VALUES (
+  'bseb-10-san-ch13',
+  $json${
+  "title_hi": "30-सेकंड माइंडमैप: विश्वशान्तिः",
+  "title_en": "30-Second Mindmap: World Peace (Vishwashantih)",
+  "read_time_seconds": 30,
+  "central_node": {
+    "id": "san13-root",
+    "label_hi": "विश्वशान्तिः",
+    "label_en": "World Peace & Global Family",
+    "subtitle_hi": "पीयूषम्-2, पाठ 13 · आदर्श: \"वसुधैव कुटुम्बकम्\"",
+    "subtitle_en": "Piyusham-2, Ch 13 · Ideal: \"Vasudhaiva Kutumbakam\""
+  },
+  "branches": [
+    {
+      "id": "san13-b1",
+      "label_hi": "1. अशान्ति के 2 मूल कारण",
+      "label_en": "1. Two Root Causes of Unrest",
+      "color": "#1E3A8A",
+      "children": [
+        {
+          "id": "san13-b1a",
+          "label_hi": "द्वेष (नफ़रत/वैर) और असहिष्णुता (दूसरों की उन्नति न सह पाना) — ईर्ष्या की जननी!",
+          "label_en": "Hatred (Dvesha) and Intolerance (Asahishnuta) — breeding jealousy & conflict"
+        },
+        {
+          "id": "san13-b1b",
+          "label_hi": "शान्ति-विरोधी शस्त्र: स्वार्थ (स्वार्थपरता), अभिमान व अहंकार — महाविध्वंसक अस्त्रों की होड़",
+          "label_en": "Selfishness & arms race threaten global peace"
+        }
+      ]
+    },
+    {
+      "id": "san13-b2",
+      "label_hi": "2. भगवान बुद्ध का उपदेश",
+      "label_en": "2. Lord Buddha’s Prescription",
+      "color": "#059669",
+      "children": [
+        {
+          "id": "san13-b2a",
+          "label_hi": "\"वैरेण वैरस्य शमनम् असम्भवम्\" — बैर से बैर कभी शान्त नहीं होता!",
+          "label_en": "Enmity can never be calmed by enmity"
+        },
+        {
+          "id": "san13-b2b",
+          "label_hi": "\"अवैरेण, करुणया, मैत्रीभावेन च वैरस्य शान्तिः भवति\" — प्रेम, करुणा व मित्रता से शान्ति!",
+          "label_en": "Only non-enmity, compassion & friendliness bring peace"
+        }
+      ]
+    },
+    {
+      "id": "san13-b3",
+      "label_hi": "3. वसुधैव कुटुम्बकम् श्लोक",
+      "label_en": "3. Vasudhaiva Kutumbakam",
+      "color": "#D97706",
+      "children": [
+        {
+          "id": "san13-b3a",
+          "label_hi": "\"अयं निजः परो वेति गणना लघुचेतसाम्\" (यह मेरा, वह पराया — छोटे मन वालों की सोच)",
+          "label_en": "\"Mine vs theirs\" is the calculation of narrow-minded people"
+        },
+        {
+          "id": "san13-b3b",
+          "label_hi": "\"उदारचरितानां तु वसुधैव कुटुम्बकम्\" (उदार हृदयों के लिए पूरी पृथ्वी ही परिवार है!)",
+          "label_en": "For noble hearts, the entire Earth is one family!"
+        }
+      ]
+    },
+    {
+      "id": "san13-b4",
+      "label_hi": "4. विश्वशान्ति के व्यावहारिक उपाय",
+      "label_en": "4. Practical Paths to Peace",
+      "color": "#7C3AED",
+      "children": [
+        {
+          "id": "san13-b4a",
+          "label_hi": "संकटकाल में एक देश द्वारा दूसरे देश को सहायता (सहायता सामग्री व ज्ञान का प्रेषण)",
+          "label_en": "Mutual aid among nations during disasters"
+        },
+        {
+          "id": "san13-b4b",
+          "label_hi": "केवल उपदेश नहीं, बल्कि जीवन में आचरण (आचरणं विना ज्ञानं निष्फलम्) व संयुक्त राष्ट्र प्रयास",
+          "label_en": "Practice over mere preaching + global cooperation (UN)"
+        }
+      ]
+    }
+  ]
+}$json$::jsonb,
+  $json$[
+  {
+    "id": "san13-sec1",
+    "order": 1,
+    "heading_hi": "1. वर्तमान विश्व का संकट: अशान्ति के दो कारण (द्वेष एवं असहिष्णुता) व ईर्ष्या",
+    "heading_en": "1. Twin Causes of Unrest (Hatred & Intolerance) and Cycle of Jealousy",
+    "analogy_hi": "आज दुनिया में हर देश अपने पड़ोसी से डरता है और घातक हथियार बना रहा है — ठीक वैसे ही जैसे दो पड़ोसी एक-दूसरे की तरक्की से जलें! पाठ **विश्वशान्तिः** साफ बताता है कि विश्व में अशान्ति का कारण **बन्दूक या पैसा नहीं**, बल्कि मनुष्य के भीतर के दो ज़हर हैं: **द्वेष (दुश्मनी)** और **असहिष्णुता (दूसरों की उन्नति न देख पाना)**!",
+    "analogy_en": "Nations stockpile deadly weapons not because the Earth lacks resources, but due to two inner poisons identified cleanly in Chapter 13: **Dvesha (enmity/hatred)** and **Asahishnuta (intolerance)**!",
+    "visual_diagram": {
+      "type": "FLOWCHART",
+      "title_hi": "अशान्ति का विष-चक्र बनाम विश्वशान्ति का समाधान-चक्र",
+      "title_en": "Cycle of Unrest vs Solution Path of Peace",
+      "direction": "LR",
+      "steps": [
+        {
+          "id": "vs-1",
+          "label_hi": "1. द्वेष व असहिष्णुता",
+          "label_en": "1. Hatred & Intolerance",
+          "detail_hi": "एक देश दूसरे देश की उन्नति देख सह नहीं पाता (असहिष्णुता)",
+          "detail_en": "Inability to bear another nation’s progress",
+          "accent": "amber"
+        },
+        {
+          "id": "vs-2",
+          "label_hi": "2. ईर्ष्या व स्वार्थपरता",
+          "label_en": "2. Jealousy & Selfishness",
+          "detail_hi": "असहिष्णुता ईर्ष्या को जन्म देती है और अहंकार बढ़ाती है",
+          "detail_en": "Intolerance breeds envy and blind self-interest",
+          "accent": "slate"
+        },
+        {
+          "id": "vs-3",
+          "label_hi": "3. बुद्ध का उपदेश",
+          "label_en": "3. Non-Enmity Remedy",
+          "detail_hi": "अवैरेण, करुणया मैत्रीभावेन च वैरस्य शमनम् (प्रेम से बैर मिटाना)",
+          "detail_en": "Overcome hatred via compassion and friendship",
+          "accent": "indigo"
+        },
+        {
+          "id": "vs-4",
+          "label_hi": "4. वसुधैव कुटुम्बकम्",
+          "label_en": "4. One Global Family",
+          "detail_hi": "परोपकार और संकटकाल में परस्पर सहायता से विश्व-शान्ति",
+          "detail_en": "Selfless mutual aid unites the whole Earth",
+          "accent": "emerald"
+        }
+      ],
+      "edges": [
+        {
+          "from": "vs-1",
+          "to": "vs-2",
+          "label_hi": "बढ़ता तनाव",
+          "label_en": "Escalation"
+        },
+        {
+          "from": "vs-2",
+          "to": "vs-3",
+          "label_hi": "समाधान",
+          "label_en": "Remedy"
+        },
+        {
+          "from": "vs-3",
+          "to": "vs-4",
+          "label_hi": "स्थायी शान्ति",
+          "label_en": "Peace"
+        }
+      ]
+    },
+    "concept_md_hi": "### पाठ के मूल संस्कृत वाक्य एवं अर्थ\n- **अशान्ति के दो कारण:** *\"वस्तुतः अशान्तेः द्वे कारणे स्तः — द्वेषः असहिष्णुता च।\"* (अशान्ति के दो कारण हैं — **द्वेष और असहिष्णुता**)।\n- **असहिष्णुता का जन्म:** *\"एकः देशः अपरस्य देशस्य उत्कर्षं दृष्ट्वा द्वेष्टि... परस्य उत्कर्षम् असहमानाः...\"* — एक देश दूसरे की उन्नति को सहन नहीं करता, यही असहिष्णुता को जन्म देती है और दोनों **ईर्ष्या** से भर जाते हैं।\n- **विनाशक अस्त्रों का भय:** विश्व में विध्वंसक अस्त्रों की होड़ के कारण आज **मानवता के विनाश (मानवतायाः नाशस्य भयम्)** का संकट खड़ा है।",
+    "concept_md_en": "### Root Causes Analyzed in Prose\n- Text states explicitly: *Ashanteh dve karane stah — Dveshah Asahishnuta cha.*\n- One nation envying another’s progress fuels mutual hatred and an arms race endangering humanity itself.",
+    "exam_tip_hi": "100% गारंटीड बोर्ड प्रश्न: **अशान्ति के कितने कारण हैं?** → **दो (द्वेष और असहिष्णुता)**! और **ईर्ष्या किसे जन्म देती है?** → **असहिष्णुता को (या द्वेष से असहिष्णुता जन्म लेती है)**!",
+    "exam_tip_en": "Top MCQ anchor: **2 causes of unrest** = **Dvesha (Hatred)** and **Asahishnuta (Intolerance)**.",
+    "glossary_terms": [
+      {
+        "term_hi": "असहिष्णुता (अ-स-हि-ष्णु-ता)",
+        "term_en": "Asahishnuta",
+        "pronunciation_hi": "असहिष्णुता",
+        "definition_hi": "दूसरे की बात या उन्नति को सहन न करने की प्रवृत्ति (अ + सहिष्णुता)।",
+        "definition_en": "Intolerance / inability to endure another’s success."
+      },
+      {
+        "term_hi": "उत्कर्षः (उ-त्क-र्षः)",
+        "term_en": "Utkarsh",
+        "pronunciation_hi": "उत्कर्षः",
+        "definition_hi": "उन्नति / प्रगति (एक देश दूसरे के उत्कर्ष से द्वेष करता है)।",
+        "definition_en": "Progress / prosperity / rise."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "विश्वशान्तिः पाठ के अनुसार अशान्ति के दो मूल कारण कौन-कौन से हैं?",
+      "q_en": "According to Vishwashantih, what are the two main causes of global unrest?",
+      "answer_hi": "**द्वेष (वैर)** और **असहिष्णुता**।",
+      "answer_en": "**Dvesha (hatred)** and **Asahishnuta (intolerance)**."
+    }
+  },
+  {
+    "id": "san13-sec2",
+    "order": 2,
+    "heading_hi": "2. \"वसुधैव कुटुम्बकम्\" श्लोक — पदच्छेद, अन्वय, शब्दार्थ व भगवान बुद्ध का उपदेश",
+    "heading_en": "2. \"Vasudhaiva Kutumbakam\" Shloka & Lord Buddha’s Golden Remedy",
+    "analogy_hi": "भारत की संसद व जी-20 जैसे अंतर्राष्ट्रीय मंचों पर गूँजने वाला कालजयी श्लोक **\"अयं निजः परो वेति... वसुधैव कुटुम्बकम्\"** इसी पाठ का हृदय है! जब आप अपने गाँव-मोहल्ले से लेकर पूरे विश्व को **अपना परिवार** मान लेते हैं, तभी वैर खत्म होता है — और भगवान बुद्ध कहते हैं: *\"नफ़रत को नफ़रत से नहीं, केवल प्रेम व करुणा से मिटाया जा सकता है!\"*",
+    "analogy_en": "India’s timeless global motto **\"Vasudhaiva Kutumbakam\"** sits at the center of this chapter — reminding every student that dividing the world into *\"mine vs stranger\"* is small-minded, while noble souls treat Earth as one family.",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "संकुचित सोच बनाम उदार विश्व-दृष्टि (\"वसुधैव कुटुम्बकम्\")",
+      "title_en": "Narrow Thinking vs Noble Vision in Vishwashantih",
+      "headers_hi": [
+        "तुलना बिन्दु",
+        "लघुचेतस् (छोटी सोच वाले)",
+        "उदारचरित (महान हृदय वाले)"
+      ],
+      "headers_en": [
+        "Dimension",
+        "Small-Minded (Laghuchenas)",
+        "Noble-Hearted (Udaracharita)"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "दृष्टिकोण",
+            "\"अयं निजः परो वा\" (यह मेरा, वह पराया)",
+            "\"वसुधैव कुटुम्बकम्\" (पूरी धरती ही परिवार)"
+          ],
+          "cells_en": [
+            "Worldview",
+            "\"This is mine, that is another’s\"",
+            "\"The whole Earth is my family\""
+          ]
+        },
+        {
+          "cells_hi": [
+            "वैर का उत्तर",
+            "बैर का बदला बैर से (अशान्ति बढ़ेगी)",
+            "अवैर, करुणा और मैत्रीभाव (बुद्ध का मार्ग)"
+          ],
+          "cells_en": [
+            "Response to Enmity",
+            "Retaliation & arms escalation",
+            "Non-enmity, compassion & amity (Buddha)"
+          ]
+        },
+        {
+          "cells_hi": [
+            "संकट में कर्म",
+            "स्वार्थपरता व उपेक्षा",
+            "परोपकार और दूसरे राष्ट्र को सहायता सामग्री भेजना"
+          ],
+          "cells_en": [
+            "Crisis Action",
+            "Selfishness & indifference",
+            "Selfless relief aid to suffering nations"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### प्रसिद्ध श्लोक (पदच्छेद, अन्वय व भावार्थ)\n> **अयं निजः परो वेति गणना लघुचेतसाम्।**\n> **उदारचरितानां तु वसुधैव कुटुम्बकम्।।**\n- **पदच्छेद:** अयम् निजः परः **वा + इति** गणना लघु-चेतसाम्। उदार-चरितानाम् तु **वसुधा + एव** कुटुम्बकम्।\n- **अन्वय:** अयं निजः (अस्ति) परः वा (अस्ति) इति गणना लघुचेतसाम् (भवति); उदारचरितानां तु वसुधा एव कुटुम्बकम् (भवति)।\n- **भावार्थ:** \"यह अपना है और वह पराया है\" — ऐसी गिनती तो **छोटे मन (संकुचित हृदय) वाले लोगों** की होती है; किंतु **उदार चरित्र वाले महापुरुषों** के लिए तो **संपूर्ण पृथ्वी ही एक परिवार (वसुधैव कुटुम्बकम्)** है!\n\n### भगवान बुद्ध व महापुरुषों का उपदेश\n- *\"वैरेण वैरस्य शमनम् असम्भवम्, अवैरेण करुणया मैत्रीभावेन च वैरस्य शान्तिः भवति\"* — वैर से वैर का शमन असंभव है; **अवैर (मित्रता व करुणा)** से ही वैर शांत होता है।\n- **निष्कर्ष संदेश:** *परोपकारः शान्तेः कारणम्* — संकट के समय एक देश द्वारा दूसरे देश को सहायता भेजना विश्वशान्ति का व्यावहारिक मार्ग है!",
+    "concept_md_en": "### The Verse & Buddha’s Teaching\n- *Ayam nijah paro veti ganana laghuchetasam. Udaracharitanam tu vasudhaiva kutumbakam.*\n- True peace comes not from weapons or speeches, but from practicing **non-enmity (*avaira*)**, **compassion (*karuna*)**, **friendship (*maitribhava*)**, and **selfless help (*paropakara*)** in crises.",
+    "exam_tip_hi": "दो सबसे पक्के ऑब्जेक्टिव प्रश्न: **(1) \"अयं निजः परो वेति\" किसकी गणना है?** → **लघुचेतसाम् (छोटी बुद्धि वालों की)**! **(2) \"वैरेण वैरस्य शमनम्...\" किसने कहा?** → **भगवान् बुद्ध ने**!",
+    "exam_tip_en": "Locked MCQs: *\"Mine vs Stranger\"* = **Laghuchetasam**; *\"Enmity cannot end enmity\"* = **Lord Buddha**!",
+    "glossary_terms": [
+      {
+        "term_hi": "वसुधैव (व-सु-धै-व)",
+        "term_en": "Vasudhaiva",
+        "pronunciation_hi": "वसुधा + एव",
+        "definition_hi": "संपूर्ण पृथ्वी ही (वृद्धि स्वर संधि: आ + ए = ऐ)।",
+        "definition_en": "The entire Earth itself."
+      },
+      {
+        "term_hi": "लघुचेतसाम्",
+        "term_en": "Laghuchetasam",
+        "pronunciation_hi": "लघुचेतसाम्",
+        "definition_hi": "संकुचित हृदय / छोटी सोच वालों की।",
+        "definition_en": "Of narrow-minded people."
+      },
+      {
+        "term_hi": "निजः / परः",
+        "term_en": "Nijah / Parah",
+        "pronunciation_hi": "निजः / परः",
+        "definition_hi": "अपना / पराया (दूसरा)।",
+        "definition_en": "One’s own / stranger."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "किसके लिए संपूर्ण पृथ्वी ही परिवार (वसुधैव कुटुम्बकम्) के समान है?",
+      "q_en": "For whom is the entire Earth like one family (\"Vasudhaiva Kutumbakam\")?",
+      "answer_hi": "**उदारचरित (विशाल हृदय वाले)** लोगों के लिए।",
+      "answer_en": "For the **noble-hearted (Udaracharitanam)**."
+    }
+  },
+  {
+    "id": "san13-sec3",
+    "order": 3,
+    "heading_hi": "3. पाठगत प्रमुख संधि-विच्छेद, समास एवं व्याकरण",
+    "heading_en": "3. Grammar Mastery (Sandhi & Samasa) in Vishwashantih",
+    "analogy_hi": "\"वसुधैव\" और \"वेति\" दोनों **वृद्धि और गुण स्वर संधि** के सबसे प्रिय बोर्ड उदाहरण हैं — इन्हें सीधे पाठ के श्लोक से याद करें!",
+    "analogy_en": "*Vasudhaiva* (Vriddhi) and *Veti* (Guna) sit in almost every grammar paper!",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "विश्वशान्तिः के प्रमुख संधि-विच्छेद एवं समास",
+      "title_en": "Key Sandhis & Samasas in Chapter 13",
+      "headers_hi": [
+        "संयुक्त पद",
+        "संधि / विग्रह",
+        "प्रकार"
+      ],
+      "headers_en": [
+        "Word",
+        "Split / Dissolve",
+        "Type"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "वसुधैव",
+            "वसुधा + एव",
+            "वृद्धि स्वर संधि (आ + ए = ऐ)"
+          ],
+          "cells_en": [
+            "Vasudhaiva",
+            "Vasudha + eva",
+            "Vriddhi Svara Sandhi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "वेति",
+            "वा + इति",
+            "गुण स्वर संधि (आ + इ = ए)"
+          ],
+          "cells_en": [
+            "Veti",
+            "Va + iti",
+            "Guna Svara Sandhi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "असहिष्णुता / अवैरेण",
+            "न सहिष्णुता / न वैरम्",
+            "नञ् तत्पुरुष समास"
+          ],
+          "cells_en": [
+            "Asahishnuta / Avaira",
+            "Na sahishnuta / Na vaira",
+            "Nan-Tatpurusha Samasa"
+          ]
+        },
+        {
+          "cells_hi": [
+            "परोपकारः",
+            "परस्य उपकारः (पर + उपकारः)",
+            "षष्ठी तत्पुरुष + गुण संधि"
+          ],
+          "cells_en": [
+            "Paropakarah",
+            "Parasya upakarah",
+            "Tatpurusha + Guna Sandhi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "विश्वशान्तिः",
+            "विश्वस्य शान्तिः",
+            "षष्ठी तत्पुरुष समास"
+          ],
+          "cells_en": [
+            "Vishwashantih",
+            "Vishvasya shantih",
+            "Shashthi Tatpurusha"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### व्याकरण टिप्पणी\n- **द्वे कारणे** = दो कारण (नपुंसकलिंग द्विवचन — *कारणम्, कारणे, कारणानि*)!\n- **वसुधा** (पृथ्वी) के पर्यायवाची: धरा, भूमिः, मही, पृथ्वी, अवनिः।",
+    "concept_md_en": "### Grammar Check\n- *Dve karane* demonstrates dual neuter agreement (*karanam -> karane*).",
+    "exam_tip_hi": "अति-प्रचलित संधि: **परोपकारः** = **पर + उपकारः** (गुण संधि) और **वसुधैव** = **वसुधा + एव** (वृद्धि संधि)!",
+    "exam_tip_en": "Fast check: *Paropakarah* = **Guna**; *Vasudhaiva* = **Vriddhi**.",
+    "glossary_terms": [
+      {
+        "term_hi": "परोपकारः",
+        "term_en": "Paropakarah",
+        "pronunciation_hi": "पर + उपकारः",
+        "definition_hi": "दूसरों की भलाई करना (शान्ति का प्रमुख कारण)।",
+        "definition_en": "Helping others / altruism."
+      },
+      {
+        "term_hi": "विद्वेषः (वि-द्वे-षः)",
+        "term_en": "Vidveshah",
+        "pronunciation_hi": "विद्वेषः",
+        "definition_hi": "गहरी शत्रुता / घृणा।",
+        "definition_en": "Intense hostility / enmity."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "\"परोपकारः\" और \"वसुधैव\" का संधि-विच्छेद बताइए।",
+      "q_en": "Split the Sandhi of \"Paropakarah\" and \"Vasudhaiva\".",
+      "answer_hi": "परोपकारः = **पर + उपकारः** (गुण संधि); वसुधैव = **वसुधा + एव** (वृद्धि संधि)।",
+      "answer_en": "Paropakarah = **Para + upakarah**; Vasudhaiva = **Vasudha + eva**."
+    }
+  },
+  {
+    "id": "san13-sec4",
+    "order": 4,
+    "heading_hi": "4. बिहार बोर्ड 2-अंकीय व 5-अंकीय विश्वशान्ति लेखन अभ्यास",
+    "heading_en": "4. BSEB 2-Mark & 5-Mark Strategy on Global Peace",
+    "analogy_hi": "इस पाठ के तीन मुख्य बिंदु हमेशा लिखें: (1) कारण: **द्वेष व असहिष्णुता**, (2) सिद्धांत: **अवैर, करुणा, परोपकार**, और (3) सूत्र: **वसुधैव कुटुम्बकम्**!",
+    "analogy_en": "Anchor every essay cleanly on 3 concepts: **Causes (Hatred/Intolerance)** -> **Remedy (Non-enmity/Aid)** -> **Motto (Vasudhaiva Kutumbakam)**.",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "विश्वशान्तिः के प्रमुख 2M प्रश्नोत्तर",
+      "title_en": "High-Probability 2M Board Questions",
+      "headers_hi": [
+        "बोर्ड प्रश्न",
+        "सटीक उत्तर बिंदु"
+      ],
+      "headers_en": [
+        "Question",
+        "Scoring Points"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "विश्व में अशान्ति के मुख्य कारण क्या हैं?",
+            "द्वेष (वैर) और असहिष्णुता (दूसरे की उन्नति न सह पाना), जिससे ईर्ष्या व शस्त्र-होड़ बढ़ती है।"
+          ],
+          "cells_en": [
+            "Root causes of global unrest?",
+            "Hatred (Dvesha) & Intolerance (Asahishnuta), fueling envy and conflict."
+          ]
+        },
+        {
+          "cells_hi": [
+            "विश्वशान्ति की स्थापना कैसे हो सकती है?",
+            "अवैर, करुणा, मैत्रीभाव, परोपकार और संकटकाल में परस्पर राष्ट्रों द्वारा निःस्वार्थ सहायता से।"
+          ],
+          "cells_en": [
+            "How can world peace be built?",
+            "Non-enmity, compassion, altruism, mutual disaster relief, and Vasudhaiva Kutumbakam."
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### 2-अंकीय मॉडल उत्तर\n- **प्रश्न: वर्तमान विश्व के अनेक राष्ट्रों में परस्पर द्वेष क्यों बढ़ रहा है?**\n  - **उत्तर:** आज एक राष्ट्र दूसरे राष्ट्र की उन्नति (उत्कर्ष) को देखकर **असहिष्णुता और ईर्ष्या** का अनुभव करता है तथा संकीर्ण **स्वार्थ** के कारण अपने वर्चस्व को बढ़ाने हेतु घातक अस्त्र जमा कर रहा है। इसी असहिष्णुता और स्वार्थ के कारण परस्पर द्वेष बढ़ रहा है।",
+    "concept_md_en": "### Model Note\n- Mutual envy over another nation’s rise coupled with narrow selfishness drives rivalry and global anxiety.",
+    "exam_tip_hi": "ध्यान रखें: पाठ में केवल \"संयुक्त राष्ट्र संघ\" जैसे प्रयासों के साथ-साथ व्यक्तिगत जीवन में **आचरण (करुणा व परोपकार)** पर जोर दिया गया है!",
+    "exam_tip_en": "Remember: Genuine peace requires **practical behavior**, not mere speeches.",
+    "glossary_terms": [
+      {
+        "term_hi": "संकीर्णस्वार्थः",
+        "term_en": "Sankirnasvarthah",
+        "pronunciation_hi": "संकीर्णस्वार्थः",
+        "definition_hi": "ओछा / छोटा स्वार्थ (अशान्ति बढ़ाने वाला)।",
+        "definition_en": "Narrow selfishness."
+      },
+      {
+        "term_hi": "मैत्रीभावः",
+        "term_en": "Maitribhavah",
+        "pronunciation_hi": "मैत्रीभावः",
+        "definition_hi": "मित्रता और भाईचारे की भावना।",
+        "definition_en": "Spirit of friendliness."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "भगवान बुद्ध के अनुसार वैर का शमन किससे होता है?",
+      "q_en": "How is enmity pacified according to Lord Buddha?",
+      "answer_hi": "**अवैर (मित्रता), करुणा और मैत्रीभाव** से।",
+      "answer_en": "By **non-enmity (Avaira), compassion (Karuna), and friendship (Maitribhava)**."
+    }
+  }
+]$json$::jsonb,
+  $json${
+  "important_formulas": [],
+  "key_dates_or_facts": [
+    {
+      "tag": "अशान्ति के कारण",
+      "fact_hi": "विश्व में अशान्ति के दो मूल कारण: द्वेष (वैर) एवं असहिष्णुता।",
+      "fact_en": "Two root causes: Hatred (Dvesha) & Intolerance (Asahishnuta)."
+    },
+    {
+      "tag": "ईर्ष्या व स्वार्थ",
+      "fact_hi": "एक देश दूसरे के उत्कर्ष को न सहकर ईर्ष्या करता है; स्वार्थ वैर को बढ़ाता है।",
+      "fact_en": "Intolerance breeds envy; selfishness fuels enmity."
+    },
+    {
+      "tag": "बुद्ध-वचन",
+      "fact_hi": "\"वैरेण वैरस्य शमनम् असम्भवम्\" — अवैरेण, करुणया मैत्रीभावेन च शान्तिः।",
+      "fact_en": "Enmity ends through non-enmity, compassion, and amity."
+    },
+    {
+      "tag": "अमर श्लोक",
+      "fact_hi": "\"अयं निजः परो वेति गणना लघुचेतसाम्। उदारचरितानां तु वसुधैव कुटुम्बकम्।।\"",
+      "fact_en": "For the noble-hearted, the entire world is one family."
+    },
+    {
+      "tag": "व्यावहारिक उपाय",
+      "fact_hi": "संकटकाल में राष्ट्रों की सहायता व परोपकार शान्ति का आधार हैं।",
+      "fact_en": "Altruism and disaster aid build global peace."
+    }
+  ],
+  "common_bseb_mistakes": [
+    {
+      "mistake_hi": "अशान्ति के कारण \"गरीबी या जनसंख्या\" लिखकर संस्कृत पाठ के दो सटीक शब्द छोड़ देना।",
+      "mistake_en": "Writing generic causes instead of the chapter’s exact pair.",
+      "fix_hi": "पाठ का स्पष्ट वाक्य याद रखें: **द्वेषः असहिष्णुता च** — ये दो मूल शब्द हर उत्तर में ज़रूर लिखें!",
+      "fix_en": "Always name **Dvesha (hatred)** and **Asahishnuta (intolerance)**!"
+    },
+    {
+      "mistake_hi": "\"वसुधैव\" का विच्छेद \"वसु + धैव\" लिख देना।",
+      "mistake_en": "Incorrectly splitting Vasudhaiva as Vasu + dhaiva.",
+      "fix_hi": "शुद्ध विच्छेद: **वसुधा + एव** (वृद्धि स्वर संधि — आ + ए = ऐ)!",
+      "fix_en": "Exact split: **Vasudha + eva** (Vriddhi Sandhi)!"
+    }
+  ],
+  "high_yield_pyq_topics": [
+    {
+      "topic_hi": "अशान्ति के दो कारण व शान्ति स्थापित करने के उपाय",
+      "topic_en": "Two Causes of Unrest & Remedies",
+      "years": [
+        "2021",
+        "2023",
+        "2024"
+      ],
+      "expected_marks": 5
+    },
+    {
+      "topic_hi": "\"वसुधैव कुटुम्बकम्\" श्लोक भाव एवं भगवान बुद्ध उपदेश",
+      "topic_en": "Vasudhaiva Kutumbakam & Buddha’s Teaching",
+      "years": [
+        "2020",
+        "2022",
+        "2024"
+      ],
+      "expected_marks": 2
+    }
+  ]
+}$json$::jsonb,
+  $json${"hindi_reviewed":true,"english_reviewed":true,"visuals_count":4,"analogy_count":4,"bseb_pyq_mapped":true,"syllabus_year":"2026-27"}$json$::jsonb,
+  'PUBLISHED',
+  1
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  mindmap_json        = EXCLUDED.mindmap_json,
+  sections_json       = EXCLUDED.sections_json,
+  board_capsule_json  = EXCLUDED.board_capsule_json,
+  quality_checks_json = EXCLUDED.quality_checks_json,
+  status              = EXCLUDED.status,
+  version             = EXCLUDED.version;
+
+INSERT INTO public.lesson_plans (
+  chapter_id, duration_periods, objectives_hi, objectives_en,
+  teaching_steps_json, blackboard_points_json, classroom_activities_json, homework_json, common_student_misconceptions_json
+) VALUES (
+  'bseb-10-san-ch13',
+  2,
+  'छात्र विश्व में अशान्ति के दोनों कारणों, भगवान बुद्ध के अवैर-सिद्धांत और "वसुधैव कुटुम्बकम्" श्लोक की व्याख्या कर सकेंगे।',
+  'Students will explain the twin causes of unrest, Buddha’s remedy, and Vasudhaiva Kutumbakam.',
+  $json$[
+  {
+    "period_no": 1,
+    "duration_mins": 40,
+    "phase_hi": "समसामयिक युद्ध-उदाहरण, द्वेष-असहिष्णुता और ईर्ष्या चक्र",
+    "phase_en": "Current Events Hook, Hatred-Intolerance & Jealousy Cycle",
+    "teacher_action_hi": "आज विश्व के युद्धों का संक्षिप्त संदर्भ देकर पूछें कि झगड़े की जड़ क्या है। बोर्ड पर \"द्वेषः + असहिष्णुता\" लिखें और एक देश द्वारा दूसरे के उत्कर्ष से ईर्ष्या को स्पष्ट करें।",
+    "teacher_action_en": "Connect modern conflicts to the chapter’s two roots: Dvesha and Asahishnuta.",
+    "student_check_hi": "पूछें: \"अशान्ति के मुख्य कितने और कौन-कौन कारण हैं?\"",
+    "student_check_en": "Check: Name the two root causes of global unrest."
+  },
+  {
+    "period_no": 2,
+    "duration_mins": 40,
+    "phase_hi": "बुद्ध उपदेश, \"वसुधैव कुटुम्बकम्\" श्लोक वाचन व संधि अभ्यास",
+    "phase_en": "Buddha’s Teaching, Vasudhaiva Kutumbakam & Grammar",
+    "teacher_action_hi": "\"अयं निजः परो वेति...\" का सामूहिक सस्वर वाचन कराएँ। वसुधा + एव, वा + इति व पर + उपकारः का संधि-विच्छेद सिखाएँ और 2M उत्तर लिखवाएँ।",
+    "teacher_action_en": "Chant the Vasudhaiva Kutumbakam verse, practice Sandhi splits, and write 2-mark answers.",
+    "student_check_hi": "पूछें: \"बैर को किससे शान्त किया जा सकता है?\" (अवैर/करुणा/मैत्रीभाव)।",
+    "student_check_en": "Ask how enmity is calmed (non-enmity, compassion & amity)."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "heading_hi": "ब्लैकबोर्ड विश्वशान्तिः सूत्र",
+    "heading_en": "Blackboard Chapter 13 Box",
+    "points_hi": [
+      "अशान्ति के 2 कारण: द्वेष (वैर) और असहिष्णुता (दूसरों की उन्नति न सह पाना)",
+      "बुद्ध-वचन: \"वैरेण वैरस्य शमनम् असम्भवम्\" → उपाय: अवैरेण, करुणया, मैत्रीभावेन",
+      "श्लोक: लघुचेतसाम् = निजः परः वा | उदारचरितानाम् = वसुधैव कुटुम्बकम्",
+      "संधि: वसुधैव (वसुधा + एव) | वेति (वा + इति) | परोपकारः (पर + उपकारः)"
+    ],
+    "points_en": [
+      "2 Causes: Dvesha & Asahishnuta",
+      "Buddha: Non-enmity, compassion & friendliness calm hatred",
+      "Narrow mind: mine vs stranger | Noble heart: Vasudhaiva Kutumbakam"
+    ]
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "title_hi": "संवाद अभ्यास: \"बैर बनाम अवैर\" शान्ति-प्रस्ताव",
+    "title_en": "School-Level Peace Resolution Charter",
+    "materials_hi": "ब्लैकबोर्ड व कॉपी",
+    "materials_en": "Chalkboard & notebook",
+    "steps_hi": "छात्र अपनी कक्षा या गाँव में आपसी झगड़े कम करने के लिए पाठ से 3 संस्कृत उपाय (अवैर, करुणा, परोपकार) चुनकर 1-1 उदाहरण दें।",
+    "steps_en": "Students share practical examples of non-enmity, compassion, and helping peers at school."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "level": "FOUNDATION",
+    "task_hi": "\"अयं निजः परो वेति...\" श्लोक लिखकर इसका अन्वय व हिंदी अर्थ लिखें।",
+    "task_en": "Write the Vasudhaiva Kutumbakam shloka with anvaya and Hindi meaning."
+  },
+  {
+    "level": "BOARD",
+    "task_hi": "\"अशान्ति के दो कारण\" और \"शान्ति के उपाय\" दोनों पर 2-अंकीय हिंदी उत्तर लिखें।",
+    "task_en": "Write 2-mark answers on causes of unrest and paths to peace."
+  },
+  {
+    "level": "CHALLENGE",
+    "task_hi": "\"वसुधैव कुटुम्बकम्\" विषय पर 5 सरल संस्कृत वाक्य लिखें।",
+    "task_en": "Write 5 simple Sanskrit sentences on Vasudhaiva Kutumbakam."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "misconception_hi": "छात्र \"लघुचेतसाम्\" को \"बड़े हृदय वालों\" और \"उदारचरितानाम्\" को \"कठोर\" समझ लेते हैं।",
+    "misconception_en": "Students confuse Laghuchetasam and Udaracharitanam.",
+    "correction_hi": "लघु = छोटा (संकुचित मन); **उदार** = बड़ा/विशाल हृदय! अतः वसुधैव कुटुम्बकम् **उदारचरितानाम्** की सोच है।",
+    "correction_en": "*Laghu* = narrow/small mind; **Udara** = generous/broad-hearted."
+  }
+]$json$::jsonb
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  duration_periods                   = EXCLUDED.duration_periods,
+  objectives_hi                      = EXCLUDED.objectives_hi,
+  objectives_en                      = EXCLUDED.objectives_en,
+  teaching_steps_json                = EXCLUDED.teaching_steps_json,
+  blackboard_points_json             = EXCLUDED.blackboard_points_json,
+  classroom_activities_json          = EXCLUDED.classroom_activities_json,
+  homework_json                      = EXCLUDED.homework_json,
+  common_student_misconceptions_json = EXCLUDED.common_student_misconceptions_json;
+
+INSERT INTO public.questions (
+  id, subject_id, chapter_id, topic_tag, bank_pool, question_type, difficulty_tier, exam_year_tag,
+  q_hi, q_en, options_json, correct_option, clue_hi, clue_en, explanation_hi, explanation_en,
+  model_answer_hi, model_answer_en, memory_cues_json, marking_scheme_json, visual_asset_json, is_published
+) VALUES
+  (
+    '10000009-0005-4000-8000-000000000001', 'bseb-10-sil-san', 'bseb-10-san-ch13', 'अशान्ति के दो कारण', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', 'BSEB 2023',
+    'विश्व में अशान्ति के दो मूल कारण कौन-कौन से हैं?',
+    'What are the two root causes of global unrest in Vishwashantih?',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "विश्वशान्तिः पाठ के अनुसार संसार में अशान्ति के मुख्य दो कारण क्या हैं?",
+  "front_en": "Identify the two root causes of world unrest stated in Chapter 13.",
+  "back_hi": "1. द्वेष (वैर/नफ़रत) · 2. असहिष्णुता (दूसरों की उन्नति सहन न कर पाना)।",
+  "back_en": "1. Dvesha (Hatred/Enmity) · 2. Asahishnuta (Intolerance).",
+  "pronunciation_hi": "द्वे-षः · अ-स-हि-ष्णु-ता",
+  "mnemonic_hi": "दो शब्द पक्के याद करें: \"द्वेष और असहिष्णुता\"!",
+  "mnemonic_en": "Remember the twin root words: Dvesha & Asahishnuta!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0005-4000-8000-000000000002', 'bseb-10-sil-san', 'bseb-10-san-ch13', 'वसुधैव कुटुम्बकम् व संधि', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', NULL,
+    'वसुधैव कुटुम्बकम् किसका विचार है और वसुधैव की संधि क्या है?',
+    'Whose worldview is "Vasudhaiva Kutumbakam" and what is its Sandhi split?',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "\"वसुधैव कुटुम्बकम्\" किन लोगों का विचार है और \"वसुधैव\" का संधि-विच्छेद क्या है?",
+  "front_en": "Who holds Earth as one family, and how does \"Vasudhaiva\" split?",
+  "back_hi": "विचार: उदारचरितानाम् (उदार हृदय वालों का) · संधि: वसुधा + एव (वृद्धि स्वर संधि)।",
+  "back_en": "Worldview of Udaracharitanam (noble hearts) · Split: Vasudha + eva (Vriddhi Sandhi).",
+  "pronunciation_hi": "व-सु-धै-व कु-टु-म्ब-क-म् (उ-दा-र-च-रि-ता-ना-म्)",
+  "mnemonic_hi": "निज-पर = लघुचेतस्; वसुधा + एव (वसुधैव) = उदारचरित!",
+  "mnemonic_en": "Narrow = Laghuchetas; Noble = Udaracharita -> Vasudha + eva!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0005-4000-8000-000000000003', 'bseb-10-sil-san', 'bseb-10-san-ch13', 'शान्ति एवं अशान्ति मिलान', 'PRACTICE', 'MATCH_PAIRS', 'FOUNDATION', 'BSEB 2024',
+    'विश्वशान्तिः के प्रमुख पदों को उनके सही भाव/उत्तर से मिलाएँ:',
+    'Match each concept in Column A with its right partner in Column B:',
+    NULL, NULL,
+    'अशान्ति के कारण, बुद्ध का उपाय, लघुचेतस् व उदारचरित जोड़ें।', 'Match unrest, Buddha’s remedy, narrow mind & noble heart.',
+    'अशान्ति = द्वेष व असहिष्णुता, वैर-शमन = अवैरेण, लघुचेतस् = अयं निजः परो वा, उदारचरित = वसुधैव कुटुम्बकम्।', 'All 4 match Chapter 13 directly.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "MATCH_PAIRS",
+  "instruction_hi": "सही जोड़े मिलाएँ",
+  "instruction_en": "Match Vishwashantih concepts",
+  "pairs": [
+    {
+      "id": "s13-m1",
+      "left_hi": "अशान्तेः द्वे कारणे",
+      "left_en": "Two causes of unrest",
+      "right_hi": "द्वेषः असहिष्णुता च",
+      "right_en": "Hatred and intolerance"
+    },
+    {
+      "id": "s13-m2",
+      "left_hi": "वैरस्य शमनम् (बुद्ध)",
+      "left_en": "Pacifying enmity",
+      "right_hi": "अवैरेण करुणया मैत्रीभावेन च",
+      "right_en": "Through non-enmity & compassion"
+    },
+    {
+      "id": "s13-m3",
+      "left_hi": "अयं निजः परो वा इति गणना",
+      "left_en": "Mine vs stranger thinking",
+      "right_hi": "लघुचेतसाम् (छोटी सोच वालों की)",
+      "right_en": "Of narrow-minded people"
+    },
+    {
+      "id": "s13-m4",
+      "left_hi": "वसुधैव कुटुम्बकम्",
+      "left_en": "Whole Earth is one family",
+      "right_hi": "उदारचरितानाम् (उदार हृदयों का भाव)",
+      "right_en": "Of the noble-hearted"
+    }
+  ]
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0005-4000-8000-000000000004', 'bseb-10-sil-san', 'bseb-10-san-ch13', 'अमर श्लोकांश 1', 'PRACTICE', 'SENTENCE_BUILDER', 'FOUNDATION', 'BSEB 2023',
+    'सुप्रसिद्ध श्लोकांश बनाएँ: "उदार चरित्र वालों के लिए तो पूरी पृथ्वी ही परिवार है।"',
+    'Build the iconic Sanskrit maxim: "For the noble-hearted, the entire Earth is one family."',
+    NULL, NULL,
+    'षष्ठी बहुवचन "उदारचरितानाम्" से शुरू करें।', 'Order: "उदारचरितानां तु वसुधा एव कुटुम्बकम्".',
+    'सही श्लोक चरण: "उदारचरितानां तु वसुधा एव कुटुम्बकम्" (संधि रूप: वसुधैव)।', 'Exact quote: "उदारचरितानां तु वसुधा एव कुटुम्बकम्".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "उदार चरित्र वालों के लिए तो वसुधा (पृथ्वी) ही परिवार है।",
+  "prompt_en": "Assemble the second half of the Vasudhaiva Kutumbakam verse",
+  "grammar_formula": "षष्ठी (उदारचरितानाम्) + अव्यय (तु) + कर्ता (वसुधा एव) + कुटुम्बकम्",
+  "tokens": [
+    "उदारचरितानां",
+    "तु",
+    "वसुधा",
+    "एव",
+    "कुटुम्बकम्"
+  ],
+  "distractors": [
+    "लघुचेतसाम्",
+    "शत्रुः"
+  ],
+  "correct_sentence": "उदारचरितानां तु वसुधा एव कुटुम्बकम्",
+  "pronunciation_hi": "उ-दा-र-च-रि-ता-नां तु व-सु-धै-व कु-टु-म्ब-क-म्"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0005-4000-8000-000000000005', 'bseb-10-sil-san', 'bseb-10-san-ch13', 'बुद्ध उपदेश वाक्य 2', 'PRACTICE', 'SENTENCE_BUILDER', 'BOARD', NULL,
+    'संस्कृत वाक्य सजाएँ: "अवैर (मित्रता) से ही वैर की शान्ति होती है।"',
+    'Build the Buddha-inspired peace maxim: "Enmity is pacified through non-enmity."',
+    NULL, NULL,
+    'तृतीया "अवैरेण" के बाद "वैरस्य" और अंत में "शान्तिः भवति" जोड़ें।', 'Order: "अवैरेण वैरस्य शान्तिः भवति".',
+    'सही संस्कृत वाक्य: "अवैरेण वैरस्य शान्तिः भवति"।', 'Exact maxim: "अवैरेण वैरस्य शान्तिः भवति".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "अवैर (प्रेम व मित्रता) से वैर की शान्ति होती है।",
+  "prompt_en": "Assemble the core peace principle of Vishwashantih",
+  "grammar_formula": "तृतीया करण (अवैरेण) + षष्ठी (वैरस्य) + कर्ता (शान्तिः) + क्रिया (भवति)",
+  "tokens": [
+    "अवैरेण",
+    "वैरस्य",
+    "शान्तिः",
+    "भवति"
+  ],
+  "distractors": [
+    "वैरेण",
+    "अशान्तिः"
+  ],
+  "correct_sentence": "अवैरेण वैरस्य शान्तिः भवति",
+  "pronunciation_hi": "अ-वै-रे-ण वै-र-स्य शा-न्तिः भ-व-ति"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0005-4000-8000-000000000006', 'bseb-10-sil-san', 'bseb-10-san-ch13', 'विश्वशान्ति प्रयोगशाला', 'PRACTICE', 'SCENARIO_LAB', 'BOARD', 'BSEB 2024',
+    'विश्वशान्तिः पाठ के अनुसार वैर को बढ़ाने वाला नहीं बल्कि शान्त करने वाला वास्तविक मार्ग कौन-सा है?',
+    'Pick the practical peace-building path prescribed in Chapter 13:',
+    NULL, NULL,
+    'परोपकार, संकटकाल में देशों को सहायता व केवल उपदेश की बजाय आचरण पर ध्यान दें।', 'Look for non-enmity, mutual disaster aid, and practice.',
+    'संकट के समय एक देश द्वारा दूसरे देश को सहायता भेजना, परोपकार, अवैर व करुणा का वास्तविक आचरण ही विश्वशान्ति लाता है।', 'Practical compassion, mutual relief in disasters, and abandoning narrow selfishness create peace.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SCENARIO_LAB",
+  "variant": "WRITING_TEMPLATE",
+  "scene_title_hi": "शान्ति समाधान चयन: केवल भाषण या वास्तविक आचरण?",
+  "scene_title_en": "Peace Strategy Check: Real Action vs Empty Rhetoric",
+  "prompt_hi": "आज विश्व में शान्ति स्थापित करने हेतु सबसे व्यावहारिक एवं पाठसम्मत उपाय कौन-सा है?",
+  "prompt_en": "Select the accurate peace strategy from Vishwashantih:",
+  "scene_diagram": null,
+  "choices": [
+    {
+      "id": "c1",
+      "icon": "Sparkles",
+      "label_hi": "अवैर, करुणा व परोपकार को आचरण में लाना तथा संकटकाल में एक देश द्वारा दूसरे देश की सहायता करना।",
+      "label_en": "Practicing non-enmity, compassion, and sending selfless relief aid to nations in crisis."
+    },
+    {
+      "id": "c2",
+      "icon": "FileText",
+      "label_hi": "हर देश द्वारा अधिक से अधिक विध्वंसक परमाणु अस्त्र तैयार कर लेना।",
+      "label_en": "Building more destructive weapons for fear."
+    },
+    {
+      "id": "c3",
+      "icon": "PenTool",
+      "label_hi": "दूसरे देशों की उन्नति से ईर्ष्या करके उनका व्यापार पूरी तरह रोक देना।",
+      "label_en": "Envying other nations’ rise."
+    },
+    {
+      "id": "c4",
+      "icon": "MessageSquare",
+      "label_hi": "केवल बड़े सम्मेलन में उपदेश देना और संकट में मुँह मोड़ लेना।",
+      "label_en": "Giving speeches while ignoring suffering nations."
+    }
+  ],
+  "correct_choice_id": "c1"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0005-4000-8000-000000000007', 'bseb-10-sil-san', 'bseb-10-san-ch13', 'अशान्ति कारण संख्या MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2023',
+    'अशान्ति के मुख्य रूप से कितने कारण बताए गए हैं?',
+    'How many primary causes of unrest are identified in Vishwashantih?',
+    $json$[{"key":"A","text_hi":"एक","text_en":"One"},{"key":"B","text_hi":"दो (द्वेष और असहिष्णुता)","text_en":"Two (Hatred & Intolerance)"},{"key":"C","text_hi":"चार","text_en":"Four"},{"key":"D","text_hi":"छह","text_en":"Six"}]$json$::jsonb, 'B',
+    '"अशान्तेः द्वे कारणे स्तः..."।', '"Dve karane" = two causes.',
+    'विश्वशान्तिः पाठ के अनुसार अशान्ति के **दो** मूल कारण हैं — द्वेष एवं असहिष्णुता।', 'Two causes: Dvesha and Asahishnuta.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0005-4000-8000-000000000008', 'bseb-10-sil-san', 'bseb-10-san-ch13', 'ईर्ष्या व असहिष्णुता MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2022',
+    'एक देश दूसरे देश की उन्नति (उत्कर्ष) को देखकर क्या सहन नहीं कर पाता, जिससे किसका जन्म होता है?',
+    'Not tolerating another country’s progress breeds what negative attitude?',
+    $json$[{"key":"A","text_hi":"ईर्ष्या और असहिष्णुता का","text_en":"Jealousy & Intolerance"},{"key":"B","text_hi":"परोपकार का","text_en":"Altruism"},{"key":"C","text_hi":"दया का","text_en":"Compassion"},{"key":"D","text_hi":"मैत्रीभाव का","text_en":"Amity"}]$json$::jsonb, 'A',
+    '"एकः देशः अपरस्य देशस्य उत्कर्षं दृष्ट्वा द्वेष्टि" से जन्म लेने वाला दोष।', 'Envy and intolerance.',
+    'दूसरे की उन्नति न सह पाने से **ईर्ष्या और असहिष्णुता** उत्पन्न होती है।', 'Envy and intolerance arise from resenting another’s success.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0005-4000-8000-000000000009', 'bseb-10-sil-san', 'bseb-10-san-ch13', 'लघुचेतस् श्लोक MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2024',
+    '"अयं निजः परो वेति" — यह किसकी गणना है?',
+    'Who calculates in terms of "This is mine, that belongs to a stranger"?',
+    $json$[{"key":"A","text_hi":"विद्वानों की","text_en":"Scholars"},{"key":"B","text_hi":"सज्जनों की","text_en":"Saints"},{"key":"C","text_hi":"लघुचेतसाम् (संकीर्ण मन वालों की)","text_en":"Narrow-minded persons (Laghuchetasam)"},{"key":"D","text_hi":"उदारचरितानाम् की","text_en":"Noble-hearted persons"}]$json$::jsonb, 'C',
+    'श्लोक का अंतिम शब्द: "गणना _____"।', 'Complete the line: "ganana _____".',
+    'अयं निजः परो वेति गणना **लघुचेतसाम्** (छोटी सोच वालों की) होती है।', 'Narrow-minded people (*Laghuchetasam*) divide mine vs stranger.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0005-4000-8000-000000000010', 'bseb-10-sil-san', 'bseb-10-san-ch13', 'वैर शमन MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2021',
+    'बैर से बैर का शमन क्या है?',
+    'Trying to end enmity through further enmity is:',
+    $json$[{"key":"A","text_hi":"सरल","text_en":"Easy"},{"key":"B","text_hi":"निश्चित","text_en":"Certain"},{"key":"C","text_hi":"श्रेष्ठ","text_en":"Best"},{"key":"D","text_hi":"असम्भव (असम्भवम्)","text_en":"Impossible (Asambhavam)"}]$json$::jsonb, 'D',
+    '"वैरेण वैरस्य शमनम् _____" — भगवान बुद्ध का कथन।', 'Finish Buddha’s maxim: "Vairena vairasya shamanam _____"!',
+    'भगवान बुद्ध के अनुसार वैर से वैर की शान्ति **असम्भव** है।', 'Quenching hatred with hatred is impossible (*Asambhavam*).',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0005-4000-8000-000000000011', 'bseb-10-sil-san', 'bseb-10-san-ch13', 'परोपकार व शान्ति MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2023',
+    'दुःख (अशान्ति) का सबसे प्रमुख व्यावहारिक निवारण क्या बताया गया है?',
+    'What is emphasized as the supreme cause of peace alongside non-enmity?',
+    $json$[{"key":"A","text_hi":"स्वार्थ","text_en":"Selfishness"},{"key":"B","text_hi":"क्रोध","text_en":"Anger"},{"key":"C","text_hi":"लोभ","text_en":"Greed"},{"key":"D","text_hi":"परोपकार और करुणा","text_en":"Altruism (Paropakara) & Compassion"}]$json$::jsonb, 'D',
+    'दूसरों की भलाई करना व संकट में सहायता सामग्री भेजना।', 'Selfless help to suffering fellow beings.',
+    '**परोपकार** और **करुणा-मैत्रीभाव** से ही विश्व में वास्तविक शान्ति स्थापित हो सकती है।', 'Altruism (*Paropakara*) and compassion create genuine peace.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0005-4000-8000-000000000012', 'bseb-10-sil-san', 'bseb-10-san-ch13', 'संधि पहचान MCQ', 'PRACTICE', 'MCQ', 'TOPPER', 'BSEB 2024',
+    '"वसुधैव" शब्द का शुद्ध संधि-विच्छेद एवं संधि का नाम क्या है?',
+    'Choose the exact split and Sandhi name of "Vasudhaiva":',
+    $json$[{"key":"A","text_hi":"वसुधा + एव (वृद्धि स्वर संधि)","text_en":"Vasudha + eva (Vriddhi Svara Sandhi)"},{"key":"B","text_hi":"वसुधा + इव (गुण संधि)","text_en":"Vasudha + iva (Guna)"},{"key":"C","text_hi":"वसु + धैव (दीर्घ संधि)","text_en":"Vasu + dhaiva (Dirgha)"},{"key":"D","text_hi":"वसुध + एव (यण् संधि)","text_en":"Vasudha + eva (Yan)"}]$json$::jsonb, 'A',
+    '"आ" + "ए" = "ऐ" — वृद्धिरेचि सूत्र!', 'आ + ए = ऐ (Vriddhi rule).',
+    'वसुधा + एव में वृद्धिरेचि सूत्र से आ + ए = ऐ होकर "वसुधैव" बनता है।', 'Vasudha + eva becomes Vasudhaiva via Vriddhi Svara Sandhi.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0005-4000-8000-000000000013', 'bseb-10-sil-san', 'bseb-10-san-ch13', 'Exam Pool: उदारचरित', 'EXAM_ONLY', 'MCQ', 'BOARD', 'BSEB 2022',
+    '"वसुधैव कुटुम्बकम्" (पूरी पृथ्वी ही परिवार है) — यह भाव किनका होता है?',
+    'Whose noble mindset views the entire Earth as one family?',
+    $json$[{"key":"A","text_hi":"लघुचेतस् लोगों का","text_en":"Narrow-minded people"},{"key":"B","text_hi":"उदारचरित लोगों का","text_en":"Noble-hearted people (Udaracharitanam)"},{"key":"C","text_hi":"अहंकारी लोगों का","text_en":"Arrogant people"},{"key":"D","text_hi":"स्वार्थी लोगों का","text_en":"Selfish people"}]$json$::jsonb, 'B',
+    'श्लोक की दूसरी पंक्ति के आरम्भ का शब्द।', 'First word of line 2 of the shloka.',
+    '**उदारचरितानाम्** (उदार हृदय वालों) के लिए संपूर्ण वसुधा ही कुटुम्ब है।', 'For the noble-hearted (Udaracharitanam), the Earth is one family.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0005-4000-8000-000000000014', 'bseb-10-sil-san', 'bseb-10-san-ch13', 'Exam Pool: शान्ति-संकट', 'EXAM_ONLY', 'MCQ', 'TOPPER', 'BSEB 2024',
+    'संकट के समय एक देश को दूसरे देश के प्रति क्या कर्तव्य निभाना चाहिए जैसा पाठ में कहा गया है?',
+    'What duty should a nation fulfill toward another nation during crisis?',
+    $json$[{"key":"A","text_hi":"अस्त्रों की बिक्री बढ़ाना","text_en":"Sell more weapons"},{"key":"B","text_hi":"सीमा पूरी तरह बंद कर देना","text_en":"Seal borders completely"},{"key":"C","text_hi":"सहायता सामग्री व ज्ञान भेजकर मदद करना","text_en":"Send relief material & aid generously"},{"key":"D","text_hi":"उस पर आक्रमण कर देना","text_en":"Attack during weakness"}]$json$::jsonb, 'C',
+    '"सङ्कटकाले एकः देशः अन्यस्य देशस्य सहायतां प्रेषयति"।', 'Think of selfless disaster assistance.',
+    'संकटकाल में एक देश को दूसरे देश की निःस्वार्थ सहायता (सहायता-राशि व सामग्री) करनी चाहिए — यही विश्वबन्धुत्व है।', 'Sending relief and assistance during crisis upholds global fraternity.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0005-4000-8000-000000000015', 'bseb-10-sil-san', 'bseb-10-san-ch13', 'लघु उत्तरीय (2 अंक)', 'PRACTICE', 'SHORT_2M', 'BOARD', 'BSEB 2024',
+    'विश्व में अशान्ति के मुख्य कारण क्या हैं और इसे दूर करने के क्या उपाय हैं? (हिंदी में लिखें)',
+    'What are the main causes of unrest in the world, and how can they be removed?',
+    NULL, NULL,
+    'द्वेष व असहिष्णुता कारण लिखें तथा अवैर, करुणा, मैत्रीभाव व परोपकार उपाय लिखें।', 'State Dvesha & Asahishnuta as causes, and non-enmity/compassion/aid as remedies.',
+    NULL, NULL,
+    'विश्वशान्तिः पाठ के अनुसार विश्व में अशान्ति के दो मूल कारण हैं — **द्वेष** और **असहिष्णुता** (एक देश का दूसरे की उन्नति से ईर्ष्या करना व स्वार्थपरता)। इसे दूर करने के लिए भगवान बुद्ध के उपदेशानुसार **अवैर, करुणा, मैत्रीभाव, परोपकार** तथा **संकटकाल में राष्ट्रों द्वारा एक-दूसरे की सहायता** एवं *"वसुधैव कुटुम्बकम्"* की भावना को आचरण में लाना होगा।', 'The two root causes of global unrest are **hatred (Dvesha)** and **intolerance (Asahishnuta)** compounded by national selfishness. Peace can be restored through **non-enmity, compassion, amity, altruism, mutual disaster relief**, and living by **"Vasudhaiva Kutumbakam"**.',
+    $json$[{"cue_hi":"दो कारण: द्वेष व असहिष्णुता","cue_en":"Causes: Hatred & Intolerance"},{"cue_hi":"उपाय: अवैर, करुणा, परोपकार, सहायता","cue_en":"Remedies: Non-enmity & aid"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1,"criterion_hi":"अशान्ति के दोनों कारण (द्वेष व असहिष्णुता) लिखने पर","criterion_en":"Names Dvesha & Asahishnuta"},{"step_no":2,"marks":1,"criterion_hi":"अवैर, करुणा, परोपकार व सहायता उपाय लिखने पर","criterion_en":"States non-enmity, compassion & mutual help"}]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0005-4000-8000-000000000016', 'bseb-10-sil-san', 'bseb-10-san-ch13', 'दीर्घ / निबन्धात्मक (5 अंक)', 'PRACTICE', 'LONG_5M', 'TOPPER', 'BSEB 2023',
+    '"विश्वशान्तिः" पाठ का सारांश लिखते हुए "वसुधैव कुटुम्बकम्" के महत्व पर प्रकाश डालें।',
+    'Summarize Vishwashantih and highlight the significance of "Vasudhaiva Kutumbakam".',
+    NULL, NULL,
+    'अशान्ति के कारण (द्वेष/असहिष्णुता), शस्त्र-होड़ संकट, बुद्ध-वचन, परोपकार व श्लोक व्याख्या लिखें।', 'Include twin causes, arms race danger, Buddha’s quote, aid & full verse meaning.',
+    NULL, NULL,
+    '**"विश्वशान्तिः"** आधुनिक विश्व की सबसे बड़ी आवश्यकता "शान्ति" का मार्ग दिखाने वाला निबंध है:
+
+1. **अशान्ति का स्वरूप व कारण:** आज विध्वंसक अस्त्रों की होड़ से मानवता के अस्तित्व पर संकट है। इसके पीछे दो मूल कारण हैं — **द्वेष** और **असहिष्णुता**, जो ईर्ष्या और स्वार्थ से जन्म लेते हैं।
+2. **महापुरुषों व बुद्ध का समाधान:** भगवान बुद्ध ने स्पष्ट कहा है कि *वैर से वैर कभी शान्त नहीं होता* — केवल **अवैर, करुणा और मैत्रीभाव** से शान्ति आती है।
+3. **व्यावहारिक परोपकार:** संकट के समय एक राष्ट्र को दूसरे राष्ट्र की निस्वार्थ सहायता करनी चाहिए तथा उपदेश के बजाय आचरण पर बल देना चाहिए।
+4. **वसुधैव कुटुम्बकम्:** *"अयं निजः परो वेति गणना लघुचेतसाम्..."* — संकुचित स्वार्थ त्यागकर सम्पूर्ण विश्व को अपना परिवार मानना ही विश्वशान्ति का अचूक मंत्र है।', '**"Vishwashantih"** diagnoses modern global strife and prescribes timeless remedies:
+
+1. **Crisis & Roots:** Lethal arms races arise from two root poisons — **hatred (Dvesha)** and **intolerance (Asahishnuta)**.
+2. **Buddha’s Teaching:** Enmity can never extinguish enmity; only **non-enmity, compassion, and friendship** heal conflict.
+3. **Practical Action:** Nations must practice selfless **altruism and disaster aid** rather than empty rhetoric.
+4. **Vasudhaiva Kutumbakam:** Rising above "mine vs stranger" to treat the whole Earth as one family is the ultimate foundation of lasting world peace.',
+    $json$[{"cue_hi":"द्वेष, असहिष्णुता व शस्त्र-भय","cue_en":"Twin causes & weapons threat"},{"cue_hi":"अवैरेण वैरस्य शान्तिः (बुद्ध)","cue_en":"Buddha’s non-enmity principle"},{"cue_hi":"परोपकार व संकटकाल सहायता","cue_en":"Altruism & disaster aid"},{"cue_hi":"वसुधैव कुटुम्बकम् श्लोक भाव","cue_en":"Global family ideal"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1.5,"criterion_hi":"अशान्ति के दो कारण (द्वेष/असहिष्णुता) व ईर्ष्या","criterion_en":"Twin causes & envy cycle"},{"step_no":2,"marks":1,"criterion_hi":"भगवान बुद्ध का अवैर व करुणा सिद्धांत","criterion_en":"Buddha’s non-enmity remedy"},{"step_no":3,"marks":1,"criterion_hi":"परोपकार व संकट में राष्ट्रों की सहायता","criterion_en":"Mutual crisis aid & practice"},{"step_no":4,"marks":1.5,"criterion_hi":"\"वसुधैव कुटुम्बकम्\" श्लोक की व्याख्या व निष्कर्ष","criterion_en":"Vasudhaiva Kutumbakam verse"}]$json$::jsonb,
+    NULL,
+    true
+  )
+ON CONFLICT (id) DO UPDATE SET
+  subject_id          = EXCLUDED.subject_id,
+  chapter_id          = EXCLUDED.chapter_id,
+  topic_tag           = EXCLUDED.topic_tag,
+  bank_pool           = EXCLUDED.bank_pool,
+  question_type       = EXCLUDED.question_type,
+  difficulty_tier     = EXCLUDED.difficulty_tier,
+  exam_year_tag       = EXCLUDED.exam_year_tag,
+  q_hi                = EXCLUDED.q_hi,
+  q_en                = EXCLUDED.q_en,
+  options_json        = EXCLUDED.options_json,
+  correct_option      = EXCLUDED.correct_option,
+  clue_hi             = EXCLUDED.clue_hi,
+  clue_en             = EXCLUDED.clue_en,
+  explanation_hi      = EXCLUDED.explanation_hi,
+  explanation_en      = EXCLUDED.explanation_en,
+  model_answer_hi     = EXCLUDED.model_answer_hi,
+  model_answer_en     = EXCLUDED.model_answer_en,
+  memory_cues_json    = EXCLUDED.memory_cues_json,
+  marking_scheme_json = EXCLUDED.marking_scheme_json,
+  visual_asset_json   = EXCLUDED.visual_asset_json,
+  is_published        = EXCLUDED.is_published;
+
+-- #############################################################################
+-- CHAPTER 14: BSEB-10-SAN-CH14 — Shastrakarah (Founders of India’s Classical Sciences & Philosophy)
+-- #############################################################################
+
+INSERT INTO public.chapter_notes (
+  chapter_id, mindmap_json, sections_json, board_capsule_json, quality_checks_json, status, version
+) VALUES (
+  'bseb-10-san-ch14',
+  $json${
+  "title_hi": "30-सेकंड माइंडमैप: शास्त्रकाराः (वेदाङ्ग, दर्शन व विज्ञान)",
+  "title_en": "30-Second Mindmap: Shastrakarah (Ancient Indian Sciences)",
+  "read_time_seconds": 30,
+  "central_node": {
+    "id": "san14-root",
+    "label_hi": "शास्त्रकाराः (ज्ञान-विज्ञान)",
+    "label_en": "Shastrakarah (Sciences & Philosophy)",
+    "subtitle_hi": "पीयूषम्-2, पाठ 14 · विधा: संवाद (अध्यापक-छात्र)",
+    "subtitle_en": "Piyusham-2, Ch 14 · Teacher-Student Dialogue"
+  },
+  "branches": [
+    {
+      "id": "san14-b1",
+      "label_hi": "1. शास्त्र परिचय (नित्य बनाम कृतक)",
+      "label_en": "1. What is Shastra?",
+      "color": "#1E3A8A",
+      "children": [
+        {
+          "id": "san14-b1a",
+          "label_hi": "अभिप्राय: जो कर्तव्य व अकर्तव्य की शिक्षा दे (शासयति इति शास्त्रम्) | नित्य = वेद; कृतक = ऋषिप्रणीत",
+          "label_en": "Educates on duty & restraint; Vedas = eternal, Rishi works = authored"
+        },
+        {
+          "id": "san14-b1b",
+          "label_hi": "विषय: मानवानां कर्तव्याकर्तव्य-विषयिणी शिक्षा (विश्व में भारत का गौरव)",
+          "label_en": "Teaches right duty & scientific discipline"
+        }
+      ]
+    },
+    {
+      "id": "san14-b2",
+      "label_hi": "2. षड् वेदाङ्ग (6 Vedangas)",
+      "label_en": "2. The 6 Vedangas & Authors",
+      "color": "#059669",
+      "children": [
+        {
+          "id": "san14-b2a",
+          "label_hi": "शिक्षा (पाणिनि — उच्चारण) · कल्प (बौधायन/भारद्वाज/गौतम/वसिष्ठ) · व्याकरण (पाणिनि — अष्टाध्यायी)",
+          "label_en": "Shiksha (Panini), Kalpa (Baudhayana et al.), Vyakarana (Panini)"
+        },
+        {
+          "id": "san14-b2b",
+          "label_hi": "निरुक्त (यास्क — वेदार्थ) · छन्द (पिङ्गल) · ज्योतिष (लगध)",
+          "label_en": "Nirukta (Yaska), Chhanda (Pingala), Jyotisha (Lagadha)"
+        }
+      ]
+    },
+    {
+      "id": "san14-b3",
+      "label_hi": "3. षड्दर्शन (6 Philosophy Schools)",
+      "label_en": "3. The 6 Darshanas (Founders)",
+      "color": "#D97706",
+      "children": [
+        {
+          "id": "san14-b3a",
+          "label_hi": "सांख्य = कपिल · योग = पतञ्जलि · न्याय = गौतम",
+          "label_en": "Sankhya = Kapila | Yoga = Patanjali | Nyaya = Gautama"
+        },
+        {
+          "id": "san14-b3b",
+          "label_hi": "वैशेषिक = कणाद · मीमांसा = जैमिनि · वेदान्त = बादरायण",
+          "label_en": "Vaisheshika = Kanada | Mimamsa = Jaimini | Vedanta = Badarayana"
+        }
+      ]
+    },
+    {
+      "id": "san14-b4",
+      "label_hi": "4. चिकित्सा, खगोल व कृषि विज्ञान",
+      "label_en": "4. Medicine, Astronomy & Farming",
+      "color": "#7C3AED",
+      "children": [
+        {
+          "id": "san14-b4a",
+          "label_hi": "आयुर्वेद: चरकसंहिता (चरक), सुश्रुतसंहिता (सुश्रुत — शल्यक्रिया/Surgery)",
+          "label_en": "Charaka Samhita & Sushruta Samhita (Ancient Medicine & Surgery)"
+        },
+        {
+          "id": "san14-b4b",
+          "label_hi": "खगोल व गणित: आर्यभटीयम् (आर्यभट — बिहार), बृहत्संहिता (वराहमिहिर), कृषिविज्ञान (पराशर)",
+          "label_en": "Aryabhatiyam (Aryabhata), Brihatsamhita (Varahamihira), Krishi-Vijnana (Parashara)"
+        }
+      ]
+    }
+  ]
+}$json$::jsonb,
+  $json$[
+  {
+    "id": "san14-sec1",
+    "order": 1,
+    "heading_hi": "1. शास्त्र क्या है? और 6 वेदाङ्गों (शिक्षा, कल्प, व्याकरण, निरुक्त, छन्द, ज्योतिष) के आचार्य",
+    "heading_en": "1. Defining Shastra & Master Table of the 6 Vedangas",
+    "analogy_hi": "कक्षा में छात्र \"अभिनव\" ने शिक्षक से पूछा — *\"सर, आखिर शास्त्र क्या होता है?\"* शिक्षक ने बताया: जो विज्ञान या ज्ञान हमें जीवन भर **क्या करना चाहिए (कर्तव्य)** और **क्या नहीं करना चाहिए (अकर्तव्य)** सिखाए, वही **शास्त्र** है! आज के Physics, Chemistry, Medicine, Grammar की ही तरह प्राचीन भारत में **6 वेदाङ्ग**, **6 दर्शन** और **विज्ञान ग्रन्थ** लिखे गए थे!",
+    "analogy_en": "Think of **Shastras** not merely as religious texts, but as India’s complete scientific, linguistic, medical, astronomical, and philosophical disciplines — structured around **6 Vedangas**, **6 Darshanas**, and applied sciences!",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "छह वेदाङ्ग (षड् वेदाङ्गानि) — विषय एवं प्रणेता आचार्य (100% बोर्ड चार्ट)",
+      "title_en": "The 6 Vedangas — Subject Matter & Principal Founders",
+      "headers_hi": [
+        "वेदाङ्ग",
+        "प्रमुख कार्य / विषय",
+        "प्रसिद्ध आचार्य / ग्रन्थ"
+      ],
+      "headers_en": [
+        "Vedanga",
+        "Core Focus",
+        "Founder / Work"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "1. शिक्षा",
+            "उच्चारण प्रक्रिया का बोध",
+            "पाणिनीय शिक्षा (पाणिनि)"
+          ],
+          "cells_en": [
+            "1. Shiksha",
+            "Science of phonetics/pronunciation",
+            "Paniniya Shiksha"
+          ]
+        },
+        {
+          "cells_hi": [
+            "2. कल्पः",
+            "कर्मकाण्ड व सूत्रात्मक विधि",
+            "बौधायन, भारद्वाज, गौतम, वसिष्ठ"
+          ],
+          "cells_en": [
+            "2. Kalpa",
+            "Ritual & civic procedure sutras",
+            "Baudhayana, Gautama, Vasishtha"
+          ]
+        },
+        {
+          "cells_hi": [
+            "3. व्याकरणम्",
+            "शब्द, प्रकृति-प्रत्यय व वाक्य अनुशासन",
+            "पाणिनि (प्रसिद्ध कृति: अष्टाध्यायी)"
+          ],
+          "cells_en": [
+            "3. Vyakarana",
+            "Sanskrit grammar & linguistics",
+            "Panini (Ashtadhyayi)"
+          ]
+        },
+        {
+          "cells_hi": [
+            "4. निरुक्तम्",
+            "वेदमन्त्रों के कठिन शब्दों का अर्थ-बोध",
+            "यास्क (ग्रन्थ: निरुक्तम्)"
+          ],
+          "cells_en": [
+            "4. Nirukta",
+            "Vedic etymology & word-meaning",
+            "Yaska (Nirukta)"
+          ]
+        },
+        {
+          "cells_hi": [
+            "5. छन्दः",
+            "श्लोकों की मात्रा व पाद-नियम",
+            "आचार्य पिङ्गल (छन्दःसूत्रम्)"
+          ],
+          "cells_en": [
+            "5. Chhanda",
+            "Prosody & verse meters",
+            "Acharya Pingala"
+          ]
+        },
+        {
+          "cells_hi": [
+            "6. ज्योतिषम्",
+            "ग्रह-नक्षत्र एवं काल-गणना विज्ञान",
+            "आचार्य लगध (वेदाङ्गज्योतिषम्)"
+          ],
+          "cells_en": [
+            "6. Jyotisha",
+            "Astronomy & calendar calculation",
+            "Lagadha"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### कक्षा-संवाद के आरम्भिक तथ्य\n- **नित्य और कृतक शास्त्र:** वेद **नित्य** (ईश्वरीय/शाश्वत) माने जाते हैं; ऋषियों तथा विद्वानों द्वारा रचित अन्य शास्त्र **कृतक** (मानव/ऋषि रचित) कहलाते हैं।\n- **भारतवर्षस्य कीर्तिः:** *शास्त्राणां महती परम्परा* — शास्त्र हमारे देश की गौरवशाली धरोहर हैं।\n- आज आधुनिक वैज्ञानिक उपकरण (यन्त्र, कंप्यूटर आदि) जो काम करते हैं, उनकी वैचारिक नींव प्राचीन आचार्यों ने **संस्कृत शास्त्रों** में रखी थी।",
+    "concept_md_en": "### Classroom Dialogue Foundations\n- **Eternal vs Authored:** *Vedas* are eternal (*Nitya*); Rishi-composed treatises (*Shastras*) are authored (*Kritaka*).\n- Students *Abhinava* and peers learn how India pioneered grammar, etymology, prosody, and astronomy.",
+    "exam_tip_hi": "बार-बार आने वाले 3 जोड़े: **निरुक्त = यास्क** · **छन्द = पिङ्गल** · **व्याकरण = पाणिनि (अष्टाध्यायी)**!",
+    "exam_tip_en": "Top 3 Vedanga MCQ locks: **Nirukta = Yaska** · **Chhanda = Pingala** · **Vyakarana = Panini**!",
+    "glossary_terms": [
+      {
+        "term_hi": "कृतकम् (कृ-त-कम्)",
+        "term_en": "Kritakam",
+        "pronunciation_hi": "कृतकम्",
+        "definition_hi": "ऋषियों/विद्वानों द्वारा निर्मित (जबकि वेद नित्य हैं)।",
+        "definition_en": "Composed / authored by sages (contrasted with eternal Vedas)."
+      },
+      {
+        "term_hi": "वेदाङ्गानि (वे-दा-ङ्गा-नि)",
+        "term_en": "Vedangani",
+        "pronunciation_hi": "वेदाङ्गानि",
+        "definition_hi": "वेदों को समझने के छह सहायक अंग (षड् वेदाङ्ग)।",
+        "definition_en": "Six auxiliary limbs for understanding the Vedas."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "निरुक्त के रचयिता कौन हैं और उसका मुख्य कार्य क्या है?",
+      "q_en": "Who composed Nirukta, and what is its main function?",
+      "answer_hi": "**आचार्य यास्क**; इसका कार्य **वेदार्थ-बोध (वेदों के शब्दों का अर्थ स्पष्ट करना)** है।",
+      "answer_en": "**Acharya Yaska**; its role is **explaining Vedic word-meanings (Vedarthabodha)**."
+    }
+  },
+  {
+    "id": "san14-sec2",
+    "order": 2,
+    "heading_hi": "2. भारत के \"षड्दर्शन\" (6 दर्शन) और प्राचीन विज्ञान: आयुर्वेद, खगोल, गणित व कृषि",
+    "heading_en": "2. All 6 Philosophical Darshanas & Ancient Indian Sciences (Medicine, Astronomy, Farming)",
+    "analogy_hi": "क्या आप जानते हैं कि **आर्यभट** बिहार (कुसुमपुर/पटना!) के ही महान खगोलशास्त्री और गणितज्ञ थे? और महर्षि **सुश्रुत** को आज पूरी दुनिया में **प्लास्टिक सर्जरी और शल्य चिकित्सा का जनक** माना जाता है! साथ ही **योग** आज अंतरराष्ट्रीय योग दिवस बनकर विश्वभर में पहुँचा — जिसके प्रवर्तक **महर्षि पतञ्जलि** थे!",
+    "analogy_en": "Notice Bihar’s direct scientific pride: **Aryabhata** worked right at Kusumapura (Patna); **Sushruta** pioneered ancient surgery; **Patanjali** systematized Yoga — and all appear together in Chapter 14!",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "षड्दर्शन (6 प्रमुख भारतीय दर्शन) एवं उनके प्रवर्तक (100% गारंटीड प्रश्न)",
+      "title_en": "The 6 Classical Darshanas & Their Founders (Board Must-Know)",
+      "headers_hi": [
+        "दर्शन का नाम",
+        "प्रवर्तक महर्षि",
+        "याद रखने का आसान सूत्र"
+      ],
+      "headers_en": [
+        "Darshana School",
+        "Founder Sage",
+        "Memory Hook"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "1. सांख्यदर्शनम्",
+            "कपिलः (महर्षि कपिल)",
+            "सां-क (सांख्य = कपिल)"
+          ],
+          "cells_en": [
+            "1. Sankhya",
+            "Kapila",
+            "Sankhya -> Kapila"
+          ]
+        },
+        {
+          "cells_hi": [
+            "2. योगदर्शनम्",
+            "पतञ्जलिः (महर्षि पतञ्जलि)",
+            "यो-प (योग = पतञ्जलि)"
+          ],
+          "cells_en": [
+            "2. Yoga",
+            "Patanjali",
+            "Yoga -> Patanjali"
+          ]
+        },
+        {
+          "cells_hi": [
+            "3. न्यायदर्शनम्",
+            "गौतमः (महर्षि गौतम)",
+            "न्या-गौ (न्याय = गौतम)"
+          ],
+          "cells_en": [
+            "3. Nyaya",
+            "Gautama",
+            "Nyaya -> Gautama"
+          ]
+        },
+        {
+          "cells_hi": [
+            "4. वैशेषिकदर्शनम्",
+            "कणादः (महर्षि कणाद — परमाणु सिद्धांत)",
+            "वै-क (वैशेषिक = कणाद / कण-परमाणु)"
+          ],
+          "cells_en": [
+            "4. Vaisheshika",
+            "Kanada",
+            "Kanada -> Atom (Kana)"
+          ]
+        },
+        {
+          "cells_hi": [
+            "5. मीमांसादर्शनम्",
+            "जैमिनिः (महर्षि जैमिनि)",
+            "मी-जै (मीमांसा = जैमिनि)"
+          ],
+          "cells_en": [
+            "5. Mimamsa",
+            "Jaimini",
+            "Mimamsa -> Jaimini"
+          ]
+        },
+        {
+          "cells_hi": [
+            "6. वेदान्तदर्शनम्",
+            "बादरायणः (महर्षि बादरायण / व्यास)",
+            "वे-बा (वेदान्त = बादरायण)"
+          ],
+          "cells_en": [
+            "6. Vedanta",
+            "Badarayana",
+            "Vedanta -> Badarayana"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### प्राचीन भारत के प्रसिद्ध वैज्ञानिक व उनके ग्रन्थ\n- **आयुर्वेदशास्त्र (चिकित्सा विज्ञान):** **चरकसंहिता** (आचार्य चरक) तथा **सुश्रुतसंहिता** (आचार्य सुश्रुत — शल्यक्रिया/सर्जरी के जनक)। इसी में रसायनविज्ञान (Chemistry) और वनस्पतिविज्ञान (Botany) भी समाहित हैं।\n- **ज्योतिष / खगोल व गणित:** **आर्यभट** (*आर्यभटीयम्*), **वराहमिहिर** (*बृहत्संहिता* — खगोल, वास्तु व अनेक विद्याएँ)।\n- **वास्तुशास्त्र व कृषिविज्ञान:** **कृषिविज्ञान** के प्रवर्तक **महर्षि पराशर** (*कृषिपराशर*)।",
+    "concept_md_en": "### Scientific Treatises Listed in Shastrakarah\n- **Ayurveda (Medicine & Surgery):** *Charaka Samhita* (Charaka) & *Sushruta Samhita* (Sushruta, pioneering surgery, botany, and chemistry links).\n- **Astronomy & Maths:** *Aryabhatiyam* (Aryabhata) & *Brihatsamhita* (Varahamihira).\n- **Agricultural Science:** *Krishi-Vijnana* by **Maharshi Parashara**.",
+    "exam_tip_hi": "ये 4 वैज्ञानिक-ग्रन्थ जोड़े कभी गलत न करें: **(1) चरक संहिता**, **(2) सुश्रुत संहिता**, **(3) आर्यभटीयम् (आर्यभट)**, **(4) बृहत्संहिता (वराहमिहिर)**, **(5) कृषिविज्ञान (पराशर)**!",
+    "exam_tip_en": "Science locks: **Charaka/Sushruta = Ayurveda**, **Aryabhata = Aryabhatiyam**, **Varahamihira = Brihatsamhita**, **Parashara = Agriculture**!",
+    "glossary_terms": [
+      {
+        "term_hi": "षड्दर्शनम् (ष-ड्-द-र्श-नम्)",
+        "term_en": "Shaddarshanam",
+        "pronunciation_hi": "षड्दर्शनम्",
+        "definition_hi": "भारत के छह प्रमुख आस्तिक दर्शन शास्त्र।",
+        "definition_en": "Six classical schools of Indian philosophy."
+      },
+      {
+        "term_hi": "कृषिविज्ञानम्",
+        "term_en": "Krishivijnanam",
+        "pronunciation_hi": "कृषिविज्ञानम्",
+        "definition_hi": "खेती-किसानी का विज्ञान (प्रवर्तक: महर्षि पराशर)।",
+        "definition_en": "Science of agriculture (founded by Parashara)."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "सांख्यदर्शन, न्यायदर्शन और कृषिविज्ञान के प्रवर्तक क्रमशः कौन-कौन हैं?",
+      "q_en": "Who are the respective founders of Sankhya, Nyaya, and Agricultural Science?",
+      "answer_hi": "सांख्य = **कपिल**, न्याय = **गौतम**, तथा कृषिविज्ञान = **पराशर**।",
+      "answer_en": "Sankhya = **Kapila**, Nyaya = **Gautama**, Agriculture = **Parashara**."
+    }
+  },
+  {
+    "id": "san14-sec3",
+    "order": 3,
+    "heading_hi": "3. पाठगत व्याकरण, संधि-समास व स्मरण सूत्र",
+    "heading_en": "3. Grammar Notes & Memory Hooks in Chapter 14",
+    "analogy_hi": "**षड्दर्शनम्** (षट् + दर्शनम्), **कर्तव्याकर्तव्य** (कर्तव्य + अकर्तव्य), **वेदार्थबोधः** (वेद + अर्थ + बोधः) — सभी प्रमुख शब्द जश्त्व और दीर्घ संधि से बने हैं!",
+    "analogy_en": "Notice how *Shaddarshanam* (`ट्` -> `ड्` Jashtva) and *Shadvedangani* mirror grammar rules tested in Ch 15.",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "शास्त्रकाराः पाठ के प्रमुख संधि एवं समास शब्द",
+      "title_en": "Sandhi & Samasa Highlights in Shastrakarah",
+      "headers_hi": [
+        "संयुक्त पद",
+        "विच्छेद / विग्रह",
+        "व्याकरण प्रकार"
+      ],
+      "headers_en": [
+        "Word",
+        "Analysis",
+        "Grammar Type"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "षड्दर्शनम् / वेदाङ्गानि",
+            "षट् + दर्शनम् / वेद + अङ्गानि",
+            "जश्त्व व्यंजन संधि / द्विगु समास"
+          ],
+          "cells_en": [
+            "Shaddarshanam",
+            "Shat + darshanam",
+            "Jashtva + Dvigu Samasa"
+          ]
+        },
+        {
+          "cells_hi": [
+            "शास्त्रकाराः",
+            "शास्त्रं कुर्वन्ति इति (कृ + अण्)",
+            "उपपद तत्पुरुष (शास्त्र के रचयिता)"
+          ],
+          "cells_en": [
+            "Shastrakarah",
+            "Makers of Shastras",
+            "Upapada Tatpurusha"
+          ]
+        },
+        {
+          "cells_hi": [
+            "बृहत्संहिता",
+            "बृहती च असौ संहिता",
+            "कर्मधारय समास (वराहमिहिर कृत)"
+          ],
+          "cells_en": [
+            "Brihatsamhita",
+            "Great Compendium",
+            "Karmadharaya (Varahamihira)"
+          ]
+        },
+        {
+          "cells_hi": [
+            "नित्यानि / कृतकानि",
+            "नित्य (शाश्वत) / कृ + क्त + क",
+            "विलोम जोड़ा (वेद बनाम शास्त्र)"
+          ],
+          "cells_en": [
+            "Nityani / Kritakani",
+            "Eternal vs Authored",
+            "Antonym pair"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### 12 नामों को 30 सेकंड में याद करने की ट्रिक\n- **6 वेदाङ्ग:** *शि-क-व्या-नि-छ-ज्यो* → पाणिनि (शिक्षा/व्याकरण), यास्क (निरुक्त), पिङ्गल (छन्द), लगध (ज्योतिष)।\n- **6 दर्शन:** *सां-क, यो-प, न्या-गौ, वै-क, मी-जै, वे-बा* (कपिल, पतञ्जलि, गौतम, कणाद, जैमिनि, बादरायण)!",
+    "concept_md_en": "### 30-Second Memory Hooks\n- **6 Darshanas:** *Sankhya-Kapila, Yoga-Patanjali, Nyaya-Gautama, Vaisheshika-Kanada, Mimamsa-Jaimini, Vedanta-Badarayana*!",
+    "exam_tip_hi": "ध्यान दें: **पिङ्गल** ने **छन्दःशास्त्र** लिखा, **पाणिनि** ने **व्याकरण (अष्टाध्यायी)** और **यास्क** ने **निरुक्त**!",
+    "exam_tip_en": "Keep straight: **Pingala = Chhanda**, **Panini = Vyakarana**, **Yaska = Nirukta**.",
+    "glossary_terms": [
+      {
+        "term_hi": "बृहत्संहिता",
+        "term_en": "Brihatsamhita",
+        "pronunciation_hi": "बृहत्संहिता",
+        "definition_hi": "आचार्य वराहमिहिर रचित विशाल खगोल व विज्ञान विश्वकोश।",
+        "definition_en": "Encyclopaedic astronomical & scientific treatise by Varahamihira."
+      },
+      {
+        "term_hi": "शल्यक्रिया",
+        "term_en": "Shalyakriya",
+        "pronunciation_hi": "शल्यक्रिया",
+        "definition_hi": "सर्जरी / ऑपरेशन विज्ञान (सुश्रुतसंहिता में वर्णित)।",
+        "definition_en": "Surgical science (detailed in Sushruta Samhita)."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "\"आर्यभटीयम्\" और \"बृहत्संहिता\" के रचयिता कौन-कौन हैं?",
+      "q_en": "Who authored \"Aryabhatiyam\" and \"Brihatsamhita\"?",
+      "answer_hi": "आर्यभटीयम् = **आर्यभट**; बृहत्संहिता = **वराहमिहिर**।",
+      "answer_en": "Aryabhatiyam = **Aryabhata**; Brihatsamhita = **Varahamihira**."
+    }
+  },
+  {
+    "id": "san14-sec4",
+    "order": 4,
+    "heading_hi": "4. बिहार बोर्ड 2-अंकीय व 5-अंकीय शास्त्र-संकलन उत्तर",
+    "heading_en": "4. BSEB 2-Mark & 5-Mark Strategy on Shastrakarah",
+    "analogy_hi": "यह अध्याय Objective परीक्षा के लिए सोने की खदान है — लगभग हर वर्ष 2 से 4 MCQ केवल 6 वेदाङ्गों व 6 दर्शनों के प्रवर्तकों से आ जाते हैं!",
+    "analogy_en": "Shastrakarah is an Objective goldmine — expecting 2–4 MCQs on the 6 Vedangas, 6 Darshanas, and scientific authors.",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "शास्त्रकाराः के मुख्य 2-अंकीय बोर्ड प्रश्न-उत्तर",
+      "title_en": "High-Probability 2M Board Answers",
+      "headers_hi": [
+        "बोर्ड प्रश्न",
+        "सटीक उत्तर बिंदु"
+      ],
+      "headers_en": [
+        "Question",
+        "Scoring Points"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "शास्त्र किसे कहते हैं और वेदाङ्ग कितने हैं?",
+            "1. जो मानव को कर्तव्य व अकर्तव्य का ज्ञान कराए वह शास्त्र है। 2. वेदाङ्ग 6 हैं — शिक्षा, कल्प, व्याकरण, निरुक्त, छन्द, ज्योतिष।"
+          ],
+          "cells_en": [
+            "What is Shastra & count of Vedangas?",
+            "1. Guides humans on right/wrong duty. 2. Six Vedangas: Shiksha, Kalpa, Vyakarana, Nirukta, Chhanda, Jyotisha."
+          ]
+        },
+        {
+          "cells_hi": [
+            "प्राचीन भारत के 4 वैज्ञानिक शास्त्र व आचार्यों के नाम लिखें।",
+            "चरकसंहिता (चरक), सुश्रुतसंहिता (सुश्रुत), आर्यभटीयम् (आर्यभट), बृहत्संहिता (वराहमिहिर), कृषिविज्ञान (पराशर)।"
+          ],
+          "cells_en": [
+            "Name 4 scientific texts & founders:",
+            "Charaka, Sushruta, Aryabhata, Varahamihira, Parashara."
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### 2-अंकीय मॉडल उत्तर\n- **प्रश्न: वेदाङ्ग कितने हैं? सभी के नाम व किन्हीं तीन के रचयिता लिखें।**\n  - **उत्तर:** वेदाङ्ग **छह (6)** हैं — **शिक्षा, कल्प, व्याकरण, निरुक्त, छन्द तथा ज्योतिष**। इनमें व्याकरण के प्रसिद्ध आचार्य **पाणिनि**, निरुक्त के **यास्क** तथा छन्द के **पिङ्गल** हैं।",
+    "concept_md_en": "### Model Quick Answer\n- 6 Vedangas: Shiksha (Panini), Kalpa (Baudhayana/Gautama), Vyakarana (Panini), Nirukta (Yaska), Chhanda (Pingala), Jyotisha (Lagadha).",
+    "exam_tip_hi": "ध्यान रहे: इस पाठ में सबसे प्रसिद्ध 4 प्रश्न — **सांख्य (कपिल)**, **न्याय (गौतम)**, **योग (पतञ्जलि)**, **कृषिविज्ञान (पराशर)**!",
+    "exam_tip_en": "Never miss these 4 top hits: **Sankhya-Kapila**, **Nyaya-Gautama**, **Yoga-Patanjali**, **Krishi-Parashara**!",
+    "glossary_terms": [
+      {
+        "term_hi": "कर्तव्याकर्तव्यम्",
+        "term_en": "Kartavyakartavyam",
+        "pronunciation_hi": "कर्तव्य + अकर्तव्यम्",
+        "definition_hi": "क्या करना चाहिए (कर्तव्य) और क्या नहीं करना चाहिए (अकर्तव्य)।",
+        "definition_en": "What ought to be done and avoided."
+      },
+      {
+        "term_hi": "अष्टाध्यायी",
+        "term_en": "Ashtadhyayi",
+        "pronunciation_hi": "अष्टाध्यायी",
+        "definition_hi": "पाणिनि मुनि रचित संसार का सर्वश्रेष्ठ आठ अध्यायों वाला संस्कृत व्याकरण ग्रन्थ।",
+        "definition_en": "Panini’s 8-chapter foundational Sanskrit grammar."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "षड्दर्शन कौन-कौन से हैं?",
+      "q_en": "List all six schools of Shaddarshana.",
+      "answer_hi": "**सांख्य, योग, न्याय, वैशेषिक, मीमांसा** और **वेदान्त**।",
+      "answer_en": "**Sankhya, Yoga, Nyaya, Vaisheshika, Mimamsa, and Vedanta**."
+    }
+  }
+]$json$::jsonb,
+  $json${
+  "important_formulas": [],
+  "key_dates_or_facts": [
+    {
+      "tag": "शास्त्र परिभाषा",
+      "fact_hi": "मनुष्यों को कर्तव्य-अकर्तव्य की शिक्षा देने वाला; वेद = नित्य, ऋषि-शास्त्र = कृतक।",
+      "fact_en": "Teaches duty/restraint; Vedas = eternal, Shastras = authored."
+    },
+    {
+      "tag": "6 वेदाङ्ग",
+      "fact_hi": "शिक्षा (पाणिनि), कल्प (बौधायन/गौतम), व्याकरण (पाणिनि), निरुक्त (यास्क), छन्द (पिङ्गल), ज्योतिष (लगध)।",
+      "fact_en": "Shiksha, Kalpa, Vyakarana, Nirukta, Chhanda, Jyotisha."
+    },
+    {
+      "tag": "षड्दर्शन",
+      "fact_hi": "सांख्य-कपिल | योग-पतञ्जलि | न्याय-गौतम | वैशेषिक-कणाद | मीमांसा-जैमिनि | वेदान्त-बादरायण।",
+      "fact_en": "Kapila, Patanjali, Gautama, Kanada, Jaimini, Badarayana."
+    },
+    {
+      "tag": "विज्ञान व चिकित्सा",
+      "fact_hi": "चरकसंहिता (चरक), सुश्रुतसंहिता (सुश्रुत), आर्यभटीयम् (आर्यभट), बृहत्संहिता (वराहमिहिर), कृषिविज्ञान (पराशर)।",
+      "fact_en": "Charaka, Sushruta, Aryabhata, Varahamihira, Parashara."
+    }
+  ],
+  "common_bseb_mistakes": [
+    {
+      "mistake_hi": "सांख्य (कपिल) और वैशेषिक (कणाद) या मीमांसा (जैमिनि) और वेदान्त (बादरायण) के प्रवर्तक बदल देना।",
+      "mistake_en": "Swapping founders of the 6 Darshanas.",
+      "fix_hi": "कपिल = **सांख्य**, कणाद = **वैशेषिक**, जैमिनि = **मीमांसा**, बादरायण = **वेदान्त**!",
+      "fix_en": "Kapila = Sankhya, Kanada = Vaisheshika, Jaimini = Mimamsa, Badarayana = Vedanta."
+    },
+    {
+      "mistake_hi": "निरुक्त (यास्क) और छन्द (पिङ्गल) को आपस में मिला देना।",
+      "mistake_en": "Swapping Yaska and Pingala.",
+      "fix_hi": "**यास्क = निरुक्तम्** (वेदार्थ); **पिङ्गल = छन्दःसूत्रम्**!",
+      "fix_en": "**Yaska = Nirukta**; **Pingala = Chhanda**."
+    }
+  ],
+  "high_yield_pyq_topics": [
+    {
+      "topic_hi": "छह वेदाङ्ग और षड्दर्शन के प्रवर्तक आचार्यों की सूची",
+      "topic_en": "6 Vedangas & 6 Darshana Founders",
+      "years": [
+        "2021",
+        "2023",
+        "2024"
+      ],
+      "expected_marks": 5
+    },
+    {
+      "topic_hi": "आयुर्वेद (चरक/सुश्रुत), आर्यभटीयम्, बृहत्संहिता व कृषिविज्ञान",
+      "topic_en": "Classical Indian Science Texts",
+      "years": [
+        "2020",
+        "2022",
+        "2024"
+      ],
+      "expected_marks": 2
+    }
+  ]
+}$json$::jsonb,
+  $json${"hindi_reviewed":true,"english_reviewed":true,"visuals_count":4,"analogy_count":4,"bseb_pyq_mapped":true,"syllabus_year":"2026-27"}$json$::jsonb,
+  'PUBLISHED',
+  1
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  mindmap_json        = EXCLUDED.mindmap_json,
+  sections_json       = EXCLUDED.sections_json,
+  board_capsule_json  = EXCLUDED.board_capsule_json,
+  quality_checks_json = EXCLUDED.quality_checks_json,
+  status              = EXCLUDED.status,
+  version             = EXCLUDED.version;
+
+INSERT INTO public.lesson_plans (
+  chapter_id, duration_periods, objectives_hi, objectives_en,
+  teaching_steps_json, blackboard_points_json, classroom_activities_json, homework_json, common_student_misconceptions_json
+) VALUES (
+  'bseb-10-san-ch14',
+  2,
+  'छात्र सभी 6 वेदाङ्गों, षड्दर्शन के आचार्यों तथा प्राचीन भारतीय वैज्ञानिकों (चरक, सुश्रुत, आर्यभट, पराशर) के ग्रन्थों को सटीक याद कर सकेंगे।',
+  'Students will recall all 6 Vedangas, 6 Darshana founders, and key ancient scientific works accurately.',
+  $json$[
+  {
+    "period_no": 1,
+    "duration_mins": 40,
+    "phase_hi": "शास्त्र परिभाषा (नित्य/कृतक) एवं 6 वेदाङ्ग तालिका",
+    "phase_en": "Defining Shastra & The 6 Vedangas Matrix",
+    "teacher_action_hi": "अभिनव और शिक्षक के कक्षा-संवाद को दो छात्रों से पढ़वाएँ। नित्य (वेद) और कृतक (शास्त्र) का भेद बताएँ तथा बोर्ड पर 6 वेदाङ्गों व उनके आचार्यों की तालिका बनाएँ।",
+    "teacher_action_en": "Read the classroom dialogue aloud, distinguish Nitya vs Kritaka, and chart all 6 Vedangas on board.",
+    "student_check_hi": "पूछें: \"निरुक्त किसने रचा?\" (यास्क) और \"छन्दःशास्त्र किसने?\" (पिङ्गल)।",
+    "student_check_en": "Check: Author of Nirukta (Yaska)? Author of Chhanda (Pingala)?"
+  },
+  {
+    "period_no": 2,
+    "duration_mins": 40,
+    "phase_hi": "षड्दर्शन स्मरण-ट्रिक (सां-क, यो-प...) एवं विज्ञान ग्रन्थ अभ्यास",
+    "phase_en": "6 Darshana Memory Hooks & Ancient Science Treatises",
+    "teacher_action_hi": "सां-क, यो-प, न्या-गौ, वै-क, मी-जै, वे-बा कोड से 6 दर्शन 2 मिनट में याद कराएँ। फिर आर्यभट (बिहार), चरक-सुश्रुत व पराशर पर रैपिड-फायर प्रश्न पूछें।",
+    "teacher_action_en": "Use memory pairs for the 6 Darshanas and conduct rapid-fire quizzes on Charaka, Sushruta, Aryabhata & Parashara.",
+    "student_check_hi": "कमज़ोर छात्रों से पूछें: \"कृषिविज्ञान किसने लिखा?\" (पराशर) व \"योगदर्शन?\" (पतञ्जलि)।",
+    "student_check_en": "Check Agriculture (Parashara) and Yoga (Patanjali)."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "heading_hi": "ब्लैकबोर्ड शास्त्रकाराः महासारणी",
+    "heading_en": "Blackboard Master Table (Ch 14)",
+    "points_hi": [
+      "6 वेदाङ्ग: शिक्षा (पाणिनि), कल्प (बौधायन/गौतम), व्याकरण (पाणिनि), निरुक्त (यास्क), छन्द (पिङ्गल), ज्योतिष (लगध)",
+      "षड्दर्शन: सांख्य (कपिल), योग (पतञ्जलि), न्याय (गौतम), वैशेषिक (कणाद), मीमांसा (जैमिनि), वेदान्त (बादरायण)",
+      "आयुर्वेद: चरकसंहिता (चरक), सुश्रुतसंहिता (सुश्रुत — शल्यक्रिया)",
+      "विज्ञान: आर्यभटीयम् (आर्यभट), बृहत्संहिता (वराहमिहिर), कृषिविज्ञान (पराशर)"
+    ],
+    "points_en": [
+      "6 Vedangas: Shiksha, Kalpa, Vyakarana (Panini), Nirukta (Yaska), Chhanda (Pingala), Jyotisha (Lagadha)",
+      "6 Darshanas: Kapila, Patanjali, Gautama, Kanada, Jaimini, Badarayana",
+      "Sciences: Charaka, Sushruta, Aryabhata, Varahamihira, Parashara"
+    ]
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "title_hi": "आचार्य-ग्रन्थ रैपिड-फायर (5-मिनट वर्ग जोड़ी खेल)",
+    "title_en": "5-Minute Guru-Text Rapid Relay",
+    "materials_hi": "12 नामों की बोर्ड सूची",
+    "materials_en": "List of 12 scholars on board",
+    "steps_hi": "शिक्षक कोई दर्शन या विज्ञान बोलें (\"सांख्य\", \"निरुक्त\", \"बृहत्संहिता\", \"वैशेषिक\", \"कृषि\") और छात्र 2 सेकंड में आचार्य का नाम बोलें।",
+    "steps_en": "Teacher calls out a discipline; teams reply instantly with its founder."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "level": "FOUNDATION",
+    "task_hi": "6 वेदाङ्ग व षड्दर्शन के आचार्यों के नाम दो सुंदर तालिकाओं में लिखें।",
+    "task_en": "Write neat tables of all 6 Vedangas and 6 Darshanas with founders."
+  },
+  {
+    "level": "BOARD",
+    "task_hi": "\"शास्त्र किसे कहते हैं?\" तथा \"प्राचीन भारत में विज्ञान व चिकित्सा पर रचित 5 ग्रन्थों\" का 2-अंकीय उत्तर लिखें।",
+    "task_en": "Answer what Shastra means and list 5 scientific works."
+  },
+  {
+    "level": "CHALLENGE",
+    "task_hi": "\"आधुनिक विज्ञान से पहले भारत की शास्त्र-परम्परा\" विषय पर 5-अंकीय लेख लिखें।",
+    "task_en": "Write a 5-mark essay showcasing India’s classical knowledge traditions."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "misconception_hi": "छात्र वेदों को भी ऋषियों द्वारा बनाया हुआ (\"कृतक\") मान लेते हैं।",
+    "misconception_en": "Students classify Vedas alongside Rishis’ authored texts.",
+    "correction_hi": "पाठ स्पष्ट भेद करता है: **वेदाः नित्याः** (वेद नित्य हैं), जबकि व्याकरण-दर्शन-विज्ञान शास्त्र **ऋषिप्रणीत (कृतक)** हैं!",
+    "correction_en": "Clarify the textbook distinction: **Vedas are eternal (Nitya)**; Shastras are **authored by sages (Kritaka)**."
+  }
+]$json$::jsonb
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  duration_periods                   = EXCLUDED.duration_periods,
+  objectives_hi                      = EXCLUDED.objectives_hi,
+  objectives_en                      = EXCLUDED.objectives_en,
+  teaching_steps_json                = EXCLUDED.teaching_steps_json,
+  blackboard_points_json             = EXCLUDED.blackboard_points_json,
+  classroom_activities_json          = EXCLUDED.classroom_activities_json,
+  homework_json                      = EXCLUDED.homework_json,
+  common_student_misconceptions_json = EXCLUDED.common_student_misconceptions_json;
+
+INSERT INTO public.questions (
+  id, subject_id, chapter_id, topic_tag, bank_pool, question_type, difficulty_tier, exam_year_tag,
+  q_hi, q_en, options_json, correct_option, clue_hi, clue_en, explanation_hi, explanation_en,
+  model_answer_hi, model_answer_en, memory_cues_json, marking_scheme_json, visual_asset_json, is_published
+) VALUES
+  (
+    '10000009-0006-4000-8000-000000000001', 'bseb-10-sil-san', 'bseb-10-san-ch14', 'छह वेदाङ्ग व प्रवर्तक', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', 'BSEB 2023',
+    'छह वेदाङ्ग कौन-कौन से हैं और व्याकरण, निरुक्त व छन्द के आचार्य कौन हैं?',
+    'Name the 6 Vedangas and the founders of Vyakarana, Nirukta, and Chhanda.',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "षड् वेदाङ्ग (6 वेदाङ्ग) के नाम बताएँ तथा व्याकरण, निरुक्त और छन्द के प्रवर्तक लिखें।",
+  "front_en": "List all 6 Vedangas and the founders of Vyakarana, Nirukta, and Chhanda.",
+  "back_hi": "6 वेदाङ्ग: शिक्षा, कल्प, व्याकरण (पाणिनि), निरुक्त (यास्क), छन्द (पिङ्गल), ज्योतिष (लगध)।",
+  "back_en": "Shiksha, Kalpa, Vyakarana (Panini), Nirukta (Yaska), Chhanda (Pingala), Jyotisha (Lagadha).",
+  "pronunciation_hi": "पा-णि-नि · या-स्क · पि-ङ्ग-ल · ल-ग-ध",
+  "mnemonic_hi": "व्या-पा (पाणिनि), नि-या (यास्क), छ-पि (पिङ्गल), ज्यो-ल (लगध)!",
+  "mnemonic_en": "Pairs: Panini-Grammar, Yaska-Nirukta, Pingala-Chhanda, Lagadha-Jyotisha!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0006-4000-8000-000000000002', 'bseb-10-sil-san', 'bseb-10-san-ch14', 'षड्दर्शन व प्रवर्तक', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', NULL,
+    'भारत के छह दर्शन (षड्दर्शन) और उनके प्रवर्तक महर्षि कौन हैं?',
+    'List all 6 Darshanas and their founding sages.',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "षड्दर्शन के सभी 6 नाम व उनके प्रवर्तक ऋषि बताइए।",
+  "front_en": "Name all 6 Darshana philosophy schools and their founders.",
+  "back_hi": "सांख्य (कपिल) · योग (पतञ्जलि) · न्याय (गौतम) · वैशेषिक (कणाद) · मीमांसा (जैमिनि) · वेदान्त (बादरायण)।",
+  "back_en": "Sankhya (Kapila), Yoga (Patanjali), Nyaya (Gautama), Vaisheshika (Kanada), Mimamsa (Jaimini), Vedanta (Badarayana).",
+  "pronunciation_hi": "क-पि-ल · प-त-ञ्ज-लि · गौ-त-म · क-णा-द · जै-मि-नि · बा-द-रा-य-ण",
+  "mnemonic_hi": "क-प-गौ-क-जै-बा (कपिल, पतञ्जलि, गौतम, कणाद, जैमिनि, बादरायण)!",
+  "mnemonic_en": "6 Sages: Kapila, Patanjali, Gautama, Kanada, Jaimini, Badarayana!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0006-4000-8000-000000000003', 'bseb-10-sil-san', 'bseb-10-san-ch14', 'आचार्य एवं शास्त्र मिलान', 'PRACTICE', 'MATCH_PAIRS', 'FOUNDATION', 'BSEB 2024',
+    'स्तंभ A के आचार्य को स्तंभ B के उनके प्रसिद्ध शास्त्र/दर्शन से मिलाएँ:',
+    'Match each classical scholar in Column A with their exact Shastra in Column B:',
+    NULL, NULL,
+    'कपिल, पतञ्जलि, वराहमिहिर और पराशर को जोड़ें।', 'Pair Kapila, Patanjali, Varahamihira, and Parashara.',
+    'कपिल = सांख्य, पतञ्जलि = योग, वराहमिहिर = बृहत्संहिता, पराशर = कृषिविज्ञान।', 'All 4 match Chapter 14 cleanly.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "MATCH_PAIRS",
+  "instruction_hi": "आचार्य और शास्त्र मिलाएँ",
+  "instruction_en": "Match scholars to their Shastras",
+  "pairs": [
+    {
+      "id": "s14-m1",
+      "left_hi": "महर्षि कपिलः",
+      "left_en": "Kapila",
+      "right_hi": "सांख्यदर्शनम्",
+      "right_en": "Sankhya Philosophy"
+    },
+    {
+      "id": "s14-m2",
+      "left_hi": "महर्षि पतञ्जलिः",
+      "left_en": "Patanjali",
+      "right_hi": "योगदर्शनम्",
+      "right_en": "Yoga Philosophy"
+    },
+    {
+      "id": "s14-m3",
+      "left_hi": "वराहमिहिरः",
+      "left_en": "Varahamihira",
+      "right_hi": "बृहत्संहिता (विविध विद्या ग्रन्थ)",
+      "right_en": "Brihatsamhita"
+    },
+    {
+      "id": "s14-m4",
+      "left_hi": "महर्षि पराशरः",
+      "left_en": "Parashara",
+      "right_hi": "कृषिविज्ञानम् (कृषि शास्त्र)",
+      "right_en": "Krishi-Vijnana (Agriculture)"
+    }
+  ]
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0006-4000-8000-000000000004', 'bseb-10-sil-san', 'bseb-10-san-ch14', 'शास्त्र परिभाषा 1', 'PRACTICE', 'SENTENCE_BUILDER', 'FOUNDATION', 'BSEB 2023',
+    'सही संस्कृत वाक्य बनाएँ: "भारतवर्ष में शास्त्रों की बड़ी परम्परा सुनी जाती है।"',
+    'Assemble the textbook opening: "In India, a grand tradition of Shastras is heard of."',
+    NULL, NULL,
+    '"भारतवर्षे" (सप्तमी) से आरम्भ कर "शास्त्राणां महती परम्परा श्रूयते" जोड़ें।', 'Order: "भारतवर्षे शास्त्राणां महती परम्परा श्रूयते".',
+    'पाठ का प्रथम वाक्य: "भारतवर्षे शास्त्राणां महती परम्परा श्रूयते"।', 'Opening line: "भारतवर्षे शास्त्राणां महती परम्परा श्रूयते".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "भारतवर्ष में शास्त्रों की महती (महान) परम्परा सुनी जाती है।",
+  "prompt_en": "Build the opening statement of Shastrakarah",
+  "grammar_formula": "सप्तमी (भारतवर्षे) + षष्ठी (शास्त्राणाम्) + विशेषण (महती) + परम्परा + श्रूयते",
+  "tokens": [
+    "भारतवर्षे",
+    "शास्त्राणां",
+    "महती",
+    "परम्परा",
+    "श्रूयते"
+  ],
+  "distractors": [
+    "अल्पका",
+    "लिखति"
+  ],
+  "correct_sentence": "भारतवर्षे शास्त्राणां महती परम्परा श्रूयते",
+  "pronunciation_hi": "भा-र-त-व-र्षे शा-स्त्रा-णां म-ह-ती प-र-म्प-रा श्रू-य-ते"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0006-4000-8000-000000000005', 'bseb-10-sil-san', 'bseb-10-san-ch14', 'वेदाङ्ग वाक्य 2', 'PRACTICE', 'SENTENCE_BUILDER', 'BOARD', NULL,
+    'सही वाक्य सजाएँ: "आर्यभट रचित आर्यभटीयम् ग्रन्थ प्रसिद्ध है।"',
+    'Arrange the Sanskrit line about Aryabhata: "Aryabhatiyam composed by Aryabhata is famous."',
+    NULL, NULL,
+    '"आर्यभटस्य" से आरम्भ कर "आर्यभटीयं नाम ग्रन्थः प्रसिद्धः अस्ति" जोड़ें।', 'Order: "आर्यभटस्य आर्यभटीयं नाम ग्रन्थः प्रसिद्धः अस्ति".',
+    'सही वाक्य: "आर्यभटस्य आर्यभटीयं नाम ग्रन्थः प्रसिद्धः अस्ति"।', 'Exact line: "आर्यभटस्य आर्यभटीयं नाम ग्रन्थः प्रसिद्धः अस्ति".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "आर्यभट का \"आर्यभटीयम्\" नामक ग्रन्थ प्रसिद्ध है।",
+  "prompt_en": "Build the Sanskrit sentence honoring Bihar’s mathematician Aryabhata",
+  "grammar_formula": "षष्ठी (आर्यभटस्य) + आर्यभटीयम् + नाम + ग्रन्थः + प्रसिद्धः + अस्ति",
+  "tokens": [
+    "आर्यभटस्य",
+    "आर्यभटीयं",
+    "नाम",
+    "ग्रन्थः",
+    "प्रसिद्धः",
+    "अस्ति"
+  ],
+  "distractors": [
+    "पाणिनिः",
+    "कपिलस्य"
+  ],
+  "correct_sentence": "आर्यभटस्य आर्यभटीयं नाम ग्रन्थः प्रसिद्धः अस्ति",
+  "pronunciation_hi": "आ-र्य-भ-ट-स्य आ-र्य-भ-टी-यं ना-म ग्र-न्थः प्र-सि-द्धः अ-स्ति"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0006-4000-8000-000000000006', 'bseb-10-sil-san', 'bseb-10-san-ch14', 'आचार्य-ग्रन्थ सत्यापन लैब', 'PRACTICE', 'SCENARIO_LAB', 'BOARD', 'BSEB 2024',
+    'निम्नलिखित में से वह विकल्प चुनें जहाँ सभी तीनों प्राचीन वैज्ञानिक/दार्शनिक और उनके ग्रन्थ 100% सही जुड़े हों:',
+    'Pick the ONLY option where all three ancient founders and their texts match 100% accurately:',
+    NULL, NULL,
+    'अष्टाध्यायी, बृहत्संहिता और कृषिविज्ञान के प्रवर्तक जाँचें।', 'Verify Panini, Varahamihira, and Parashara together.',
+    'पाणिनि = व्याकरण (अष्टाध्यायी), यास्क = निरुक्तम्, और वराहमिहिर = बृहत्संहिता — ये तीनों जोड़े 100% शुद्ध हैं।', 'Panini -> Vyakarana, Yaska -> Nirukta, and Varahamihira -> Brihatsamhita.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SCENARIO_LAB",
+  "variant": "PICTURE_GRAMMAR",
+  "scene_title_hi": "प्राचीन भारतीय शास्त्र सत्यापन जाँच (100% शुद्ध समूह चुनें)",
+  "scene_title_en": "Classical Texts Audit: Spot the Error-Free Trio",
+  "prompt_hi": "किस विकल्प में तीनों आचार्य व ग्रन्थ/शास्त्र बिल्कुल सही सुमेलित हैं?",
+  "prompt_en": "Select the completely accurate match of scholars and treatises:",
+  "scene_diagram": null,
+  "choices": [
+    {
+      "id": "c1",
+      "icon": "FileText",
+      "label_hi": "पाणिनि = छन्दःसूत्र, यास्क = योगदर्शन, कपिल = आयुर्वेद।",
+      "label_en": "Panini = Chhanda, Yaska = Yoga, Kapila = Ayurveda."
+    },
+    {
+      "id": "c2",
+      "icon": "Sparkles",
+      "label_hi": "पाणिनि = व्याकरण (अष्टाध्यायी), यास्क = निरुक्तम्, वराहमिहिर = बृहत्संहिता।",
+      "label_en": "Panini = Vyakarana, Yaska = Nirukta, Varahamihira = Brihatsamhita."
+    },
+    {
+      "id": "c3",
+      "icon": "PenTool",
+      "label_hi": "गौतम = सांख्यदर्शन, कणाद = न्यायदर्शन, पिङ्गल = कृषिविज्ञान।",
+      "label_en": "Gautama = Sankhya, Kanada = Nyaya, Pingala = Agriculture."
+    },
+    {
+      "id": "c4",
+      "icon": "Search",
+      "label_hi": "चरक = वेदान्त, पतञ्जलि = ज्योतिष, जैमिनि = शल्यक्रिया।",
+      "label_en": "Charaka = Vedanta, Patanjali = Jyotisha, Jaimini = Surgery."
+    }
+  ],
+  "correct_choice_id": "c2"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0006-4000-8000-000000000007', 'bseb-10-sil-san', 'bseb-10-san-ch14', 'वेदाङ्ग संख्या MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2023',
+    'वेदाङ्ग कितने हैं?',
+    'How many Vedangas are there in total?',
+    $json$[{"key":"A","text_hi":"चार","text_en":"Four"},{"key":"B","text_hi":"पाँच","text_en":"Five"},{"key":"C","text_hi":"छह (षड्)","text_en":"Six"},{"key":"D","text_hi":"आठ","text_en":"Eight"}]$json$::jsonb, 'C',
+    'शिक्षा, कल्प, व्याकरण, निरुक्त, छन्द, ज्योतिष — गिनें!', 'Shiksha, Kalpa, Vyakarana, Nirukta, Chhanda, Jyotisha.',
+    'वेदाङ्ग **छह (6)** हैं।', 'There are 6 Vedangas.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0006-4000-8000-000000000008', 'bseb-10-sil-san', 'bseb-10-san-ch14', 'सांख्य दर्शन MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2022',
+    'सांख्यदर्शन के प्रवर्तक आचार्य कौन हैं?',
+    'Who is the founder of Sankhya philosophy (Sankhya Darshana)?',
+    $json$[{"key":"A","text_hi":"महर्षि जैमिनि","text_en":"Maharshi Jaimini"},{"key":"B","text_hi":"महर्षि गौतम","text_en":"Maharshi Gautama"},{"key":"C","text_hi":"महर्षि कणाद","text_en":"Maharshi Kanada"},{"key":"D","text_hi":"महर्षि कपिल","text_en":"Maharshi Kapila"}]$json$::jsonb, 'D',
+    'ट्रिक याद करें: "सां-क"!', 'Recall the Kapila-Sankhya pair.',
+    'सांख्यदर्शन के प्रवर्तक आचार्य **कपिल** हैं।', 'Maharshi Kapila founded Sankhya Darshana.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0006-4000-8000-000000000009', 'bseb-10-sil-san', 'bseb-10-san-ch14', 'न्याय व योग MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2024',
+    'न्यायदर्शन के प्रवर्तक कौन हैं?',
+    'Who founded Nyaya philosophy (Nyaya Darshana)?',
+    $json$[{"key":"A","text_hi":"कणाद","text_en":"Kanada"},{"key":"B","text_hi":"गौतम","text_en":"Gautama"},{"key":"C","text_hi":"पतञ्जलि","text_en":"Patanjali"},{"key":"D","text_hi":"बादरायण","text_en":"Badarayana"}]$json$::jsonb, 'B',
+    'तर्क और न्याय के प्रसिद्ध महर्षि ("न्या-गौ")।', 'Also mentioned under Kalpa sutras.',
+    'न्यायदर्शन के प्रवर्तक महर्षि **गौतम** हैं।', 'Maharshi Gautama founded Nyaya Darshana.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0006-4000-8000-000000000010', 'bseb-10-sil-san', 'bseb-10-san-ch14', 'कृषिविज्ञान MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2021',
+    'कृषिविज्ञान (कृषि शास्त्र) किसके द्वारा रचा गया है?',
+    'Who composed the ancient treatise on Agricultural Science (Krishivijnana)?',
+    $json$[{"key":"A","text_hi":"चरक द्वारा","text_en":"Charaka"},{"key":"B","text_hi":"सुश्रुत द्वारा","text_en":"Sushruta"},{"key":"C","text_hi":"यास्क द्वारा","text_en":"Yaska"},{"key":"D","text_hi":"पराशर द्वारा","text_en":"Parashara"}]$json$::jsonb, 'D',
+    '"कृषिविज्ञानं च पराशरेण रचितम्"।', 'Recall "Parasharena rachitam".',
+    'प्राचीन कृषिविज्ञान के रचयिता महर्षि **पराशर** हैं।', 'Maharshi Parashara authored Krishivijnana.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0006-4000-8000-000000000011', 'bseb-10-sil-san', 'bseb-10-san-ch14', 'बृहत्संहिता MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2023',
+    '"बृहत्संहिता" किस प्रसिद्ध आचार्य का विशाल ग्रन्थ है जिसमें नाना विषयों का समावेश है?',
+    'Who authored the encyclopaedic work "Brihatsamhita"?',
+    $json$[{"key":"A","text_hi":"वराहमिहिर","text_en":"Varahamihira"},{"key":"B","text_hi":"आर्यभट","text_en":"Aryabhata"},{"key":"C","text_hi":"पिङ्गल","text_en":"Pingala"},{"key":"D","text_hi":"बौधायन","text_en":"Baudhayana"}]$json$::jsonb, 'A',
+    'वराहमिहिर रचित खगोल, वास्तु व नक्षत्र विज्ञान का विशाल ग्रन्थ।', 'Great classical astronomer who authored Brihatsamhita.',
+    '**वराहमिहिर** ने "बृहत्संहिता" की रचना की थी।', 'Varahamihira authored Brihatsamhita.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0006-4000-8000-000000000012', 'bseb-10-sil-san', 'bseb-10-san-ch14', 'वेदाङ्ग छन्द व निरुक्त MCQ', 'PRACTICE', 'MCQ', 'TOPPER', 'BSEB 2024',
+    'निरुक्त का कार्य क्या है और उसके रचयिता कौन हैं?',
+    'What is the function of Nirukta, and who wrote it?',
+    $json$[{"key":"A","text_hi":"उच्चारण शिक्षा — पाणिनि","text_en":"Pronunciation — Panini"},{"key":"B","text_hi":"कर्मकाण्ड — गौतम","text_en":"Ritual — Gautama"},{"key":"C","text_hi":"वेदार्थ-बोध (वेदों के शब्दों का अर्थ) — यास्क","text_en":"Explaining Vedic word-meanings — Yaska"},{"key":"D","text_hi":"ज्योतिष — लगध","text_en":"Astronomy — Lagadha"}]$json$::jsonb, 'C',
+    '"निरुक्तस्य कार्यं वेदार्थबोधः — तस्य रचयिता यास्कः"।', 'Match Vedartha-bodha with Yaska.',
+    'निरुक्त का मुख्य कार्य **वेदार्थ-बोध** (वेदमन्त्रों के कठिन पदों की व्युत्पत्ति व अर्थ) है और इसके रचयिता **यास्क** हैं।', 'Nirukta clarifies Vedic word meanings and was authored by Yaska.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0006-4000-8000-000000000013', 'bseb-10-sil-san', 'bseb-10-san-ch14', 'Exam Pool: नित्य वेद', 'EXAM_ONLY', 'MCQ', 'BOARD', 'BSEB 2022',
+    'शास्त्रकाराः पाठ के अनुसार नित्य (शाश्वत) क्या हैं, जबकि अन्य शास्त्र ऋषि-कृतक हैं?',
+    'What is declared eternal (Nitya) in Shastrakarah, unlike sage-authored treatises?',
+    $json$[{"key":"A","text_hi":"वेदाः (वेद)","text_en":"The Vedas (Vedah)"},{"key":"B","text_hi":"काव्यग्रन्थाः","text_en":"Poetry collections"},{"key":"C","text_hi":"नाटकाः","text_en":"Dramas"},{"key":"D","text_hi":"आधुनिक यन्त्राणि","text_en":"Modern machines"}]$json$::jsonb, 'A',
+    'शिक्षक का कथन: "वेदाः तावत् नित्याः सन्ति..."।', 'Vedas are Nitya (eternal); Shastras are Kritaka (authored).',
+    'पाठ के अनुसार **वेद नित्य (वेदाः नित्याः)** हैं और ऋषियों द्वारा रचित शास्त्र कृतक हैं।', 'The Vedas are eternal (Nitya).',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0006-4000-8000-000000000014', 'bseb-10-sil-san', 'bseb-10-san-ch14', 'Exam Pool: योग व वैशेषिक', 'EXAM_ONLY', 'MCQ', 'TOPPER', 'BSEB 2024',
+    'वैशेषिकदर्शन और मीमांसादर्शन के प्रवर्तक क्रमशः कौन हैं?',
+    'Who are the founders of Vaisheshika and Mimamsa Darshana respectively?',
+    $json$[{"key":"A","text_hi":"कपिल और गौतम","text_en":"Kapila and Gautama"},{"key":"B","text_hi":"कणाद और जैमिनि","text_en":"Kanada and Jaimini"},{"key":"C","text_hi":"पतञ्जलि और यास्क","text_en":"Patanjali and Yaska"},{"key":"D","text_hi":"बादरायण और पाणिनि","text_en":"Badarayana and Panini"}]$json$::jsonb, 'B',
+    'कण (परमाणु) → कणाद; मीमांसा → जैमिनि।', 'Vaisheshika -> Kanada; Mimamsa -> Jaimini.',
+    'वैशेषिकदर्शन के प्रवर्तक **कणाद** और मीमांसादर्शन के प्रवर्तक **जैमिनि** हैं।', 'Kanada founded Vaisheshika and Jaimini founded Mimamsa.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0006-4000-8000-000000000015', 'bseb-10-sil-san', 'bseb-10-san-ch14', 'लघु उत्तरीय (2 अंक)', 'PRACTICE', 'SHORT_2M', 'BOARD', 'BSEB 2024',
+    'शास्त्र किसे कहते हैं? भारतीय षड्दर्शन व उनके प्रवर्तकों के नाम लिखें।',
+    'Define Shastra and name the 6 Darshanas with their founding sages.',
+    NULL, NULL,
+    'कर्तव्य-अकर्तव्य बोध परिभाषा + सभी 6 दर्शन-ऋषि जोड़े लिखें।', 'Include definition + all 6 Darshana-Sage pairs.',
+    NULL, NULL,
+    'जो ज्ञान या अनुशासन मानव को **कर्तव्य (क्या करना चाहिए) और अकर्तव्य (क्या नहीं करना चाहिए)** का बोध कराता है, उसे **शास्त्र** कहते हैं।
+**षड्दर्शन व उनके प्रवर्तक:** (1) **सांख्य** — कपिल, (2) **योग** — पतञ्जलि, (3) **न्याय** — गौतम, (4) **वैशेषिक** — कणाद, (5) **मीमांसा** — जैमिनि, (6) **वेदान्त** — बादरायण।', '**Shastra** is knowledge that instructs humanity on duty (*kartavya*) and restraint (*akartavya*).
+**The 6 Darshanas & Founders:** (1) Sankhya — Kapila, (2) Yoga — Patanjali, (3) Nyaya — Gautama, (4) Vaisheshika — Kanada, (5) Mimamsa — Jaimini, (6) Vedanta — Badarayana.',
+    $json$[{"cue_hi":"परिभाषा: कर्तव्य-अकर्तव्य की शिक्षा","cue_en":"Guides duty vs non-duty"},{"cue_hi":"6 दर्शन व 6 ऋषि नाम","cue_en":"All 6 Darshanas & Sages"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1,"criterion_hi":"शास्त्र की सटीक परिभाषा लिखने पर","criterion_en":"Accurate definition of Shastra"},{"step_no":2,"marks":1,"criterion_hi":"षड्दर्शन के सभी 6 नाम व आचार्यों के नाम लिखने पर","criterion_en":"Names all 6 Darshanas & founders"}]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0006-4000-8000-000000000016', 'bseb-10-sil-san', 'bseb-10-san-ch14', 'दीर्घ / निबन्धात्मक (5 अंक)', 'PRACTICE', 'LONG_5M', 'TOPPER', 'BSEB 2023',
+    '"शास्त्रकाराः" पाठ के आधार पर वेदाङ्ग, षड्दर्शन तथा प्राचीन भारतीय विज्ञान-शास्त्रों का सविस्तार परिचय दें।',
+    'Provide a comprehensive overview of the Vedangas, Darshanas, and ancient Indian scientific treatises based on Shastrakarah.',
+    NULL, NULL,
+    'परिभाषा (नित्य-कृतक), 6 वेदाङ्ग + आचार्य, 6 दर्शन + ऋषि, और आयुर्वेद-खगोल-कृषि लिखें।', 'Organize neatly into Definition, 6 Vedangas, 6 Darshanas, and Scientific Sciences.',
+    NULL, NULL,
+    '**"शास्त्रकाराः"** पाठ में शिक्षक-छात्र संवाद द्वारा भारत की प्राचीन ज्ञान-विज्ञान परम्परा का वर्णन है:
+
+1. **शास्त्र का अर्थ:** शास्त्र मानव को कर्तव्य-अकर्तव्य की शिक्षा देते हैं। वेद नित्य हैं, जबकि ऋषि-रचित शास्त्र कृतक हैं।
+2. **छह वेदाङ्ग:** (1) शिक्षा (पाणिनि — उच्चारण), (2) कल्प (बौधायन, गौतम आदि — कर्मकाण्ड), (3) व्याकरण (पाणिनि *अष्टाध्यायी*), (4) निरुक्त (यास्क — वेदार्थ), (5) छन्द (पिङ्गल), (6) ज्योतिष (लगध)।
+3. **षड्दर्शन (6 दर्शन):** सांख्य (कपिल), योग (पतञ्जलि), न्याय (गौतम), वैशेषिक (कणाद), मीमांसा (जैमिनि) एवं वेदान्त (बादरायण)।
+4. **विज्ञान, चिकित्सा व कृषि:** आयुर्वेद में **चरकसंहिता** (चरक) व **सुश्रुतसंहिता** (सुश्रुत), खगोल-गणित में **आर्यभटीयम्** (आर्यभट) व **बृहत्संहिता** (वराहमिहिर) तथा कृषिविज्ञान में **महर्षि पराशर** के ग्रन्थ विश्वप्रसिद्ध हैं।', '**"Shastrakarah"** surveys India’s rich scientific and philosophical heritage:
+
+1. **Definition:** Shastras teach right duty and restraint; Vedas are eternal (*nitya*) while Shastras are sage-authored (*kritaka*).
+2. **Six Vedangas:** Shiksha (Panini), Kalpa (Baudhayana/Gautama), Vyakarana (Panini’s *Ashtadhyayi*), Nirukta (Yaska), Chhanda (Pingala), Jyotisha (Lagadha).
+3. **Six Darshanas:** Sankhya (Kapila), Yoga (Patanjali), Nyaya (Gautama), Vaisheshika (Kanada), Mimamsa (Jaimini), Vedanta (Badarayana).
+4. **Applied Sciences:** Ayurveda (*Charaka & Sushruta Samhitas*), Astronomy & Mathematics (*Aryabhatiyam* by Aryabhata, *Brihatsamhita* by Varahamihira), and Agriculture (*Parashara*).',
+    $json$[{"cue_hi":"शास्त्र परिभाषा (नित्य वेद / कृतक शास्त्र)","cue_en":"Nitya vs Kritaka"},{"cue_hi":"6 वेदाङ्ग व प्रणेता","cue_en":"6 Vedangas & scholars"},{"cue_hi":"6 दर्शन व महर्षि","cue_en":"6 Darshanas & founders"},{"cue_hi":"चरक, सुश्रुत, आर्यभट, वराहमिहिर, पराशर","cue_en":"Ancient scientists"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1,"criterion_hi":"शास्त्र परिभाषा व नित्य-कृतक भेद","criterion_en":"Definition & Nitya/Kritaka distinction"},{"step_no":2,"marks":1.5,"criterion_hi":"सभी 6 वेदाङ्ग व प्रमुख आचार्य","criterion_en":"6 Vedangas & authors"},{"step_no":3,"marks":1.5,"criterion_hi":"षड्दर्शन व उनके छह महर्षि","criterion_en":"6 Darshanas & sages"},{"step_no":4,"marks":1,"criterion_hi":"आयुर्वेद, खगोल, गणित व कृषि विज्ञान का वर्णन","criterion_en":"Medicine, astronomy & agriculture"}]$json$::jsonb,
+    NULL,
+    true
+  )
+ON CONFLICT (id) DO UPDATE SET
+  subject_id          = EXCLUDED.subject_id,
+  chapter_id          = EXCLUDED.chapter_id,
+  topic_tag           = EXCLUDED.topic_tag,
+  bank_pool           = EXCLUDED.bank_pool,
+  question_type       = EXCLUDED.question_type,
+  difficulty_tier     = EXCLUDED.difficulty_tier,
+  exam_year_tag       = EXCLUDED.exam_year_tag,
+  q_hi                = EXCLUDED.q_hi,
+  q_en                = EXCLUDED.q_en,
+  options_json        = EXCLUDED.options_json,
+  correct_option      = EXCLUDED.correct_option,
+  clue_hi             = EXCLUDED.clue_hi,
+  clue_en             = EXCLUDED.clue_en,
+  explanation_hi      = EXCLUDED.explanation_hi,
+  explanation_en      = EXCLUDED.explanation_en,
+  model_answer_hi     = EXCLUDED.model_answer_hi,
+  model_answer_en     = EXCLUDED.model_answer_en,
+  memory_cues_json    = EXCLUDED.memory_cues_json,
+  marking_scheme_json = EXCLUDED.marking_scheme_json,
+  visual_asset_json   = EXCLUDED.visual_asset_json,
+  is_published        = EXCLUDED.is_published;
+
+-- #############################################################################
+-- CHAPTER 15: BSEB-10-SAN-CH15 — Sanskrit Grammar Mastery: Sandhi, Samasa, Karaka, Upasarga & Pratyaya (25+ Marks)
+-- #############################################################################
+
+INSERT INTO public.chapter_notes (
+  chapter_id, mindmap_json, sections_json, board_capsule_json, quality_checks_json, status, version
+) VALUES (
+  'bseb-10-san-ch15',
+  $json${
+  "title_hi": "30-सेकंड माइंडमैप: संस्कृत व्याकरण मास्टरी (25+ अंक)",
+  "title_en": "30-Second Mindmap: High-Yield Sanskrit Vyakarana",
+  "read_time_seconds": 30,
+  "central_node": {
+    "id": "san15-root",
+    "label_hi": "संस्कृत व्याकरण (25+ अंक)",
+    "label_en": "Sanskrit Vyakarana Mastery",
+    "subtitle_hi": "संधि · समास · कारक-विभक्ति · उपसर्ग · प्रत्यय",
+    "subtitle_en": "5 High-Yield Pillars for BSEB Section A"
+  },
+  "branches": [
+    {
+      "id": "san15-b1",
+      "label_hi": "1. संधि (3 प्रमुख भेद)",
+      "label_en": "1. Sandhi (3 Types)",
+      "color": "#1E3A8A",
+      "children": [
+        {
+          "id": "san15-b1a",
+          "label_hi": "स्वर संधि: दीर्घ (अ+अ=आ), गुण (अ+इ=ए, उ=ओ), वृद्धि (अ+ए=ऐ, ओ=औ), यण् (इ->य्, उ->व्), अयादि (ने+अन=नयन)",
+          "label_en": "Svara: Dirgha, Guna, Vriddhi, Yan, Ayadi"
+        },
+        {
+          "id": "san15-b1b",
+          "label_hi": "व्यंजन (जश्त्व क्->ग्, त्->द्: वागीशः, दिगम्बरः) व विसर्ग (नमः+ते=नमस्ते, निः+रोगः=नीरोगः)",
+          "label_en": "Vyanjana (Jashtva: Vagishah) & Visarga (Namaste, Nirogah)"
+        }
+      ]
+    },
+    {
+      "id": "san15-b2",
+      "label_hi": "2. समास (प्रमुख भेद व पहचान)",
+      "label_en": "2. Samasa (Compounds)",
+      "color": "#059669",
+      "children": [
+        {
+          "id": "san15-b2a",
+          "label_hi": "अव्ययीभाव (उपगङ्गम्, यथाशक्ति), द्विगु (पञ्चवटी, त्रिभुवनम्), द्वन्द्व (रामलक्ष्मणौ, मातापितरौ)",
+          "label_en": "Avyayibhava (Yathashakti), Dvigu (Numbers), Dvandva (Both)"
+        },
+        {
+          "id": "san15-b2b",
+          "label_hi": "तत्पुरुष (राजपुरुषः), कर्मधारय (नीलकमलम्), बहुव्रीहि (पीताम्बरः, दशाननः), नञ् (अधर्मः, अनाहूतः)",
+          "label_en": "Tatpurusha, Karmadharaya, Bahuvrihi (3rd meaning), Nan (Negative)"
+        }
+      ]
+    },
+    {
+      "id": "san15-b3",
+      "label_hi": "3. कारक व उपपद विभक्ति सूत्र",
+      "label_en": "3. Karaka & Upapada Sutras",
+      "color": "#D97706",
+      "children": [
+        {
+          "id": "san15-b3a",
+          "label_hi": "सहार्थे तृतीया (रामेण सह), येनाङ्गविकारः तृतीया (पृष्ठेन कुब्जः), इत्थम्भूतलक्षणे (जटाभिः तापसः)",
+          "label_en": "Tritiya: Saha, body-defect, distinguishing mark"
+        },
+        {
+          "id": "san15-b3b",
+          "label_hi": "रुच्यर्थानां चतुर्थी (मोदकं रोचते), नमः योगे चतुर्थी, भीत्रार्थानां पञ्चमी (व्याघ्रात् बिभेति), अभितः/परितः द्वितीया",
+          "label_en": "Chaturthi: Ruch/Namah; Panchami: Fear; Dvitiya: Abhitah/Paritah"
+        }
+      ]
+    },
+    {
+      "id": "san15-b4",
+      "label_hi": "4. उपसर्ग (22) व प्रत्यय (कृत्-तद्धित-स्त्री)",
+      "label_en": "4. 22 Upasargas & Key Pratyayas",
+      "color": "#7C3AED",
+      "children": [
+        {
+          "id": "san15-b4a",
+          "label_hi": "प्र, परा, अप, सम्, अनु... कुल 22 उपसर्ग (आरम्भ में जुड़कर अर्थ बदलते हैं)",
+          "label_en": "22 prefixes (Pra, Para, Apa, Sam, Anu...) before verbs/nouns"
+        },
+        {
+          "id": "san15-b4b",
+          "label_hi": "कृत्: क्त्वा (पठित्वा), ल्यप् (विहाय), तुमुन् (पठितुम्), क्त, शतृ | तद्धित: ठक्, त्व, तल् | स्त्री: टाप्, ङीप्",
+          "label_en": "Krit (-tva, -ya, -tum), Taddhita (-ika, -tva, -ta), Stri (Tap, Ngip)"
+        }
+      ]
+    }
+  ]
+}$json$::jsonb,
+  $json$[
+  {
+    "id": "san15-sec1",
+    "order": 1,
+    "heading_hi": "1. संधि के अचूक सूत्र (स्वर, व्यंजन एवं विसर्ग संधि — 8 से 10 MCQ)",
+    "heading_en": "1. Sandhi Mastery (Svara, Vyanjana & Visarga Rules)",
+    "analogy_hi": "बिहार बोर्ड में संधि रटने से नहीं, **बीच के जोड़ (संधि-बिन्दु)** को पहचानने से हल होती है! जैसे: बीच में **\"आ / ई / ऊ\"** दिखे तो **दीर्घ संधि**, ऊपर **एक मात्रा (ए / ओ)** दिखे तो **गुण संधि**, **दो मात्राएँ (ऐ / औ)** दिखें तो **वृद्धि संधि**, **य् / व्** से पहले आधा अक्षर हो तो **यण् संधि**!",
+    "analogy_en": "Spot the middle vowel/consonant pattern in 2 seconds: long vowel -> **Dirgha**, single e/o -> **Guna**, double ai/au -> **Vriddhi**, half consonant before y/v -> **Yan**!",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "BSEB कक्षा 10 संस्कृत संधि मास्टर तालिका (सूत्र व बोर्ड उदाहरण)",
+      "title_en": "BSEB Class 10 Sandhi Master Reference Table",
+      "headers_hi": [
+        "संधि का नाम",
+        "सूत्र व पहचान ट्रिक",
+        "प्रमुख बोर्ड उदाहरण"
+      ],
+      "headers_en": [
+        "Sandhi Type",
+        "Rule & Quick Trick",
+        "Top Board Examples"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "दीर्घ स्वर संधि",
+            "अकः सवर्णे दीर्घः (आ, ई, ऊ, ऋ)",
+            "विद्या + आलयः = विद्यालयः · मुनि + इन्द्रः = मुनीन्द्रः · भानु + उदयः = भानूदयः"
+          ],
+          "cells_en": [
+            "Dirgha",
+            "Similar vowels lengthen",
+            "Vidyalaya, Munindra, Bhanudaya"
+          ]
+        },
+        {
+          "cells_hi": [
+            "गुण स्वर संधि",
+            "आद्गुणः (अ/आ + इ=ए, उ=ओ, ऋ=अर्)",
+            "देव + इन्द्रः = देवेन्द्रः · सूर्य + उदयः = सूर्योदयः · महा + ऋषिः = महर्षिः"
+          ],
+          "cells_en": [
+            "Guna",
+            "a + i->e, a + u->o, a + ri->ar",
+            "Devendra, Suryodaya, Maharshi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "वृद्धि स्वर संधि",
+            "वृद्धिरेचि (अ/आ + ए/ऐ=ऐ, ओ/औ=औ)",
+            "तथा + एव = तथैव · एक + एकम् = एकैकम् · जल + ओघः = जलौघः"
+          ],
+          "cells_en": [
+            "Vriddhi",
+            "a + e->ai, a + o->au",
+            "Tathaiva, Ekaikam, Jalaughah"
+          ]
+        },
+        {
+          "cells_hi": [
+            "यण् व अयादि",
+            "इ->य्, उ->व्, ऋ->र् | ए->अय्, ऐ->आय्, ओ->अव्",
+            "इति + आदि = इत्यादि · प्रति + एकम् = प्रत्येकम् · ने + अनम् = नयनम् · पौ + अकः = पावकः"
+          ],
+          "cells_en": [
+            "Yan & Ayadi",
+            "i->y, u->v | e->ay, o->av",
+            "Ityadi, Pratyekam, Nayanam, Pavakah"
+          ]
+        },
+        {
+          "cells_hi": [
+            "व्यंजन (जश्त्व/श्चुत्व)",
+            "प्रथम वर्ण (क,च,ट,त,प) -> तृतीय (ग,ज,ड,द,ब)",
+            "वाक् + ईशः = वागीशः · जगत् + ईशः = जगदीशः · तत् + लीनः = तल्लीनः"
+          ],
+          "cells_en": [
+            "Vyanjana",
+            "1st -> 3rd consonant voicing",
+            "Vagishah, Jagadishah, Tallinah"
+          ]
+        },
+        {
+          "cells_hi": [
+            "विसर्ग संधि",
+            "ः -> ओ, र्, स्/श्/ष्, या लोप (दीर्घ)",
+            "मनः + रथः = मनोरथः · निः + धनः = निर्धनः · नमः + ते = नमस्ते · निः + रोगः = नीरोगः"
+          ],
+          "cells_en": [
+            "Visarga",
+            "ः -> o, r, s, or drop",
+            "Manorathah, Nirdhanah, Namaste, Nirogah"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### संधि के 3 सबसे प्रसिद्ध अपवाद / कठिन बोर्ड प्रश्न\n1. **पौ + अकः = पावकः**, जबकि **पो + अनः = पवनः** (*अयादि संधि*)!\n2. **निः + रोगः = नीरोगः** (विसर्ग का लोप होकर पूर्व का ह्रस्व \"नि\" दीर्घ \"नी\" हो जाता है!)\n3. **मनः + रथः = मनोरथः**, जबकि **दुः + जनः = दुर्जनः** (यहाँ **मनः** के \"अः\" के बाद र/ह् आदि हश् वर्ण से **ओ** होता है, जबकि अ/आ के अतिरिक्त स्वर से **र्** होता है)!",
+    "concept_md_en": "### Top 3 Board Traps in Sandhi\n- *Pau + akah* = **Pavakah** (Ayadi) vs *Po + anah* = **Pavanah**.\n- *Nih + rogah* = **Nirogah** (Visarga drops, *i* lengthens to *i*!).\n- *Manah + rathah* = **Manorathah** vs *Duh + janah* = **Durjanah**.",
+    "exam_tip_hi": "**इत्यादि** (इति + आदि — यण् संधि), **वागीशः** (वाक् + ईशः — व्यंजन), और **मनोरथः** (मनः + रथः — विसर्ग) लगभग हर वर्ष आते हैं!",
+    "exam_tip_en": "Triple board hit: **Ityadi** (Yan), **Vagishah** (Jashtva), **Manorathah** (Visarga).",
+    "glossary_terms": [
+      {
+        "term_hi": "जश्त्व संधि (वागीशः)",
+        "term_en": "Jashtva Sandhi",
+        "pronunciation_hi": "वाक् + ईशः",
+        "definition_hi": "प्रथम वर्ण (क्, च्, ट्, त्, प्) का अपने ही वर्ग के तीसरे वर्ण (ग्, ज्, ड्, द्, ब्) में बदलना।",
+        "definition_en": "Voicing of unvoiced stop (1st -> 3rd consonant of same varga)."
+      },
+      {
+        "term_hi": "अयादि संधि (नयनम् / पावकः)",
+        "term_en": "Ayadi Sandhi",
+        "pronunciation_hi": "ने + अनम्",
+        "definition_hi": "ए→अय्, ऐ→आय्, ओ→अव्, औ→आव् में परिवर्तन।",
+        "definition_en": "Vowel-glide substitution: e->ay, ai->ay, o->av, au->av."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "\"इत्यादि\" और \"वागीशः\" का संधि-विच्छेद व संधि-नाम बताइए।",
+      "q_en": "Split and name the Sandhi in \"Ityadi\" and \"Vagishah\".",
+      "answer_hi": "इत्यादि = **इति + आदि** (**यण्** स्वर संधि); वागीशः = **वाक् + ईशः** (**व्यंजन/जश्त्व** संधि)।",
+      "answer_en": "Ityadi = **Iti + adi (Yan)**; Vagishah = **Vak + ishah (Jashtva consonant)**."
+    }
+  },
+  {
+    "id": "san15-sec2",
+    "order": 2,
+    "heading_hi": "2. सभी 7 समासों की अचूक पहचान एवं विग्रह (6 से 8 MCQ)",
+    "heading_en": "2. All 7 Sanskrit Samasas (Compounds) with Exact Vigraha",
+    "analogy_hi": "समास पहचानने का सबसे सरल सूत्र याद करें — पहला पद देखे बगैर कभी तुक्का न लगाएँ:\n- पहला पद **उपसर्ग/अव्यय** (उप, प्रति, यथा, अनु) = **अव्ययीभाव**\n- पहला पद **संख्या** (त्रि, पञ्च, चतुर्, सप्त) = **द्विगु**\n- पहला पद **अ / अन् (नकार)** = **नञ्**\n- दोनों पद **प्रधान (च से विग्रह)** = **द्वन्द्व**\n- **तीसरा ही विशेष अर्थ** (जैसे दशानन = रावण) = **बहुव्रीहि**!",
+    "analogy_en": "Identify any Samasa in seconds using the 5 structural checks: Prefix/Indeclinable -> **Avyayibhava**, Number -> **Dvigu**, Negative a-/an- -> **Nan**, Both equal (`cha`) -> **Dvandva**, External 3rd meaning -> **Bahuvrihi**!",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "संस्कृत के सातों समास — पहचान, विग्रह एवं बोर्ड उदाहरण",
+      "title_en": "All 7 Sanskrit Samasas for BSEB Matric",
+      "headers_hi": [
+        "समास का नाम",
+        "प्रमुख पहचान लक्षण",
+        "प्रसिद्ध बोर्ड उदाहरण व विग्रह"
+      ],
+      "headers_en": [
+        "Samasa Name",
+        "Key Marker",
+        "Board Examples & Vigraha"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "1. अव्ययीभाव समास",
+            "प्रथम पद अव्यय/उपसर्ग (यथा, उप, प्रति, अनु); नपुंसकलिंग एकवचन",
+            "यथाशक्ति (शक्तिम् अनतिक्रम्य) · उपगङ्गम् (गङ्गायाः समीपम्) · प्रतिदिनम्"
+          ],
+          "cells_en": [
+            "Avyayibhava",
+            "1st word indeclinable/prefix",
+            "Yathashakti, Upagangam, Pratidinam"
+          ]
+        },
+        {
+          "cells_hi": [
+            "2. तत्पुरुष समास",
+            "द्वितीय पद प्रधान; विग्रह में विभक्ति-चिह्न (को, से, के लिए, का)",
+            "राजपुरुषः (राज्ञः पुरुषः) · विद्याहीनः (विद्यया हीनः) · देवालयः (देवाय आलयः)"
+          ],
+          "cells_en": [
+            "Tatpurusha",
+            "2nd word dominant; case drops",
+            "Rajapurushah, Vidyahinah, Devalayah"
+          ]
+        },
+        {
+          "cells_hi": [
+            "3. कर्मधारय समास",
+            "विशेषण-विशेष्य या उपमान-उपमेय संबंध (कैसा है?)",
+            "नीलकमलम् (नीलं च तत् कमलम्) · महात्मा (महान् च असौ आत्मा) · घनश्यामः"
+          ],
+          "cells_en": [
+            "Karmadharaya",
+            "Adjective-Noun / Simile",
+            "Nilakamalam, Mahatma, Ghanashyamah"
+          ]
+        },
+        {
+          "cells_hi": [
+            "4. द्विगु समास",
+            "प्रथम पद संख्यावाची (समूह अर्थ — समाहार)",
+            "त्रिभुवनम् (त्रयाणां भुवनानां समाहारः) · पञ्चवटी · सप्तपदी · चतुर्वेदः"
+          ],
+          "cells_en": [
+            "Dvigu",
+            "1st word is a number (group)",
+            "Tribhuvanam, Panchavati, Saptapadi"
+          ]
+        },
+        {
+          "cells_hi": [
+            "5. द्वन्द्व समास",
+            "दोनों पद प्रधान; विग्रह में \"च\" (और)",
+            "रामलक्ष्मणौ (रामश्च लक्ष्मणश्च) · मातापितरौ · सुखदुःखम् · अहर्निशम्"
+          ],
+          "cells_en": [
+            "Dvandva",
+            "Both equal (joined by \"cha\")",
+            "Ramalakshmanau, Matapitarau"
+          ]
+        },
+        {
+          "cells_hi": [
+            "6. बहुव्रीहि समास",
+            "दोनों पद छोड़कर तीसरा (अन्य) अर्थ प्रधान (यस्य सः)",
+            "पीताम्बरः (पीतम् अम्बरं यस्य सः — विष्णुः) · दशाननः (रावणः) · वीणापाणिः (सरस्वती)"
+          ],
+          "cells_en": [
+            "Bahuvrihi",
+            "Points to a 3rd entity",
+            "Pitambarah (Vishnu), Dashananah (Ravana)"
+          ]
+        },
+        {
+          "cells_hi": [
+            "7. नञ् समास",
+            "आरम्भ में अ / अन् (\"न\" — निषेध अर्थ में)",
+            "अधर्मः (न धर्मः) · अनाहूतः (न आहूतः) · असत्यम् (न सत्यम्) · अनर्थः (न अर्थः)"
+          ],
+          "cells_en": [
+            "Nan",
+            "Starts with negative a-/an-",
+            "Adharmah, Anahutah, Anarthah"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### बहुव्रीहि बनाम कर्मधारय का सूक्ष्म अंतर (Topper Tip)\n- **पीताम्बरम्** (*पीतम् च तत् अम्बरम्* = पीला कपड़ा) → **कर्मधारय**, जबकि **पीताम्बरः** (*पीतम् अम्बरं यस्य सः* = पीले वस्त्र वाले श्रीकृष्ण/विष्णु) → **बहुव्रीहि**!\n- इसी तरह **दशाननः** में संख्या \"दश\" होने पर भी चूँकि यह **रावण** के लिए रूढ़ है, इसलिए यह द्विगु नहीं बल्कि **बहुव्रीहि समास** है!",
+    "concept_md_en": "### Topper Distinction\n- **Dashananah** begins with number *10*, yet refers specifically to **Ravana** (*ten heads whose*) — making it **Bahuvrihi**, NOT Dvigu!\n- **Pitambaram** (yellow cloth) = Karmadharaya; **Pitambarah** (one clad in yellow, Vishnu) = Bahuvrihi.",
+    "exam_tip_hi": "बार-बार आने वाले 4 बोर्ड शब्द: **यथाशक्ति** (अव्ययीभाव), **त्रिभुवनम् / पञ्चवटी** (द्विगु), **रामलक्ष्मणौ / मातापितरौ** (द्वन्द्व), **अधर्मः / अनाहूतः** (नञ्)!",
+    "exam_tip_en": "Classic 4: *Yathashakti* (Avyayibhava), *Panchavati* (Dvigu), *Matapitarau* (Dvandva), *Anahutah* (Nan).",
+    "glossary_terms": [
+      {
+        "term_hi": "समस्तपदम् / विग्रहः",
+        "term_en": "Samastapadam / Vigrahah",
+        "pronunciation_hi": "स-म-स्त-प-दम्",
+        "definition_hi": "संधि-समास से बना संक्षिप्त शब्द (समस्तपद) और उसका विस्तृत रूप (विग्रह)।",
+        "definition_en": "Compound word vs its expanded analytical phrase."
+      },
+      {
+        "term_hi": "समाहारः (स-मा-हा-रः)",
+        "term_en": "Samaharah",
+        "pronunciation_hi": "समाहारः",
+        "definition_hi": "समूह (द्विगु व समाहार द्वन्द्व समास में प्रयुक्त)।",
+        "definition_en": "Aggregate / collection (used in Dvigu vigraha)."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "\"उपगङ्गम्\", \"अनाहूतः\" और \"वीणापाणिः\" में क्रमशः कौन-कौन से समास हैं?",
+      "q_en": "Identify the Samasas in \"Upagangam\", \"Anahutah\", and \"Vinapanih\".",
+      "answer_hi": "उपगङ्गम् = **अव्ययीभाव** · अनाहूतः = **नञ्** · वीणापाणिः (सरस्वती) = **बहुव्रीहि**।",
+      "answer_en": "Upagangam = **Avyayibhava** · Anahutah = **Nan** · Vinapanih = **Bahuvrihi**."
+    }
+  },
+  {
+    "id": "san15-sec3",
+    "order": 3,
+    "heading_hi": "3. प्रमुख कारक एवं उपपद विभक्ति सूत्र (8 से 10 पक्के बोर्ड प्रश्न)",
+    "heading_en": "3. High-Yield Karaka & Upapada Vibhakti Sutras",
+    "analogy_hi": "हिंदी में तो केवल कारक-चिह्न (ने, को, से, के लिए) देखकर विभक्ति लग जाती है, पर संस्कृत में कुछ खास **शब्दों (उपपदों)** के साथ निश्चित विभक्तियाँ लगती हैं! जैसे **\"नमः\"** देखते ही आँख बंद करके **चतुर्थी (गणेशाय नमः, शिवाय नमः)** और **\"सह\"** देखते ही **तृतीया (रामेण सह सीता)** लगाइए — यह पूरे 8–10 अंक मुफ्त दिलाते हैं!",
+    "analogy_en": "In Sanskrit, certain special verbs and indeclinables override general rules (*Upapada Vibhakti*)! Spotting *Namah* locks **4th (Chaturthi)**, *Saha* locks **3rd (Tritiya)**, and *Bhi* (fear) locks **5th (Panchami)**!",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "बिहार बोर्ड के 8 सबसे महत्वपूर्ण कारक-विभक्ति सूत्र (100% गारंटीड)",
+      "title_en": "8 Guaranteed BSEB Karaka & Upapada Vibhakti Sutras",
+      "headers_hi": [
+        "पाणिनीय सूत्र",
+        "लगने वाली विभक्ति",
+        "प्रसिद्ध बोर्ड उदाहरण"
+      ],
+      "headers_en": [
+        "Sutra Name",
+        "Required Case",
+        "Board Exam Example"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "अभितः, परितः, सर्वतः, उभयतः",
+            "द्वितीया विभक्ति (2nd)",
+            "ग्रामम् अभितः/परितः वृक्षाः सन्ति (गाँव के चारों ओर पेड़ हैं)।"
+          ],
+          "cells_en": [
+            "Abhitah/Paritah",
+            "Dvitiya (Accusative)",
+            "Gramam paritah vrikshah santi."
+          ]
+        },
+        {
+          "cells_hi": [
+            "सहार्थे तृतीया (सहयुक्तेऽप्रधाने)",
+            "तृतीया विभक्ति (3rd)",
+            "रामेण सह सीता वनं गच्छति (राम के साथ सीता जाती है)।"
+          ],
+          "cells_en": [
+            "Saharthe Tritiya",
+            "Tritiya (Instrumental)",
+            "Ramena saha Sita gachchhati."
+          ]
+        },
+        {
+          "cells_hi": [
+            "येनाङ्गविकारः (अंग में दोष)",
+            "तृतीया विभक्ति (3rd)",
+            "सः नेत्रेण काणः / पादेन खञ्जः / पृष्ठेन कुब्जः अस्ति।"
+          ],
+          "cells_en": [
+            "Yenanga-vikarah",
+            "Tritiya (Instrumental)",
+            "Netrena kanah / Padena khanjah."
+          ]
+        },
+        {
+          "cells_hi": [
+            "इत्थम्भूतलक्षणे (चिह्न/पहचान)",
+            "तृतीया विभक्ति (3rd)",
+            "सः जटाभिः तापसः प्रतीयते (जटाओं से तपस्वी लगता है)।"
+          ],
+          "cells_en": [
+            "Itthambhuta-lakshane",
+            "Tritiya (Instrumental)",
+            "Jatabhih tapasah pratiyate."
+          ]
+        },
+        {
+          "cells_hi": [
+            "रुच्यर्थानां प्रीयमाणः (अच्छा लगना)",
+            "चतुर्थी विभक्ति (4th)",
+            "बालकाय मोदकं रोचते (लड़के को लड्डू अच्छा लगता है)।"
+          ],
+          "cells_en": [
+            "Ruchyartha",
+            "Chaturthi (Dative)",
+            "Balakaya modakam rochate."
+          ]
+        },
+        {
+          "cells_hi": [
+            "नमः स्वस्ति स्वाहा अलं वषट्",
+            "चतुर्थी विभक्ति (4th)",
+            "श्रीगणेशाय नमः · गुरवे नमः · तस्मै नमः।"
+          ],
+          "cells_en": [
+            "Namah/Svasti",
+            "Chaturthi (Dative)",
+            "Shri Ganeshaya namah / Gurave namah."
+          ]
+        },
+        {
+          "cells_hi": [
+            "भीत्रार्थानां भयहेतुः (डरना/बचाना)",
+            "पञ्चमी विभक्ति (5th)",
+            "बालकः सिंहात् / चौरात् / सर्पात् बिभेति (डरता है)।"
+          ],
+          "cells_en": [
+            "Bhitrarthanam",
+            "Panchami (Ablative)",
+            "Balakah simhat bibheti."
+          ]
+        },
+        {
+          "cells_hi": [
+            "यतश्च निर्धारणम् (समूह में श्रेष्ठ)",
+            "षष्ठी या सप्तमी (6th / 7th)",
+            "कवीनां / कविषु कालिदासः श्रेष्ठः (कवियों में कालिदास श्रेष्ठ हैं)।"
+          ],
+          "cells_en": [
+            "Nirdharana",
+            "Shashthi or Saptami",
+            "Kavishu / Kavinam Kalidasah shreshthah."
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### दो अन्य सुपर-हिट विभक्ति सूत्र\n- **दानाय चतुर्थी (*कर्मणा यमभिप्रैति स सम्प्रदानम्*):** जिसे कुछ दान दिया जाए उसमें चतुर्थी — जैसे **नृपः विप्राय गां ददाति** (राजा ब्राह्मण को गाय देता है) या **दरिद्रेभ्यः धनं देहि**!\n- **भुवः प्रभवः (उत्पत्ति स्थान):** जहाँ से कोई वस्तु या नदी निकले, उसमें पञ्चमी — जैसे **हिमालयात् गङ्गा प्रभवति** (हिमालय से गंगा निकलती है)!",
+    "concept_md_en": "### Two Extra High-Frequency Formulas\n- **Dative of Charity (*Danarthe Chaturthi*):** *Vipraya gam dadati* (gives to the Brahmin).\n- **Ablative of Source (*Bhuvah Prabhavah*):** *Himalayat Ganga prabhavati* (Ganga originates from the Himalayas).",
+    "exam_tip_hi": "देखते ही उत्तर मारें: **रुच् (रोचते) / नमः / दान** = **चतुर्थी**; **भी (बिभेति) / प्रभवति** = **पञ्चमी**; **सह / अङ्गविकार (काणः, खञ्जः)** = **तृतीया**!",
+    "exam_tip_en": "Instant key: **Rochate/Namah/Danam -> 4th** | **Bibheti/Prabhavati -> 5th** | **Saha/Khanjah -> 3rd**!",
+    "glossary_terms": [
+      {
+        "term_hi": "येनाङ्गविकारः",
+        "term_en": "Yenanga-vikarah",
+        "pronunciation_hi": "येनाङ्गविकारः",
+        "definition_hi": "शरीर के जिस अंग में विकार (लँगड़ा, काना, कूबड़) हो, उसमें तृतीया विभक्ति लगती है।",
+        "definition_en": "Sutra assigning Instrumental case to a defective body part."
+      },
+      {
+        "term_hi": "निर्धारणम्",
+        "term_en": "Nirdharanam",
+        "pronunciation_hi": "निर्धारणम्",
+        "definition_hi": "समूह में से एक को श्रेष्ठ बताना (षष्ठी वा सप्तमी विभक्ति)।",
+        "definition_en": "Selecting one superior member from a group (Genitive/Locative)."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "\"बालकाय मोदकं रोचते\" और \"सिंहात् बिभेति\" किन-किन सूत्रों के उदाहरण हैं?",
+      "q_en": "Which grammatical Sutras explain \"Balakaya modakam rochate\" and \"Simhat bibheti\"?",
+      "answer_hi": "मोदकं रोचते = **रुच्यर्थानां प्रीयमाणः (चतुर्थी)**; सिंहात् बिभेति = **भीत्रार्थानां भयहेतुः (पञ्चमी)**।",
+      "answer_en": "Modakam rochate = **Ruchyarthanam priyamanah (4th)**; Simhat bibheti = **Bhitrarthanam bhayahetuh (5th)**."
+    }
+  },
+  {
+    "id": "san15-sec4",
+    "order": 4,
+    "heading_hi": "4. सभी 22 उपसर्ग और प्रमुख कृत्, तद्धित एवं स्त्री प्रत्यय (6 से 8 MCQ)",
+    "heading_en": "4. All 22 Upasargas & Essential Krit, Taddhita, Stri Pratyayas",
+    "analogy_hi": "उपसर्ग शब्द के **आगे** (जैसे रेलगाड़ी का इंजन) लगता है, और प्रत्यय शब्द या धातु के **पीछे** (जैसे डिब्बा)! संस्कृत में उपसर्ग निश्चित **22 (द्वाविंशतिः)** हैं, और मैट्रिक में सबसे ज़्यादा **क्त्वा, ल्यप्, तुमुन्, क्त, शतृ, अनीयर्, ठक्, त्व, तल्, टाप्, ङीप्** पूछे जाते हैं!",
+    "analogy_en": "**Upasargas** (strictly **22** in Sanskrit) attach at the **front** like a train engine; **Pratyayas** attach at the **end** like coaches!",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "BSEB कक्षा 10 प्रमुख प्रत्यय मास्टर सारणी (अवशेष व उदाहरण सहित)",
+      "title_en": "Master Pratyaya Reference Table for BSEB Matric",
+      "headers_hi": [
+        "प्रत्यय वर्ग व नाम",
+        "अंत में क्या शेष बचता है?",
+        "बोर्ड परीक्षा के प्रमुख उदाहरण"
+      ],
+      "headers_en": [
+        "Suffix & Category",
+        "Ending Marker",
+        "Key Board Examples"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "क्त्वा (कृत् — \"कर\" अर्थ)",
+            "-त्वा (इट् आगम पर -इत्वा)",
+            "पठ्+क्त्वा = पठित्वा · गम्+क्त्वा = गत्वा · भू+क्त्वा = भूत्वा · दृश्+क्त्वा = दृष्ट्वा"
+          ],
+          "cells_en": [
+            "Ktva (\"having done\")",
+            "-tva / -itva",
+            "Pathitva, Gatva, Bhutva, Drishtva"
+          ]
+        },
+        {
+          "cells_hi": [
+            "ल्यप् (उपसर्ग + धातु + ल्यप्)",
+            "-य (आगे उपसर्ग अनिवार्य)",
+            "वि+हा+ल्यप् = विहाय · प्र+नम्+ल्यप् = प्रणम्य · आ+गम्+ल्यप् = आगत्य"
+          ],
+          "cells_en": [
+            "Lyap (Prefix + Root)",
+            "-ya (prefix required)",
+            "Vihaya, Pranamya, Agatya"
+          ]
+        },
+        {
+          "cells_hi": [
+            "तुमुन् (कृत् — \"के लिए\")",
+            "-तुम् / -इतुम्",
+            "पठ्+तुमुन् = पठितुम् · गम्+तुमुन् = गन्तुम् · दा+तुमुन् = दातुम्"
+          ],
+          "cells_en": [
+            "Tumun (\"in order to\")",
+            "-tum / -itum",
+            "Pathitum, Gantum, Datum"
+          ]
+        },
+        {
+          "cells_hi": [
+            "क्त / क्तवतु (भूतकाल)",
+            "-तः,-ता,-तम् / -वान्,-वती",
+            "गम्+क्त = गतः · कृ+क्त = कृतः · पठ्+क्तवतु = पठितवान्"
+          ],
+          "cells_en": [
+            "Kta / Ktavatu (Past)",
+            "-tah / -van",
+            "Gatah, Kritah, Pathitavan"
+          ]
+        },
+        {
+          "cells_hi": [
+            "तव्यत् / अनीयर् (योग्य/चाहिए)",
+            "-तव्यम् / -अनीयम्",
+            "पठ्+तव्यत् = पठितव्यम् · कृ+अनीयर् = करणीयम् · पूज्+अनीयर् = पूजनीयम्"
+          ],
+          "cells_en": [
+            "Tavyat / Aniyar",
+            "-tavyam / -aniyam",
+            "Pathitavyam, Karaniyam, Pujaniyam"
+          ]
+        },
+        {
+          "cells_hi": [
+            "तद्धित: ठक् / मतुप् / त्व / तल्",
+            "-इकः / -वान्,-मान् / -त्वम् / -ता",
+            "धर्म+ठक् = धार्मिकः · धन+मतुप् = धनवान् · मनुष्य+त्व = मनुष्यत्वम् · सुन्दर+तल् = सुन्दरता"
+          ],
+          "cells_en": [
+            "Taddhita (Noun->Adj/Abs)",
+            "-ikah / -van / -tvam / -ta",
+            "Dharmikah, Dhanavan, Manushyatvam, Sundarata"
+          ]
+        },
+        {
+          "cells_hi": [
+            "स्त्री प्रत्यय: टाप् / ङीप्",
+            "-आ (टाप्) / -ई (ङीप्)",
+            "बाल+टाप् = बाला · अज+टाप् = अजा · राजन्+ङीप् = रागी · कुमारी / नदी / देवीं (ङीप्)"
+          ],
+          "cells_en": [
+            "Stri (Feminine)",
+            "-a (Tap) / -i (Ngip)",
+            "Bala, Aja, Rajni, Kumari, Nadi"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### 22 संस्कृत उपसर्ग (100% कंठस्थ करें)\n**प्र, परा, अप, सम्, अनु, अव, निस्, निर्, दुस्, दुर्, वि, आङ् (आ), नि, अधि, अपि, अति, सु, उत् (उद्), अभि, प्रति, परि, उप।**\n- *उदाहरण:* **प्रभवति** में उपसर्ग = **प्र**; **उपकारः** में उपसर्ग = **उप**; **अधिकारः** में = **अधि**; **दुष्करम्/निर्धनः** में = **दुस्/निर्**; **पराजयः** में = **परा**; **संस्कारः** में = **सम्**!",
+    "concept_md_en": "### All 22 Sanskrit Upasargas\n*Pra, Para, Apa, Sam, Anu, Ava, Nis, Nir, Dus, Dur, Vi, Ang (A), Ni, Adhi, Api, Ati, Su, Ut, Abhi, Prati, Pari, Upa.* Recognising them at word-starts gives instant 2–3 MCQ marks!",
+    "exam_tip_hi": "दो सबसे प्रिय प्रत्यय प्रश्न: **(1) \"पठितुम्\"** में प्रत्यय = **तुमुन्**; **(2) \"गत्वा\"** में = **क्त्वा**; **(3) \"सुन्दरता / लघुता\"** में (-ता अंत) = **तल् प्रत्यय**; **(4) \"धार्मिकः / सामाजिकः\"** (-इकः अंत) = **ठक् प्रत्यय**!",
+    "exam_tip_en": "Fast markers: **-tum -> Tumun** · **-tva -> Ktva** · **-ta (noun) -> Tal** · **-ika -> Thak** · **-a (fem) -> Tap**!",
+    "glossary_terms": [
+      {
+        "term_hi": "कृत् व तद्धित प्रत्यय",
+        "term_en": "Krit vs Taddhita",
+        "pronunciation_hi": "कृत् / तद्धित",
+        "definition_hi": "धातु (क्रिया) से जुड़ने वाले कृत् प्रत्यय; संज्ञा/सर्वनाम से जुड़ने वाले तद्धित प्रत्यय।",
+        "definition_en": "Krit attaches to verb roots; Taddhita attaches to nouns/adjectives."
+      },
+      {
+        "term_hi": "तल् प्रत्यय (अवशेष: -ता)",
+        "term_en": "Tal Pratyaya",
+        "pronunciation_hi": "तल् (-ता)",
+        "definition_hi": "भाववाचक संज्ञा बनाने पर शब्द के अंत में \"-ता\" जुड़ता है और स्त्रीलिंग होता है (मित्रता, सुन्दरता)।",
+        "definition_en": "Abstract noun suffix yielding \"-ta\" (feminine)."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "संस्कृत में कुल कितने उपसर्ग हैं? \"संस्कारः\" व \"धार्मिकः\" में क्रमशः उपसर्ग व प्रत्यय बताइए।",
+      "q_en": "How many Upasargas are in Sanskrit? Name the prefix in \"Samskarah\" and suffix in \"Dharmikah\".",
+      "answer_hi": "कुल **22** उपसर्ग हैं; **संस्कारः** में उपसर्ग = **सम्**, तथा **धार्मिकः** (*धर्म + ठक्*) में प्रत्यय = **ठक्**।",
+      "answer_en": "**22** Upasargas; *Samskarah* has prefix **Sam**, and *Dharmikah* has suffix **Thak**."
+    }
+  }
+]$json$::jsonb,
+  $json${
+  "important_formulas": [],
+  "key_dates_or_facts": [
+    {
+      "tag": "संधि ट्रिक",
+      "fact_hi": "दीर्घ (आ,ई,ऊ) · गुण (ए,ओ,अर्) · वृद्धि (ऐ,औ) · यण् (य्,व्,र्) · अयादि (पवन/पावक) · जश्त्व (वागीशः)।",
+      "fact_en": "Check vowel lengthening, guṇa, vriddhi, semivowel or voicing."
+    },
+    {
+      "tag": "समास पहचान",
+      "fact_hi": "अव्ययीभाव (उपसर्ग/अव्यय), द्विगु (संख्या), द्वन्द्व (च/दोनों), बहुव्रीहि (तीसरा अर्थ), नञ् (न अर्थ)।",
+      "fact_en": "Prefix=Avyayibhava, Number=Dvigu, Both=Dvandva, 3rd=Bahuvrihi, Neg=Nan."
+    },
+    {
+      "tag": "विभक्ति सूत्र",
+      "fact_hi": "अभितः/परितः (2nd), सह/येनाङ्गविकारः (3rd), नमः/रुच्/दान (4th), भी/प्रभव (5th), निर्धारण (6th/7th)।",
+      "fact_en": "Paritah(2), Saha/Anga(3), Namah/Ruch(4), Fear/Source(5), Nirdharana(6/7)."
+    },
+    {
+      "tag": "प्रत्यय पहचान",
+      "fact_hi": "-त्वा=क्त्वा · उपसर्ग+-य=ल्यप् · -तुम्=तुमुन् · -अनीयम्=अनीयर् · -इकः=ठक् · -ता=तल् · -आ=टाप् · -ई=ङीप्।",
+      "fact_en": "-tva=Ktva, -ya=Lyap, -tum=Tumun, -ika=Thak, -ta=Tal, -a=Tap, -i=Ngip."
+    }
+  ],
+  "common_bseb_mistakes": [
+    {
+      "mistake_hi": "\"दशाननः\" में दस गिनकर द्विगु समास लगा देना।",
+      "mistake_en": "Labeling Dashananah as Dvigu because of \"ten\".",
+      "fix_hi": "जहाँ संख्या मिलकर **किसी विशेष व्यक्ति (रावण = दशाननः, विष्णु = चतुर्भुजः)** का नाम बने, वहाँ **बहुव्रीहि समास** होता है!",
+      "fix_en": "When a numeral compound names a specific third deity/person (Ravana), it is **Bahuvrihi**, NOT Dvigu!"
+    },
+    {
+      "mistake_hi": "\"गत्वा\" में ल्यप् या \"विहाय\" में क्त्वा लिख देना।",
+      "mistake_en": "Confusing Ktva and Lyap.",
+      "fix_hi": "आगे **उपसर्ग न हो (-त्वा)** तो **क्त्वा** (*गत्वा*); आगे **उपसर्ग हो (-य)** तो **ल्यप्** (*विहाय, आदाय, प्रणम्य*)!",
+      "fix_en": "No prefix + -tva = **Ktva**; Prefix + -ya = **Lyap**!"
+    }
+  ],
+  "high_yield_pyq_topics": [
+    {
+      "topic_hi": "संधि व समास विच्छेद-पहचान (15+ Objective MCQs)",
+      "topic_en": "Sandhi & Samasa Identification",
+      "years": [
+        "2021",
+        "2023",
+        "2024"
+      ],
+      "expected_marks": 15
+    },
+    {
+      "topic_hi": "उपपद विभक्ति सूत्र (नमः, सह, रुच्, भी) एवं प्रत्यय (ठक्, तल्, तुमुन्)",
+      "topic_en": "Vibhakti Sutras & Pratyaya Suffixes",
+      "years": [
+        "2020",
+        "2022",
+        "2024"
+      ],
+      "expected_marks": 10
+    }
+  ]
+}$json$::jsonb,
+  $json${"hindi_reviewed":true,"english_reviewed":true,"visuals_count":4,"analogy_count":4,"bseb_pyq_mapped":true,"syllabus_year":"2026-27"}$json$::jsonb,
+  'PUBLISHED',
+  1
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  mindmap_json        = EXCLUDED.mindmap_json,
+  sections_json       = EXCLUDED.sections_json,
+  board_capsule_json  = EXCLUDED.board_capsule_json,
+  quality_checks_json = EXCLUDED.quality_checks_json,
+  status              = EXCLUDED.status,
+  version             = EXCLUDED.version;
+
+INSERT INTO public.lesson_plans (
+  chapter_id, duration_periods, objectives_hi, objectives_en,
+  teaching_steps_json, blackboard_points_json, classroom_activities_json, homework_json, common_student_misconceptions_json
+) VALUES (
+  'bseb-10-san-ch15',
+  3,
+  'छात्र संधि, समास, कारक-विभक्ति सूत्र, 22 उपसर्ग तथा कृत्-तद्धित-स्त्री प्रत्ययों को नियमपूर्वक पहचानकर 25+ बोर्ड अंक अर्जित कर सकेंगे।',
+  'Students will apply Sandhi, Samasa, Karaka Sutras, 22 Upasargas, and Pratyayas systematically to solve 25+ board MCQs.',
+  $json$[
+  {
+    "period_no": 1,
+    "duration_mins": 40,
+    "phase_hi": "स्वर-व्यंजन-विसर्ग संधि एवं सातों समासों का पहचान-वृक्ष",
+    "phase_en": "Period 1: Sandhi Pattern Matrix & 7-Samasa Visual Tree",
+    "teacher_action_hi": "बोर्ड पर स्वर संधि के 5 मात्रा-चिह्न (आ, ए/ओ, ऐ/औ, य्/व्, अय्/आव्) समझाएँ। जश्त्व (वागीशः) और विसर्ग (मनोरथः, नीरोगः) हल कराएँ। फिर समास पहचान के 5 नियम देकर पीताम्बरम् बनाम पीताम्बरः का भेद दिखाएँ।",
+    "teacher_action_en": "Teach vowel-marker shortcuts for all 5 Svara Sandhis, Jashtva/Visarga classics, and the 5-step Samasa identification tree.",
+    "student_check_hi": "बोर्ड पर दो शब्द दें: \"दशाननः\" (बहुव्रीहि) और \"पञ्चवटी\" (द्विगु) — कारण पूछें।",
+    "student_check_en": "Contrast Dashananah (Bahuvrihi) vs Panchavati (Dvigu) with students."
+  },
+  {
+    "period_no": 2,
+    "duration_mins": 40,
+    "phase_hi": "8 अचूक कारक-विभक्ति सूत्र एवं 22 उपसर्ग अभ्यास",
+    "phase_en": "Period 2: 8 Paninian Vibhakti Sutras & 22 Upasargas",
+    "teacher_action_hi": "प्रत्येक छात्र को 8 उपपद शब्द (अभितः, सह, काणः, रोचते, नमः, बिभेति, प्रभवति, श्रेष्ठः) लिखवाकर उनकी विभक्ति याद नहीं बल्कि प्रयोग से सिद्ध कराएँ। 22 उपसर्ग लय से पढ़वाएँ।",
+    "teacher_action_en": "Drill the 8 high-yield trigger words for Upapada Vibhakti using live sentences and recite all 22 Upasargas.",
+    "student_check_hi": "बोलें: \"गङ्गा ____ प्रभवति (हिमालय)\" व \"शिष्यः ____ नमः (गुरु)\" — छात्र विभक्ति भरें।",
+    "student_check_en": "Cold-call fill-in: Himalayat (5th) & Gurave (4th)."
+  },
+  {
+    "period_no": 3,
+    "duration_mins": 40,
+    "phase_hi": "कृत्-तद्धित-स्त्री प्रत्यय एवं 25-प्रश्न बोर्ड मॉक क्विज़",
+    "phase_en": "Period 3: Krit/Taddhita/Stri Pratyayas & 25-MCQ Rapid Drill",
+    "teacher_action_hi": "क्त्वा vs ल्यप् का उपसर्ग अंतर, ठक् (-इकः), तल् (-ता), त्व (-त्वम्), टाप् (-आ), ङीप् (-ई) बोर्ड तालिका से अभ्यास कराकर 15 PYQ मौखिक हल कराएँ।",
+    "teacher_action_en": "Contrast Ktva vs Lyap, drill Taddhita & Stri endings, and run a 15-question PYQ rapid quiz.",
+    "student_check_hi": "पाँच शब्द दें: पठित्वा, आदाय, धार्मिकः, मनुष्यत्वम्, अजा — प्रत्येक का प्रत्यय जाँचें।",
+    "student_check_en": "Verify suffixes for Pathitva, Adaya, Dharmikah, Manushyatvam, and Aja."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "heading_hi": "ब्लैकबोर्ड 25-अंक व्याकरण ब्रह्मास्त्र",
+    "heading_en": "Blackboard 25-Mark Grammar Master Key",
+    "points_hi": [
+      "संधि: दीर्घ (आ/ई/ऊ), गुण (ए/ओ), वृद्धि (ऐ/औ), यण् (य्/व्), अयादि (नयन/पावक), जश्त्व (वागीशः), विसर्ग (नीरोगः/मनोरथः)",
+      "समास: अव्ययीभाव (उपसर्ग/यथा), द्विगु (संख्या समूह), द्वन्द्व (दोनों/च), बहुव्रीहि (तीसरा अर्थ), नञ् (न)",
+      "विभक्ति: अभितः/परितः (2) | सह/काणः/खञ्जः (3) | नमः/रोचते/दा (4) | भी/प्रभवति (5) | श्रेष्ठः (6/7)",
+      "प्रत्यय: -त्वा (क्त्वा), उपसर्ग+-य (ल्यप्), -तुम् (तुमुन्), -इकः (ठक्), -ता (तल्), -आ (टाप्), -ई (ङीप्)"
+    ],
+    "points_en": [
+      "Sandhi vowel/consonant markers & key Visarga cases",
+      "Samasa identifiers: Avyayibhava, Dvigu, Dvandva, Bahuvrihi, Nan",
+      "Vibhakti triggers: Paritah(2), Saha/Anga(3), Namah/Ruch(4), Bhaya(5)",
+      "Pratyaya endings: -tva, -ya, -tum, -ika, -ta, -a, -i"
+    ]
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "title_hi": "प्रत्यय व विभक्ति फ्लैश-कार्ड रेस (5-मिनट टीम गेम)",
+    "title_en": "Pratyaya & Vibhakti Flash-Card Relay",
+    "materials_hi": "बोर्ड पर लिखे 10 व्याकरण शब्द व 5 विभक्ति वाक्य",
+    "materials_en": "Chalkboard prompts",
+    "steps_hi": "कक्षा को दो टीमों में बाँटकर हर शब्द का उपसर्ग/प्रत्यय/समास पूछें; 5 सेकंड में उत्तर देने पर 1 अंक!",
+    "steps_en": "Divide class into 2 teams; each team gets 5 seconds to identify the Samasa, Sandhi, or Pratyaya."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "level": "FOUNDATION",
+    "task_hi": "सभी 22 उपसर्ग और प्रत्येक समास के 2-2 उदाहरण विग्रह सहित लिखें।",
+    "task_en": "Write all 22 Upasargas and 2 Vigraha examples per Samasa."
+  },
+  {
+    "level": "BOARD",
+    "task_hi": "8 कारक सूत्रों के 1-1 शुद्ध संस्कृत वाक्य और 10 संधि-विच्छेद कॉपी में हल करें।",
+    "task_en": "Write 1 example sentence for each of the 8 Karaka Sutras + 10 Sandhis."
+  },
+  {
+    "level": "CHALLENGE",
+    "task_hi": "पाठ 1 से 14 के श्लोकों में से 10 कठिन शब्द छाँटकर उनका संधि-समास-प्रत्यय विश्लेषण करें।",
+    "task_en": "Extract 10 complex words from Ch 1–14 and analyze their Sandhi/Samasa/Pratyaya."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "misconception_hi": "छात्र \"रामेण सह\" में \"सह\" को तृतीया के बजाय द्वितीया या षष्ठी (\"राम के साथ\") समझकर \"रामस्य सह\" लिख देते हैं।",
+    "misconception_en": "Students translate \"with Rama\" literally using Genitive *Ramasya saha*.",
+    "correction_hi": "यह सबसे बड़ा बोर्ड दोष है! सिखाएँ कि हिंदी \"के साथ\" होने पर भी संस्कृत में **सह के योग में सदैव तृतीया** (*रामेण सह*) लगती है।",
+    "correction_en": "Correct firmly: Hindi \"के साथ\" always takes **3rd case (Tritiya)** in Sanskrit (*Ramena saha*)."
+  }
+]$json$::jsonb
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  duration_periods                   = EXCLUDED.duration_periods,
+  objectives_hi                      = EXCLUDED.objectives_hi,
+  objectives_en                      = EXCLUDED.objectives_en,
+  teaching_steps_json                = EXCLUDED.teaching_steps_json,
+  blackboard_points_json             = EXCLUDED.blackboard_points_json,
+  classroom_activities_json          = EXCLUDED.classroom_activities_json,
+  homework_json                      = EXCLUDED.homework_json,
+  common_student_misconceptions_json = EXCLUDED.common_student_misconceptions_json;
+
+INSERT INTO public.questions (
+  id, subject_id, chapter_id, topic_tag, bank_pool, question_type, difficulty_tier, exam_year_tag,
+  q_hi, q_en, options_json, correct_option, clue_hi, clue_en, explanation_hi, explanation_en,
+  model_answer_hi, model_answer_en, memory_cues_json, marking_scheme_json, visual_asset_json, is_published
+) VALUES
+  (
+    '10000009-0007-4000-8000-000000000001', 'bseb-10-sil-san', 'bseb-10-san-ch15', 'कारक-विभक्ति सूत्र', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', 'BSEB 2023',
+    'सह, नमः, रोचते, बिभेति और काणः शब्दों के साथ कौन-सी विभक्ति लगती है?',
+    'Which Vibhaktis are triggered by Saha, Namah, Rochate, Bibheti, and Kanah?',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "इन 5 बोर्ड शब्दों की अनिवार्य विभक्ति बताइए: सह · नमः · रोचते · बिभेति · काणः/खञ्जः।",
+  "front_en": "State the required Vibhakti for: Saha, Namah, Rochate, Bibheti, Kanah.",
+  "back_hi": "सह = तृतीया (रामेण सह) · नमः = चतुर्थी (गुरवे नमः) · रोचते = चतुर्थी (बालकाय) · बिभेति = पञ्चमी (सिंहात्) · काणः/खञ्जः = तृतीया (येनाङ्गविकारः)।",
+  "back_en": "Saha = 3rd · Namah = 4th · Rochate = 4th · Bibheti = 5th · Kanah/Khanjah = 3rd.",
+  "pronunciation_hi": "तृ-ती-या · च-तु-र्थी · प-ञ्च-मी",
+  "mnemonic_hi": "सह-अंग = 3 | नमः-रुच् = 4 | भय = 5 | परितः = 2!",
+  "mnemonic_en": "Code: Paritah(2), Saha/Defect(3), Namah/Ruch(4), Fear(5)!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0007-4000-8000-000000000002', 'bseb-10-sil-san', 'bseb-10-san-ch15', 'प्रत्यय पहचान सूत्र', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', NULL,
+    'ठक्, तल्, क्त्वा, ल्यप् और टाप् प्रत्ययों की अंतिम पहचान क्या है?',
+    'What are the ending markers of Thak, Tal, Ktva, Lyap, and Tap Pratyayas?',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "ठक् · तल् · क्त्वा · ल्यप् · टाप् — प्रत्यय पहचान और एक-एक उदाहरण बताइए।",
+  "front_en": "Give ending markers and examples of Thak, Tal, Ktva, Lyap, and Tap.",
+  "back_hi": "ठक् = -इकः (धार्मिकः) · तल् = -ता (सुन्दरता) · क्त्वा = -त्वा (पठित्वा) · ल्यप् = उपसर्ग+-य (विहाय) · टाप् = -आ (अजा/बाला)।",
+  "back_en": "Thak = -ikah (Dharmikah) · Tal = -ta (Sundarata) · Ktva = -tva (Pathitva) · Lyap = prefix+-ya (Vihaya) · Tap = -a (Bala).",
+  "pronunciation_hi": "ठ-क् (-इ-कः) · त-ल् (-ता) · क्त्वा (-त्वा) · ल्य-प् (-य) · टा-प् (-आ)",
+  "mnemonic_hi": "-ता आए तो तल्, -इक आए तो ठक्, उपसर्ग+-य आए तो ल्यप्!",
+  "mnemonic_en": "Suffix shortcuts: -ta -> Tal | -ika -> Thak | Prefix+-ya -> Lyap!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0007-4000-8000-000000000003', 'bseb-10-sil-san', 'bseb-10-san-ch15', 'व्याकरण सूत्र मिलान', 'PRACTICE', 'MATCH_PAIRS', 'FOUNDATION', 'BSEB 2024',
+    'प्रमुख व्याकरण उदाहरणों को उनके सही नियम से सुमेलित करें:',
+    'Match each classic grammar item with its exact Sutra/Rule:',
+    NULL, NULL,
+    'संधि, समास, विभक्ति और प्रत्यय के चार पक्के नियम जोड़ें।', 'Connect Sandhi, Samasa, Vibhakti, and Pratyaya accurately.',
+    'वागीशः = व्यंजन संधि, दशाननः = बहुव्रीहि, मोदकं रोचते = चतुर्थी, पठितुम् = तुमुन्।', 'All 4 represent peak BSEB Class 10 grammar rules.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "MATCH_PAIRS",
+  "instruction_hi": "सही व्याकरण नियम चुनें",
+  "instruction_en": "Match examples to grammar rules",
+  "pairs": [
+    {
+      "id": "s15-m1",
+      "left_hi": "वाक् + ईशः = वागीशः",
+      "left_en": "Vak + ishah = Vagishah",
+      "right_hi": "जश्त्व व्यंजन संधि (क् → ग्)",
+      "right_en": "Jashtva Consonant Sandhi"
+    },
+    {
+      "id": "s15-m2",
+      "left_hi": "दशाननः (दश आननानि यस्य सः)",
+      "left_en": "Dashananah (Ravana)",
+      "right_hi": "बहुव्रीहि समास (अन्य पद प्रधान)",
+      "right_en": "Bahuvrihi Samasa"
+    },
+    {
+      "id": "s15-m3",
+      "left_hi": "गणेशाय नमः / बालकाय रोचते",
+      "left_en": "Ganeshaya namah",
+      "right_hi": "चतुर्थी विभक्ति (नमः व रुच्यर्थ)",
+      "right_en": "Chaturthi Vibhakti"
+    },
+    {
+      "id": "s15-m4",
+      "left_hi": "पठ् + तुमुन् = पठितुम्",
+      "left_en": "Path + tumun = Pathitum",
+      "right_hi": "तुमुन् कृत् प्रत्यय (पढ़ने के लिए)",
+      "right_en": "Tumun Pratyaya (\"to read\")"
+    }
+  ]
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0007-4000-8000-000000000004', 'bseb-10-sil-san', 'bseb-10-san-ch15', 'उपपद विभक्ति वाक्य 1', 'PRACTICE', 'SENTENCE_BUILDER', 'FOUNDATION', 'BSEB 2023',
+    'शुद्ध कारक-वाक्य बनाएँ: "राम के साथ सीता वन जाती है।"',
+    'Build the textbook Saharthe-Tritiya sentence: "Sita goes to the forest with Rama."',
+    NULL, NULL,
+    '"सह" के योग में "रामेण" (तृतीया विभक्ति) का प्रयोग करें!', 'Use Tritiya "रामेण" with "सह" followed by "सीता वनं गच्छति".',
+    'सहयुक्तेऽप्रधाने सूत्र से "रामेण सह सीता वनं गच्छति" शुद्ध है।', 'Correct Sutra application: "रामेण सह सीता वनं गच्छति".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "राम के साथ सीता वन जाती हैं। (सहार्थे तृतीया सूत्र)",
+  "prompt_en": "Assemble this Saharthe Tritiya example sentence",
+  "grammar_formula": "तृतीया (रामेण) + अव्यय (सह) + कर्ता (सीता) + कर्म (वनम्) + क्रिया (गच्छति)",
+  "tokens": [
+    "रामेण",
+    "सह",
+    "सीता",
+    "वनं",
+    "गच्छति"
+  ],
+  "distractors": [
+    "रामस्य",
+    "गच्छन्ति"
+  ],
+  "correct_sentence": "रामेण सह सीता वनं गच्छति",
+  "pronunciation_hi": "रा-मे-ण स-ह सी-ता व-नं ग-च्छ-ति"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0007-4000-8000-000000000005', 'bseb-10-sil-san', 'bseb-10-san-ch15', 'उपपद विभक्ति वाक्य 2', 'PRACTICE', 'SENTENCE_BUILDER', 'BOARD', NULL,
+    'शुद्ध संस्कृत वाक्य सजाएँ: "हिमालय से गंगा निकलती है।" (भुवः प्रभवः सूत्र)',
+    'Build the Ablative-of-Source sentence: "The Ganga originates from the Himalayas."',
+    NULL, NULL,
+    'उत्पत्ति स्थान "हिमालयात्" (पञ्चमी विभक्ति) से वाक्य शुरू करें।', 'Order: "हिमालयात् गङ्गा प्रभवति".',
+    'भुवः प्रभवः सूत्र से उत्पत्ति स्थान में पञ्चमी विभक्ति लगती है: "हिमालयात् गङ्गा प्रभवति"।', 'Bhuvah Prabhavah assigns Panchami: "हिमालयात् गङ्गा प्रभवति".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "हिमालय से गंगा निकलती है। (भुवः प्रभवः — पञ्चमी विभक्ति)",
+  "prompt_en": "Build the Ganga-origin sentence using Panchami Vibhakti",
+  "grammar_formula": "पञ्चमी अपादान (हिमालयात्) + कर्ता (गङ्गा) + क्रिया (प्र + भवति)",
+  "tokens": [
+    "हिमालयात्",
+    "गङ्गा",
+    "प्रभवति"
+  ],
+  "distractors": [
+    "हिमालये",
+    "गच्छन्ति"
+  ],
+  "correct_sentence": "हिमालयात् गङ्गा प्रभवति",
+  "pronunciation_hi": "हि-मा-ल-या-त् ग-ङ्गा प्र-भ-व-ति"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0007-4000-8000-000000000006', 'bseb-10-sil-san', 'bseb-10-san-ch15', 'व्याकरण त्रुटि शोधन लैब', 'PRACTICE', 'SCENARIO_LAB', 'BOARD', 'BSEB 2024',
+    'चार संस्कृत वाक्यों में से कौन-सा वाक्य "येनाङ्गविकारः", "रुच्यर्थानां प्रीयमाणः" और "भीत्रार्थानाम्" नियमों के अनुसार 100% शुद्ध है?',
+    'Spot the ONLY grammatically error-free Sanskrit sentence matching Karaka Vibhakti rules:',
+    NULL, NULL,
+    'भय में पञ्चमी (व्याघ्रात्), अङ्गविकार में तृतीया (पादेन), और अच्छा लगने में चतुर्थी (मह्यम्) जाँचें।', 'Verify Tritiya on "foot", Chaturthi on "to me", and Panchami on "from tiger".',
+    '"बालकः पादेन खञ्जः अस्ति" में पाद (पैर) अंग-विकार होने के कारण तृतीया विभक्ति (पादेन) 100% शुद्ध है।', '"Balakah padena khanjah asti" properly applies Yenanga-vikarah (Tritiya).',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SCENARIO_LAB",
+  "variant": "PICTURE_GRAMMAR",
+  "scene_title_hi": "संस्कृत वाक्य शुद्धि जाँच: कारक व उपपद विभक्ति परीक्षा",
+  "scene_title_en": "Grammar Detective: Find the 100% Pure Sanskrit Sentence",
+  "prompt_hi": "निम्नलिखित में से केवल एक ही वाक्य व्याकरण की दृष्टि से पूर्णतः शुद्ध है — उसे चुनें:",
+  "prompt_en": "Select the ONLY grammatically correct Sanskrit sentence:",
+  "scene_diagram": null,
+  "choices": [
+    {
+      "id": "c1",
+      "icon": "FileText",
+      "label_hi": "रामेण सह सीता वनं गच्छन्ति। (गलत वचन)",
+      "label_en": "Ramena saha Sita vanam gachchhanti."
+    },
+    {
+      "id": "c2",
+      "icon": "PenTool",
+      "label_hi": "श्रीगणेशस्य नमः। (नमः के साथ षष्ठी)",
+      "label_en": "Shri Ganeshaya missing (Ganeshashya namah)."
+    },
+    {
+      "id": "c3",
+      "icon": "Sparkles",
+      "label_hi": "बालकः पादेन खञ्जः अस्ति। (येनाङ्गविकारः — तृतीया)",
+      "label_en": "Balakah padena khanjah asti (Yenanga-vikarah)."
+    },
+    {
+      "id": "c4",
+      "icon": "Search",
+      "label_hi": "बालकः सिंहेन बिभेति। (भी में तृतीया)",
+      "label_en": "Balakah simhena bibheti."
+    }
+  ],
+  "correct_choice_id": "c3"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0007-4000-8000-000000000007', 'bseb-10-sil-san', 'bseb-10-san-ch15', 'संधि विच्छेद MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2023',
+    '"मनोरथः" शब्द का शुद्ध संधि-विच्छेद क्या है?',
+    'What is the exact Sandhi split of "Manorathah"?',
+    $json$[{"key":"A","text_hi":"मनो + रथः","text_en":"Mano + rathah"},{"key":"B","text_hi":"मनः + रथः","text_en":"Manah + rathah"},{"key":"C","text_hi":"मन् + रथः","text_en":"Man + rathah"},{"key":"D","text_hi":"मना + रथः","text_en":"Mana + rathah"}]$json$::jsonb, 'B',
+    'उत्व विसर्ग संधि ("मनस्/मनः" के विसर्ग का "ओ")।', 'Visarga Utva Sandhi.',
+    'मनः + रथः (विसर्ग संधि) से "मनोरथः" शब्द बनता है।', 'Manah + rathah combines by Visarga Sandhi into Manorathah.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0007-4000-8000-000000000008', 'bseb-10-sil-san', 'bseb-10-san-ch15', 'समास पहचान MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2022',
+    '"त्रिभुवनम्" (तीन लोकों का समूह) किस समास का उदाहरण है?',
+    '"Tribhuvanam" is a classic example of which Samasa?',
+    $json$[{"key":"A","text_hi":"द्विगु समास","text_en":"Dvigu Samasa"},{"key":"B","text_hi":"द्वन्द्व समास","text_en":"Dvandva Samasa"},{"key":"C","text_hi":"अव्ययीभाव समास","text_en":"Avyayibhava Samasa"},{"key":"D","text_hi":"नञ् समास","text_en":"Nan Samasa"}]$json$::jsonb, 'A',
+    '"संख्यापूर्वो द्विगुः" — पहला पद संख्यावाची "त्रि" (3)!', 'Starts with numeral "Tri-" forming a collective whole.',
+    'पहला पद संख्यावाची होने और समूह (समाहार) का बोध कराने के कारण "त्रिभुवनम्" **द्विगु समास** है।', 'Tribhuvanam is Dvigu Samasa.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0007-4000-8000-000000000009', 'bseb-10-sil-san', 'bseb-10-san-ch15', 'उपपद विभक्ति MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2024',
+    '"सः पृष्ठेन कुब्जः अस्ति" (वह पीठ से कुबड़ा है) — यहाँ "पृष्ठेन" में तृतीया विभक्ति किस सूत्र से हुई है?',
+    'Which Sutra explains Tritiya Vibhakti in "Sah prishthena kubjah asti"?',
+    $json$[{"key":"A","text_hi":"रुच्यर्थानां प्रीयमाणः","text_en":"Ruchyarthanam priyamanah"},{"key":"B","text_hi":"भीत्रार्थानां भयहेतुः","text_en":"Bhitrarthanam bhayahetuh"},{"key":"C","text_hi":"येनाङ्गविकारः","text_en":"Yenanga-vikarah"},{"key":"D","text_hi":"कालाध्वनोरत्यन्तसंयोगे","text_en":"Kaladhvanoratyantasamyoge"}]$json$::jsonb, 'C',
+    'शरीर के किसी अंग में विकार (कुबड़ा, लँगड़ा, काना) होने पर।', 'Physical defect in a limb or body part.',
+    '**येनाङ्गविकारः** सूत्र से विकृत अंग में तृतीया विभक्ति होती है।', 'Yenanga-vikarah governs Tritiya on defective body parts.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0007-4000-8000-000000000010', 'bseb-10-sil-san', 'bseb-10-san-ch15', 'उपसर्ग संख्या व पहचान MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2021',
+    '"निर्वहति" या "निर्गतः" शब्द में कौन-सा उपसर्ग प्रयुक्त हुआ है?',
+    'Which Upasarga (prefix) is used in "Nirgatah"?',
+    $json$[{"key":"A","text_hi":"नि","text_en":"Ni"},{"key":"B","text_hi":"निस्","text_en":"Nis"},{"key":"C","text_hi":"दुर्","text_en":"Dur"},{"key":"D","text_hi":"निर्","text_en":"Nir"}]$json$::jsonb, 'D',
+    '22 उपसर्गों में रेफ़ युक्त "निर्" (बिना/बाहर अर्थ)।', 'Choose "Nir" (with halant र).',
+    'निर्गतः में **निर्** उपसर्ग है (निर् + गतः)।', 'Nirgatah begins with Upasarga "Nir".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0007-4000-8000-000000000011', 'bseb-10-sil-san', 'bseb-10-san-ch15', 'प्रत्यय MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2023',
+    '"धार्मिकः" शब्द में कौन-सा तद्धित प्रत्यय लगा है?',
+    'Which Taddhita Pratyaya forms the word "Dharmikah"?',
+    $json$[{"key":"A","text_hi":"तल्","text_en":"Tal"},{"key":"B","text_hi":"मतुप्","text_en":"Matup"},{"key":"C","text_hi":"ठक् (धर्म + ठक्)","text_en":"Thak"},{"key":"D","text_hi":"त्व","text_en":"Tva"}]$json$::jsonb, 'C',
+    '"ठस्येकः" सूत्र से आदि स्वर की वृद्धि और अंत में "-इकः" जुड़ता है!', 'Yields "-ikah" ending and initial vowel strengthening.',
+    'धर्म + ठक् (ठ के स्थान पर इक आदेश व आ वृद्धि) = **धार्मिकः**।', 'Dharma + Thak forms Dharmikah.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0007-4000-8000-000000000012', 'bseb-10-sil-san', 'bseb-10-san-ch15', 'अयादि संधि व स्त्री प्रत्यय MCQ', 'PRACTICE', 'MCQ', 'TOPPER', 'BSEB 2024',
+    '"पौ + अकः" की शुद्ध संधि और "अज + टाप्" का शुद्ध स्त्रीलिंग रूप क्रमशः क्या हैं?',
+    'Choose the exact Sandhi of "Pau + akah" and feminine form of "Aja + Tap":',
+    $json$[{"key":"A","text_hi":"पावकः और अजा","text_en":"Pavakah and Aja"},{"key":"B","text_hi":"पवकः और अजी","text_en":"Pavakah and Aji"},{"key":"C","text_hi":"पोवकः और अज्या","text_en":"Povakah and Ajya"},{"key":"D","text_hi":"पौकः और अजाः","text_en":"Paukah and Ajah"}]$json$::jsonb, 'A',
+    '"औ" के स्थान पर "आव्" आदेश और "टाप्" का केवल "आ" शेष रहता है!', 'au -> av (Ayadi) and Tap -> -a.',
+    'पौ + अकः = **पावकः** (अयादि संधि), और अज + टाप् = **अजा** (बकरी)!', 'Pau + akah = Pavakah; Aja + Tap = Aja.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0007-4000-8000-000000000013', 'bseb-10-sil-san', 'bseb-10-san-ch15', 'Exam Pool: अष्टाध्यायी / द्विगु / बहुव्रीहि', 'EXAM_ONLY', 'MCQ', 'BOARD', 'BSEB 2022',
+    '"पीताम्बरः" (पीला है वस्त्र जिसका अर्थात् श्रीविष्णु) किस समास का उदाहरण है?',
+    '"Pitambarah" (whose garment is yellow, i.e., Lord Vishnu) belongs to which Samasa?',
+    $json$[{"key":"A","text_hi":"द्वन्द्व","text_en":"Dvandva"},{"key":"B","text_hi":"द्विगु","text_en":"Dvigu"},{"key":"C","text_hi":"अव्ययीभाव","text_en":"Avyayibhava"},{"key":"D","text_hi":"बहुव्रीहि","text_en":"Bahuvrihi"}]$json$::jsonb, 'D',
+    'अन्य (तीसरा) पद श्रीविष्णु/श्रीकृष्ण प्रधान है।', 'Points to a third entity (*yasya sah*).',
+    'जहाँ अन्य पद (विष्णु) प्रधान हो और विग्रह *"पीतम् अम्बरं यस्य सः"* हो, वहाँ **बहुव्रीहि समास** होता है।', 'Pitambarah is Bahuvrihi Samasa.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0007-4000-8000-000000000014', 'bseb-10-sil-san', 'bseb-10-san-ch15', 'Exam Pool: उपपद विभक्ति पञ्चमी', 'EXAM_ONLY', 'MCQ', 'TOPPER', 'BSEB 2024',
+    '"बालकः व्याघ्रात् बिभेति" — यहाँ "व्याघ्रात्" में पञ्चमी विभक्ति किस सूत्र से हुई है?',
+    'Which Sutra explains Panchami Vibhakti in "Balakah vyaghrat bibheti"?',
+    $json$[{"key":"A","text_hi":"सहार्थे तृतीया","text_en":"Saharthe Tritiya"},{"key":"B","text_hi":"भीत्रार्थानां भयहेतुः","text_en":"Bhitrarthanam bhayahetuh"},{"key":"C","text_hi":"कर्मणि द्वितीया","text_en":"Karmani Dvitiya"},{"key":"D","text_hi":"अपादाने सप्तमी","text_en":"Saptami"}]$json$::jsonb, 'B',
+    'डरने (भी) व रक्षा करने (त्रा) के अर्थ में भय के कारण में पञ्चमी!', 'Sutra specifically governing verbs of fear (*bhi*) and protection (*tra*).',
+    'डर व रक्षा के अर्थ वाले धातुओं के योग में भय के कारण में **भीत्रार्थानां भयहेतुः** से पञ्चमी विभक्ति होती है।', 'Bhitrarthanam bhayahetuh assigns Panchami to the source of fear.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0007-4000-8000-000000000015', 'bseb-10-sil-san', 'bseb-10-san-ch15', 'लघु उत्तरीय व्याकरण (2 अंक)', 'PRACTICE', 'SHORT_2M', 'BOARD', 'BSEB 2024',
+    '"येनाङ्गविकारः" तथा "रुच्यर्थानां प्रीयमाणः" सूत्रों को एक-एक संस्कृत उदाहरण सहित स्पष्ट करें।',
+    'Explain the Sutras "Yenanga-vikarah" and "Ruchyarthanam priyamanah" with one Sanskrit example each.',
+    NULL, NULL,
+    'प्रत्येक की विभक्ति (तृतीया व चतुर्थी) और एक शुद्ध वाक्य लिखें।', 'State exact Vibhaktis (3rd & 4th) with clean sentences.',
+    NULL, NULL,
+    '1. **येनाङ्गविकारः (तृतीया विभक्ति):** शरीर के जिस अंग में कोई विकार या दोष दिखता है, उस अंगवाची शब्द में **तृतीया विभक्ति** लगती है। *उदाहरण:* **सः पादेन खञ्जः अस्ति** (वह पैर से लँगड़ा है)।
+2. **रुच्यर्थानां प्रीयमाणः (चतुर्थी विभक्ति):** "रुच्" (अच्छा लगना) अर्थ वाली धातुओं के योग में जिसे कोई वस्तु प्रिय लगे, उसमें **चतुर्थी विभक्ति** होती है। *उदाहरण:* **बालकाय मोदकं रोचते** (बालक को लड्डू अच्छा लगता है)।', '1. **Yenanga-vikarah (3rd Case):** Assigns Instrumental case to any body part showing physical defect. *Example:* **Sah padena khanjah asti**.
+2. **Ruchyarthanam priyamanah (4th Case):** Assigns Dative case to the person pleased in *ruch* ("liking") constructions. *Example:* **Balakaya modakam rochate**.',
+    $json$[{"cue_hi":"येनाङ्गविकारः → तृतीया (पादेन खञ्जः)","cue_en":"Physical defect -> 3rd"},{"cue_hi":"रुच्यर्थ → चतुर्थी (बालकाय रोचते)","cue_en":"Liking -> 4th"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1,"criterion_hi":"येनाङ्गविकारः की परिभाषा (तृतीया) व शुद्ध उदाहरण","criterion_en":"Defines Yenanga-vikarah with example"},{"step_no":2,"marks":1,"criterion_hi":"रुच्यर्थ की परिभाषा (चतुर्थी) व शुद्ध उदाहरण","criterion_en":"Defines Ruchyartha with example"}]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0007-4000-8000-000000000016', 'bseb-10-sil-san', 'bseb-10-san-ch15', 'दीर्घ / व्याकरण अनुप्रयोग (5 अंक)', 'PRACTICE', 'LONG_5M', 'TOPPER', 'BSEB 2023',
+    'उदाहरण सहित पाँच प्रमुख संस्कृत समासों (अव्ययीभाव, द्विगु, द्वन्द्व, कर्मधारय, बहुव्रीहि) की पहचान और विग्रह लिखें।',
+    'Explain 5 major Sanskrit Samasas (Avyayibhava, Dvigu, Dvandva, Karmadharaya, Bahuvrihi) with rules and Vigraha examples.',
+    NULL, NULL,
+    'प्रत्येक समास का मुख्य पद, एक शब्द, उसका संस्कृत विग्रह और हिंदी अर्थ लिखें।', 'Provide rule, Sanskrit Vigraha, and meaning for all 5.',
+    NULL, NULL,
+    'संस्कृत में संक्षिप्तीकरण की प्रक्रिया **समास** कहलाती है। पाँच प्रमुख भेद इस प्रकार हैं:
+
+1. **अव्ययीभाव (पूर्वपद प्रधान व अव्यय):** प्रथम पद अव्यय/उपसर्ग होता है। *उदा.* **यथाशक्ति** (शक्तिम् अनतिक्रम्य), **उपगङ्गम्** (गङ्गायाः समीपम्)।
+2. **द्विगु (प्रथम पद संख्यावाची — समाहार):** *उदा.* **त्रिभुवनम्** (त्रयाणां भुवनानां समाहारः — तीन भुवनों का समूह), **पञ्चवटी**।
+3. **द्वन्द्व (उभयपद प्रधान):** विग्रह में "च" जुड़ता है। *उदा.* **रामलक्ष्मणौ** (रामश्च लक्ष्मणश्च), **मातापितरौ**।
+4. **कर्मधारय (विशेषण-विशेष्य संबंध):** *उदा.* **नीलकमलम्** (नीलं च तत् कमलम्), **महात्मा**।
+5. **बहुव्रीहि (अन्यपद प्रधान):** तीसरे अर्थ का बोध। *उदा.* **पीताम्बरः** (पीतम् अम्बरं यस्य सः — श्रीविष्णुः), **दशाननः** (रावणः)।', 'Five major Sanskrit Samasa classifications with Vigraha:
+
+1. **Avyayibhava:** 1st term is indeclinable/prefix — *Yathashakti* (*shaktim anatikramya*), *Upagangam*.
+2. **Dvigu:** Numeral 1st term expressing a collective — *Tribhuvanam* (*trayanam bhuvananam samaharah*), *Panchavati*.
+3. **Dvandva:** Both components equal — *Ramalakshmanau* (*Ramashcha Lakshmanashcha*), *Matapitarau*.
+4. **Karmadharaya:** Adjective-noun / comparison — *Nilakamalam* (*nilam cha tat kamalam*).
+5. **Bahuvrihi:** External 3rd meaning dominates — *Pitambarah* (*pitam ambaram yasya sah — Vishnu*), *Dashananah*.',
+    $json$[{"cue_hi":"अव्ययीभाव = प्रथम अव्यय (यथाशक्ति)","cue_en":"Avyayibhava = Prefix/Indeclinable"},{"cue_hi":"द्विगु = संख्या समूह (त्रिभुवनम्)","cue_en":"Dvigu = Numeral group"},{"cue_hi":"द्वन्द्व = दोनों प्रधान \"च\" (मातापितरौ)","cue_en":"Dvandva = Both (\"cha\")"},{"cue_hi":"कर्मधारय व बहुव्रीहि अंतर (पीताम्बरः)","cue_en":"Karmadharaya vs Bahuvrihi"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1,"criterion_hi":"अव्ययीभाव की परिभाषा व विग्रह सहित उदाहरण","criterion_en":"Avyayibhava rule & Vigraha"},{"step_no":2,"marks":1,"criterion_hi":"द्विगु की परिभाषा व विग्रह सहित उदाहरण","criterion_en":"Dvigu rule & Vigraha"},{"step_no":3,"marks":1,"criterion_hi":"द्वन्द्व की परिभाषा व विग्रह सहित उदाहरण","criterion_en":"Dvandva rule & Vigraha"},{"step_no":4,"marks":2,"criterion_hi":"कर्मधारय एवं बहुव्रीहि के अंतर व शुद्ध विग्रह","criterion_en":"Karmadharaya & Bahuvrihi rules + Vigraha"}]$json$::jsonb,
+    NULL,
+    true
+  )
+ON CONFLICT (id) DO UPDATE SET
+  subject_id          = EXCLUDED.subject_id,
+  chapter_id          = EXCLUDED.chapter_id,
+  topic_tag           = EXCLUDED.topic_tag,
+  bank_pool           = EXCLUDED.bank_pool,
+  question_type       = EXCLUDED.question_type,
+  difficulty_tier     = EXCLUDED.difficulty_tier,
+  exam_year_tag       = EXCLUDED.exam_year_tag,
+  q_hi                = EXCLUDED.q_hi,
+  q_en                = EXCLUDED.q_en,
+  options_json        = EXCLUDED.options_json,
+  correct_option      = EXCLUDED.correct_option,
+  clue_hi             = EXCLUDED.clue_hi,
+  clue_en             = EXCLUDED.clue_en,
+  explanation_hi      = EXCLUDED.explanation_hi,
+  explanation_en      = EXCLUDED.explanation_en,
+  model_answer_hi     = EXCLUDED.model_answer_hi,
+  model_answer_en     = EXCLUDED.model_answer_en,
+  memory_cues_json    = EXCLUDED.memory_cues_json,
+  marking_scheme_json = EXCLUDED.marking_scheme_json,
+  visual_asset_json   = EXCLUDED.visual_asset_json,
+  is_published        = EXCLUDED.is_published;
+
+-- #############################################################################
+-- CHAPTER 16: BSEB-10-SAN-CH16 — Sanskrit Translation, Letter Writing, 7-Line Paragraph & Unseen Passage (34 Marks)
+-- #############################################################################
+
+INSERT INTO public.chapter_notes (
+  chapter_id, mindmap_json, sections_json, board_capsule_json, quality_checks_json, status, version
+) VALUES (
+  'bseb-10-san-ch16',
+  $json${
+  "title_hi": "30-सेकंड माइंडमैप: 34-अंकीय रचनात्मक संस्कृत (खंड-ब)",
+  "title_en": "30-Second Mindmap: 34-Mark Composition Blueprint",
+  "read_time_seconds": 30,
+  "central_node": {
+    "id": "san16-root",
+    "label_hi": "रचनात्मक संस्कृत (34 अंक)",
+    "label_en": "Sanskrit Composition (34M)",
+    "subtitle_hi": "गद्यांश (13M) + पत्र (8M) + अनुच्छेद (7M) + अनुवाद (6M)",
+    "subtitle_en": "Unseen (13M) + Letters (8M) + Essay (7M) + Translation (6M)"
+  },
+  "branches": [
+    {
+      "id": "san16-b1",
+      "label_hi": "1. अनुवाद (6 अंक — 5 लकार चक्र)",
+      "label_en": "1. Translation (6M — 5 Lakaras)",
+      "color": "#1E3A8A",
+      "children": [
+        {
+          "id": "san16-b1a",
+          "label_hi": "लट् (पठति), लृट् (पठिष्यति), लङ् (अपठत्), लोट् (पठतु — आज्ञा), विधिलिङ् (पठेत् — चाहिए)",
+          "label_en": "Present, Future, Past, Imperative, Potential moods"
+        },
+        {
+          "id": "san16-b1b",
+          "label_hi": "महामंत्र: सः -> ति, तौ -> तः, ते -> न्ति | त्वम् -> सि, युवाम् -> थः | अहम् -> मि, वयम् -> मः",
+          "label_en": "9-Cell rule: Subject person-number MUST match Verb person-number!"
+        }
+      ]
+    },
+    {
+      "id": "san16-b2",
+      "label_hi": "2. पत्र-लेखन (8 अंक = 2 × 4 अंक)",
+      "label_en": "2. Letter Writing (8M = 2 × 4M)",
+      "color": "#059669",
+      "children": [
+        {
+          "id": "san16-b2a",
+          "label_hi": "प्रधानाध्यापक को अवकाश/शुल्क-माफ़ी पत्र (\"सेवायां, श्रीमन्तः प्रधानाध्यापकमहोदयाः...\")",
+          "label_en": "Principal application: Sevayam, Shrimantah Pradhanadhyapakah..."
+        },
+        {
+          "id": "san16-b2b",
+          "label_hi": "पिताजी को पुस्तक क्रयार्थ (पूज्य पितृवर, सादरं प्रणामाः) व मित्र को पत्र (\"प्रिय मित्र...\")",
+          "label_en": "Formal/Personal formats: Pujya Pitrivara (father), Priya Mitra (friend)"
+        }
+      ]
+    },
+    {
+      "id": "san16-b3",
+      "label_hi": "3. अनुच्छेद-लेखन (7 अंक = 7 वाक्य)",
+      "label_en": "3. Paragraph Writing (7M = 7 Lines)",
+      "color": "#D97706",
+      "children": [
+        {
+          "id": "san16-b3a",
+          "label_hi": "केवल 7 छोटे, शुद्ध संस्कृत वाक्य लिखने पर पूरे 7/7 अंक मिलते हैं!",
+          "label_en": "Exactly 7 clean, short grammatical sentences earn full 7/7!"
+        },
+        {
+          "id": "san16-b3b",
+          "label_hi": "अति-संभावित 5 विषय: अस्माकं विद्यालयः, गङ्गा नदी, पाटलिपुत्रम्, हिमालयः, मम प्रियः कविः कालिदासः",
+          "label_en": "Top 5 topics: School, Ganga, Patna, Himalayas, Kalidasa"
+        }
+      ]
+    },
+    {
+      "id": "san16-b4",
+      "label_hi": "4. अपठित गद्यांश (13 अंक = Free Score!)",
+      "label_en": "4. Unseen Passage (13M Strategy)",
+      "color": "#7C3AED",
+      "children": [
+        {
+          "id": "san16-b4a",
+          "label_hi": "एकपदेन उत्तरम् (1 शब्द में), पूर्णवाक्येन उत्तरम् (गद्यांश से हुबहू शुद्ध वाक्य) + समुचित शीर्षक",
+          "label_en": "One-word answer, full-sentence from passage + suitable title"
+        },
+        {
+          "id": "san16-b4b",
+          "label_hi": "प्रश्न में जो विभक्ति हो (कस्य/कस्मै/कुत्र), उत्तर भी उसी विभक्ति में लिखें!",
+          "label_en": "Golden rule: Match the exact Vibhakti of the question word!"
+        }
+      ]
+    }
+  ]
+}$json$::jsonb,
+  $json$[
+  {
+    "id": "san16-sec1",
+    "order": 1,
+    "heading_hi": "1. अनुवाद (6 अंक) की जादुई कुञ्जी: 9-खाना कर्ता-क्रिया चक्र एवं 5 लकार",
+    "heading_en": "1. The 9-Cell Subject-Verb Engine Across 5 Lakaras (6-Mark Translation)",
+    "analogy_hi": "संस्कृत अनुवाद दुनिया का सबसे सरल गणित है! बस **9 डिब्बों** को नंबर दे दीजिए (1 से 9 तक): यदि कर्ता डिब्बा **#7 (अहम् = मैं)** है, तो क्रिया भी डिब्बा **#7 (-आमि)** से उठाइए (**अहं पठामि**)! कभी कोई लिंग की गलती नहीं होगी — लड़का बोले या लड़की, \"अहं पठामि\" दोनों के लिए एक ही रहेगा!",
+    "analogy_en": "Sanskrit translation is pure 3×3 grid matching! Match Box #1 (*Sah*) with Box #1 (*Pathati*), Box #4 (*Tvam*) with Box #4 (*Pathasi*), and Box #7 (*Aham*) with Box #7 (*Pathami*) — zero gender confusion on verbs!",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "9-खाना कर्ता-क्रिया महाचक्र (\"पठ्\" धातु — लट्, लृट् एवं लङ् लकार)",
+      "title_en": "9-Cell Subject-Verb Matrix (Lat, Lrit & Lang Lakara)",
+      "headers_hi": [
+        "पुरुष",
+        "एकवचन (1)",
+        "द्विवचन (2)",
+        "बहुवचन (3+)"
+      ],
+      "headers_en": [
+        "Person",
+        "Singular",
+        "Dual",
+        "Plural"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "प्रथम पुरुष (वह/वे)",
+            "सः/सा — पठति / पठिष्यति / अपठत्",
+            "तौ/ते — पठतः / पठिष्यतः / अपठताम्",
+            "ते/ताः — पठन्ति / पठिष्यन्ति / अपठन्"
+          ],
+          "cells_en": [
+            "3rd (He/She/They)",
+            "Sah: pathati / pathishyati / apathat",
+            "Tau: pathatah / apathatam",
+            "Te: pathanti / apathan"
+          ]
+        },
+        {
+          "cells_hi": [
+            "मध्यम पुरुष (तुम)",
+            "त्वम् — पठसि / पठिष्यसि / अपठः",
+            "युवाम् — पठथः / पठिष्यथः / अपठतम्",
+            "यूयम् — पठथ / पठिष्यथ / अपठत"
+          ],
+          "cells_en": [
+            "2nd (You)",
+            "Tvam: pathasi / apathah",
+            "Yuvam: pathathah",
+            "Yuyam: pathatha"
+          ]
+        },
+        {
+          "cells_hi": [
+            "उत्तम पुरुष (मैं/हम)",
+            "अहम् — पठामि / पठिष्यामि / अपठम्",
+            "आवाम् — पठावः / पठिष्यावः / अपठाव",
+            "वयम् — पठामः / पठिष्यामः / अपठाम"
+          ],
+          "cells_en": [
+            "1st (I/We)",
+            "Aham: pathami / apatham",
+            "Avam: pathavah",
+            "Vayam: pathamah"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### लोट् (आज्ञा) एवं विधिलिङ् (चाहिए) + 12 गारंटीड बोर्ड अनुवाद\n- **लोट् लकार (आज्ञा):** *सः पठतु, त्वं पठ (तुम पढ़ो), अहं पठानि, वयं पठाम।*\n- **विधिलिङ् लकार (चाहिए):** *सः पठेत् (उसे पढ़ना चाहिए), त्वं पठेः, अहं पठेयम्, वयं पठेम।*\n\n#### हर साल बोर्ड में आने वाले प्रमुख अनुवाद अभ्यास:\n1. गंगा हिमालय से निकलती है। → **गङ्गा हिमालयात् प्रभवति।**\n2. वह संस्कृत पढ़ता है। → **सः संस्कृतं पठति।**\n3. राम के साथ सीता वन गई। → **रामेण सह सीता वनम् अगच्छत्।**\n4. कवियों में कालिदास श्रेष्ठ हैं। → **कवीनां (कविषु) कालिदासः श्रेष्ठः अस्ति।**\n5. गाँव के चारों ओर वृक्ष हैं। → **ग्रामं परितः वृक्षाः सन्ति।**\n6. मुझे संस्कृत अच्छी लगती है। → **मह्यं संस्कृतं रोचते।**\n7. तुम्हें प्रतिदिन पढ़ना चाहिए। → **त्वं प्रतिदिनं पठेः।**\n8. भारतवर्ष हमारा देश है। → **भारतवर्षम् अस्माकं देशः अस्ति।**",
+    "concept_md_en": "### Imperative (Lot) & Potential (Vidhiling) + Guaranteed Translations\n- **Lot:** *Tvam patha* (Read!), *Sah pathatu*.\n- **Vidhiling (\"Should\"):** *Sah pathet*, *Vayam pathema* (We should read).\n- Practising these 8 Karaka-based translations unlocks instant 6/6 marks in Section B.",
+    "exam_tip_hi": "**एक खास ट्रिक:** यदि वाक्य में **\"गए / गए थे\"** (भूतकाल) हो तो **लङ् लकार** (अगच्छत्) या आसान **\"गतः/गता\"** (क्त प्रत्यय) दोनों सही माने जाते हैं!",
+    "exam_tip_en": "For past tense sentences, both Lang Lakara (*agachchhat*) and Kta suffix (*gatah*) earn full marks.",
+    "glossary_terms": [
+      {
+        "term_hi": "उत्तम पुरुषः (अहम् / आवाम् / वयम्)",
+        "term_en": "Uttama Purusha",
+        "pronunciation_hi": "उत्तम पुरुषः",
+        "definition_hi": "मैं, हम दोनों, हम सब (हमेशा उत्तम पुरुष -मि/-वः/-मः)।",
+        "definition_en": "1st person pronouns (I / we two / all of us)."
+      },
+      {
+        "term_hi": "लृट् / लङ् / लोट् / विधिलिङ्",
+        "term_en": "5 Main Lakaras",
+        "pronunciation_hi": "पञ्च लकार",
+        "definition_hi": "लट्=वर्तमान, लृट्=भविष्यत्, लङ्=भूत, लोट्=आज्ञा, विधिलिङ्=चाहिए।",
+        "definition_en": "Present, Future, Past, Imperative, Potential."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "\"तुम सब पढ़ते हो\" और \"हम लोग संस्कृत पढ़ते हैं\" का शुद्ध संस्कृत अनुवाद क्या होगा?",
+      "q_en": "Translate \"You all read\" and \"We read Sanskrit\" into pure Sanskrit.",
+      "answer_hi": "तुम सब पढ़ते हो = **यूयं पठथ।** · हम लोग संस्कृत पढ़ते हैं = **वयं संस्कृतं पठामः।**",
+      "answer_en": "**Yuyam pathatha.** · **Vayam Sanskritam pathamah.**"
+    }
+  },
+  {
+    "id": "san16-sec2",
+    "order": 2,
+    "heading_hi": "2. संस्कृत पत्र-लेखन (8 अंक = 2 × 4 अंक): प्रधानाध्यापक, पिता व मित्र के पूर्ण टेम्पलेट",
+    "heading_en": "2. Sanskrit Letter Writing (8 Marks): 3 Ready Board-Approved Formats",
+    "analogy_hi": "बिहार बोर्ड में चार विकल्पों में से **दो पत्र** लिखने होते हैं (4 + 4 = 8 अंक)। खास बात यह है कि लगभग हर साल या तो **प्रधानाध्यापक को छुट्टी/फीस माफ़ी का आवेदन** आता है, या **पिताजी को पुस्तक खरीदने/परीक्षा की तैयारी हेतु पत्र**, या **मित्र को आमंत्रण/बधाई**! नीचे दिए 3 पूर्ण प्रारूप याद कर लें तो पूरे 8/8 अंक जेब में समझें!",
+    "analogy_en": "BSEB asks you to write 2 Sanskrit letters out of 4 choices (4+4 = 8 marks). Mastering these 3 clean, mistake-free formats covers over 90% of board papers!",
+    "visual_diagram": {
+      "type": "FLOWCHART",
+      "title_hi": "संस्कृत पत्र-लेखन के 4 आवश्यक अंग (एक भी न छोड़ें — हर अंग पर अंक!)",
+      "title_en": "4 Essential Parts of a Full-Mark Sanskrit Letter (4/4 Rubric)",
+      "direction": "LR",
+      "steps": [
+        {
+          "id": "lt-1",
+          "label_hi": "1. सेवायाम् / स्थान व तिथि",
+          "label_en": "1. Address & Date (1M)",
+          "detail_hi": "सेवायाम् + श्रीमन्तः प्रधानाध्यापकमहोदयाः... अथवा परीक्षाभवनात् + दिनांकः",
+          "detail_en": "Clean addressee / Parikshabhavanat + date on top right",
+          "accent": "indigo"
+        },
+        {
+          "id": "lt-2",
+          "label_hi": "2. विषयः व सम्बोधनम्",
+          "label_en": "2. Subject & Salutation (1M)",
+          "detail_hi": "विषयः (अवकाशार्थम् / पुस्तकक्रयार्थम्) + महोदय / पूज्य पितृवर",
+          "detail_en": "Crisp subject line + respectful greeting",
+          "accent": "amber"
+        },
+        {
+          "id": "lt-3",
+          "label_hi": "3. मुख्य विषय-वस्तु (3 वाक्य)",
+          "label_en": "3. Main Body (1.5M)",
+          "detail_hi": "सविनयं निवेदनम् अस्ति यत्... (केवल 3 सरल शुद्ध वाक्य)",
+          "detail_en": "3 error-free, clear body sentences",
+          "accent": "emerald"
+        },
+        {
+          "id": "lt-4",
+          "label_hi": "4. समापन व हस्ताक्षर",
+          "label_en": "4. Sign-off (0.5M)",
+          "detail_hi": "भवतः आज्ञाकारी शिष्यः / पुत्रः + नाम + कक्षा दशमी",
+          "detail_en": "Bhavatah ajnakari shishyah / putrah + class",
+          "accent": "slate"
+        }
+      ],
+      "edges": [
+        {
+          "from": "lt-1",
+          "to": "lt-2",
+          "label_hi": "प्रारूप",
+          "label_en": "Header"
+        },
+        {
+          "from": "lt-2",
+          "to": "lt-3",
+          "label_hi": "मूल संदेश",
+          "label_en": "Body"
+        },
+        {
+          "from": "lt-3",
+          "to": "lt-4",
+          "label_hi": "विनीत अन्त",
+          "label_en": "Closing"
+        }
+      ]
+    },
+    "concept_md_hi": "### प्रारूप 1: प्रधानाध्यापक को 2 दिन के अवकाश हेतु आवेदन पत्र (4 अंक)\n- **सेवायाम्,**\n  **श्रीमन्तः प्रधानाध्यापकमहोदयाः,**\n  *उच्च माध्यमिक विद्यालयः, कापरपुरा।*\n- **विषयः — दिनद्वयस्य अवकाशार्थम् आवेदनपत्रम्।**\n- **महाशय,**\n  सविनयं निवेदनम् अस्ति यत् अहं गतरात्रेः ज्वरेण पीड़ितः अस्मि। अतः अद्य विद्यालयम् आगन्तुम् असमर्थः अस्मि। कृपया दिनद्वयस्य (दो दिन का) अवकाशं दत्त्वा माम् अनुगृह्णन्तु।\n- **सधन्यवादः।** | **भवतः आज्ञाकारी शिष्यः:** क, ख, ग (कक्षा — दशमी, दिनांकः)।\n\n### प्रारूप 2: पिताजी को पुस्तक खरीदने के लिए रुपये मँगवाने हेतु पत्र (4 अंक)\n- **परीक्षाभवनात्**, *दिनांकः — ....*\n- **पूज्य पितृवर, सादरं प्रणामाः।**\n- अत्र कुशलं तत्रास्तु। मम वार्षिकपरीक्षा समीपे अस्ति। संस्कृत-पुस्तकानि क्रेतुं पञ्चशत-रूप्यकाणाम् आवश्यकता वर्तते। अतः कृपया शीघ्रं धनं प्रेषयन्तु। मातृचरणयोः मम प्रणामः।\n- **भवतः प्रियः पुत्रः:** क, ख, ग।",
+    "concept_md_en": "### Two Ready Templates Explained\n- Always write **परीक्षाभवनात्** and placeholder initials (*क, ख, ग* or *रामः*) instead of real personal roll numbers in board exams.\n- Keep each sentence short (5–7 words) so zero Halant/Visarga slips creep in!",
+    "exam_tip_hi": "**नियम:** \"सेवायाम्\" (सप्तमी विभक्ति) तथा **\"प्रधानाध्यापकमहोदयाः\"** में विसर्ग व **\"अस्मि\"** के साथ सदा **\"अहम्\"** का प्रयोग सुनिश्चित करें!",
+    "exam_tip_en": "Always write **Sevayam** (with halant `म्`) and pair **Aham** with **asmi** (\"I am\").",
+    "glossary_terms": [
+      {
+        "term_hi": "अनुगृह्णन्तु (अ-नु-गृ-ह्ण-न्तु)",
+        "term_en": "Anugrihnantu",
+        "pronunciation_hi": "अनुगृह्णन्तु",
+        "definition_hi": "कृपा करें / उपकृत करें (आदरार्थक बहुवचन लोट् लकार — अवकाश पत्र का अंतिम शब्द)।",
+        "definition_en": "Kindly oblige / grant favour."
+      },
+      {
+        "term_hi": "क्रेतुम् (क्रे-तुम्)",
+        "term_en": "Kretum",
+        "pronunciation_hi": "क्रेतुम्",
+        "definition_hi": "खरीदने के लिए (क्री + तुमुन् प्रत्यय)।",
+        "definition_en": "In order to buy."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "\"दो दिन की छुट्टी के लिए आवेदन-पत्र\" की संस्कृत विषय-पंक्ति क्या लिखेंगे?",
+      "q_en": "How do you write the Sanskrit Subject line for a 2-day leave application?",
+      "answer_hi": "**विषयः — दिनद्वयस्य अवकाशार्थम् आवेदनपत्रम्।**",
+      "answer_en": "**Vishayah — Dinadvayasya avakashartham avedanapatram.**"
+    }
+  },
+  {
+    "id": "san16-sec3",
+    "order": 3,
+    "heading_hi": "3. 7-अंकीय संस्कृत अनुच्छेद-लेखन (5 पक्के विषय) एवं 13-अंकीय अपठित गद्यांश",
+    "heading_en": "3. Ready 7-Sentence Paragraphs (7M) & Unseen Passage Technique (13M)",
+    "analogy_hi": "अनुच्छेद-लेखन में परीक्षक गिनकर **7 छोटे और शुद्ध वाक्य** देखता है — एक शुद्ध वाक्य पर पूरा **1 अंक**! बहुत लम्बे और कठिन वाक्य लिखने की गलती कभी न करें। और **अपठित गद्यांश (13 अंक)** तो पूरा बोनस है क्योंकि उत्तर गद्यांश के अंदर ही छिपा रहता है — बस प्रश्न की **विभक्ति (कः, किम्, कस्य, कुत्र)** पहचाननी है!",
+    "analogy_en": "In Paragraph Writing, 7 short clean sentences score 7/7 — never risk complex sentences! In the 13-mark Unseen Passage, every answer sits inside the passage: match the case ending of the question word!",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "अपठित गद्यांश (13 अंक) में प्रश्नवाचक शब्दों से सटीक उत्तर पकड़ने की कुञ्जी",
+      "title_en": "Unseen Passage Question-Word Matching Key (13 Marks)",
+      "headers_hi": [
+        "संस्कृत प्रश्नवाचक शब्द",
+        "अर्थ",
+        "गद्यांश में उत्तर की विभक्ति"
+      ],
+      "headers_en": [
+        "Question Word",
+        "Meaning",
+        "Target Case in Answer"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "कः / का / किम् / के?",
+            "कौन / क्या?",
+            "प्रथमा या द्वितीया विभक्ति (कर्ता या कर्म एक-दो शब्द)"
+          ],
+          "cells_en": [
+            "Kah / Ka / Kim?",
+            "Who / What?",
+            "Nominative or Accusative"
+          ]
+        },
+        {
+          "cells_hi": [
+            "कस्य / कस्याः / केषाम्?",
+            "किसका / किनका?",
+            "षष्ठी विभक्ति (-स्य / -आः / -आनाम् अंत वाले शब्द)"
+          ],
+          "cells_en": [
+            "Kasya / Kasyah?",
+            "Whose?",
+            "Genitive (-sya / -nam)"
+          ]
+        },
+        {
+          "cells_hi": [
+            "कुत्र / कस्मिन्?",
+            "कहाँ / किसमें?",
+            "सप्तमी विभक्ति (-ए / -आयाम् / -ईषु अंत वाला स्थान)"
+          ],
+          "cells_en": [
+            "Kutra / Kasmin?",
+            "Where?",
+            "Locative (-e / -ayam)"
+          ]
+        },
+        {
+          "cells_hi": [
+            "कस्मात् / कुतः?",
+            "कहाँ से / क्यों?",
+            "पञ्चमी विभक्ति (-आत् / -तः अंत वाला शब्द)"
+          ],
+          "cells_en": [
+            "Kasmat / Kutah?",
+            "From where?",
+            "Ablative (-at / -tah)"
+          ]
+        },
+        {
+          "cells_hi": [
+            "अस्य गद्यांशस्य उचितं शीर्षकं लिखत",
+            "सही शीर्षक दें",
+            "पूरा अनुच्छेद जिस मुख्य विषय (जैसे विद्या, परोपकारः, गङ्गा) पर हो!"
+          ],
+          "cells_en": [
+            "Suitable Title",
+            "Heading",
+            "Short noun phrase summarizing central topic"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### दो सुपर-हिट 7-वाक्य संस्कृत अनुच्छेद (7/7 अंक के लिए तैयार)\n#### 1. अस्माकं विद्यालयः (हमारा विद्यालय)\n1. **मम विद्यालयः ग्रामस्य समीपे अस्ति।**\n2. **अयं बिहारस्य एकः आदर्शः विद्यालयः वर्तते।**\n3. **अत्र पञ्चदश योग्याः शिक्षकाः पाठयन्ति।**\n4. **अस्माकं प्रधानाध्यापकः अतीव विनम्रः विद्वान् च अस्ति।**\n5. **विद्यालये एकः विशालः पुस्तकालयः क्रीडाक्षेत्रं च स्तः।**\n6. **सर्वे छात्राः अनुशासनेन पठन्ति क्रीडन्ति च।**\n7. **मह्यं मम विद्यालयः अतीव रोचते।**\n\n#### 2. गङ्गा नदी / हिमालयः (मुख्य वाक्य-सेट)\n1. **गङ्गा भारतस्य पवित्रा पवित्रतमा च नदी अस्ति।**\n2. **इयं हिमालयात् प्रभवति बङ्गोपसागरे च पतति।**\n3. **गङ्गायाः जलं निर्मलं पवित्रं च वर्तते।**\n4. **अस्याः तटे पाटलिपुत्र-काशी-हरिद्वार-नगराणि स्थितानि सन्ति।**\n5. **कृषकाः अस्याः जलेन क्षेत्राणि सिञ्चन्ति।**\n6. **अस्यां नद्यां नौकाः अपि चलन्ति।**\n7. **जनाः गङ्गां मातरमिव पूजयन्ति।**",
+    "concept_md_en": "### Ready 7-Line Paragraph Sets\n- Both *Asmakam Vidyalayah* and *Ganga Nadi* use simple Present Tense (*Lat Lakara*) sentences of 5–7 words — maximizing accuracy for full 7/7 scores.",
+    "exam_tip_hi": "गद्यांश में **एकपदेन उत्तरम्** हमेशा **केवल एक पद (1 शब्द)** में लिखें, और **पूर्णवाक्येन उत्तरम्** पूरे वाक्य के साथ लिखें — निर्देश ध्यान से पढ़ें!",
+    "exam_tip_en": "Strictly obey Passage instructions: **Ekapadena** = strictly ONE word; **Purnavakyena** = complete sentence ending in `।`!",
+    "glossary_terms": [
+      {
+        "term_hi": "एकपदेन / पूर्णवाक्येन",
+        "term_en": "Ekapadena / Purnavakyena",
+        "pronunciation_hi": "ए-क-प-दे-न",
+        "definition_hi": "एक शब्द में उत्तर देना / पूरे वाक्य में उत्तर देना (अपठित गद्यांश नियम)।",
+        "definition_en": "One-word answer vs full-sentence answer."
+      },
+      {
+        "term_hi": "समुचितं शीर्षकम्",
+        "term_en": "Samuchitam Shirshakam",
+        "pronunciation_hi": "शी-र्ष-क-म्",
+        "definition_hi": "गद्यांश का उपयुक्त शीर्षक (हेडिंग)।",
+        "definition_en": "Appropriate title for the unseen passage."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "यदि गद्यांश में प्रश्न हो — \"कस्याः जलं पवित्रम् अस्ति?\" और पाठ में लिखा हो \"गङ्गायाः जलं पवित्रम् अस्ति\", तो एकपदेन उत्तर क्या होगा?",
+      "q_en": "If the passage says \"Gangayah jalam pavitram asti\", what is the one-word answer to \"Kasyah jalam pavitram asti?\"",
+      "answer_hi": "केवल एक पद उसी षष्ठी विभक्ति में: **गङ्गायाः**!",
+      "answer_en": "Strictly one word matching Genitive feminine: **Gangayah**!"
+    }
+  },
+  {
+    "id": "san16-sec4",
+    "order": 4,
+    "heading_hi": "4. मम प्रियः कविः (कालिदासः), हिमालयः तथा परीक्षा-कक्ष 50/50 रणनीति",
+    "heading_en": "4. Essay on Kalidasa / Himalayas & Section-B Full-Marks Checklist",
+    "analogy_hi": "पूरा पेपर कैसे हल करें कि 95+ अंक पक्के आएँ? पहले **खंड-अ (OMR)** के 100 में से केवल वे **50 सबसे आसान** प्रश्न चुनें जिनमें 100% विश्वास हो (पाठ्यपुस्तक के 25 सीधे तथ्य + व्याकरण के 25 सरल प्रश्न)। फिर **खंड-ब** में साफ़-सुथरा अनुच्छेद, 2 पत्र, 6 आसान अनुवाद और 8 हिंदी लघु उत्तर लिखें!",
+    "analogy_en": "Smart Exam Strategy: Out of 100 OMR MCQs, pick the 50 clearest ones you are 100% sure of; then write clean, concise Section-B answers with accurate Visarga/Halant!",
+    "visual_diagram": {
+      "type": "COMPARISON_TABLE",
+      "title_hi": "BSEB कक्षा 10 संस्कृत (कोड 105) — पूर्ण 100-अंकीय परीक्षा ब्लूप्रिंट",
+      "title_en": "BSEB Class 10 Sanskrit (Code 105) 100-Mark Exam Blueprint",
+      "headers_hi": [
+        "खण्ड व प्रश्न प्रकार",
+        "प्रश्नों की संख्या (विकल्प सहित)",
+        "कुल अंक"
+      ],
+      "headers_en": [
+        "Section & Task",
+        "Questions Attempted",
+        "Marks"
+      ],
+      "rows": [
+        {
+          "cells_hi": [
+            "खण्ड-अ: वस्तुनिष्ठ प्रश्न (OMR)",
+            "100 में से कोई 50 प्रश्न (किताब + व्याकरण)",
+            "50 अंक"
+          ],
+          "cells_en": [
+            "Section A: Objective MCQs",
+            "Any 50 out of 100",
+            "50 Marks"
+          ]
+        },
+        {
+          "cells_hi": [
+            "खण्ड-ब (1): अपठित गद्यांश",
+            "दो गद्यांश (7 + 6 अंक, क व ख)",
+            "13 अंक"
+          ],
+          "cells_en": [
+            "Section B(1): Unseen Passages",
+            "2 passages (7+6)",
+            "13 Marks"
+          ]
+        },
+        {
+          "cells_hi": [
+            "खण्ड-ब (2): संस्कृत पत्र-लेखन",
+            "4 में से कोई 2 पत्र (4 + 4 अंक)",
+            "8 अंक"
+          ],
+          "cells_en": [
+            "Section B(2): Letter Writing",
+            "Any 2 out of 4",
+            "8 Marks"
+          ]
+        },
+        {
+          "cells_hi": [
+            "खण्ड-ब (3): अनुच्छेद-लेखन",
+            "5 विषयों में से 1 पर 7 संस्कृत वाक्य",
+            "7 अंक"
+          ],
+          "cells_en": [
+            "Section B(3): Essay (7 lines)",
+            "1 topic out of 5",
+            "7 Marks"
+          ]
+        },
+        {
+          "cells_hi": [
+            "खण्ड-ब (4): हिन्दी से संस्कृत अनुवाद",
+            "12 में से कोई 6 वाक्य",
+            "6 अंक"
+          ],
+          "cells_en": [
+            "Section B(4): Translation",
+            "Any 6 out of 12",
+            "6 Marks"
+          ]
+        },
+        {
+          "cells_hi": [
+            "खण्ड-ब (5): लघु उत्तरीय प्रश्न (हिंदी में)",
+            "16 में से कोई 8 प्रश्न (पीयूषम्-2 से)",
+            "16 अंक"
+          ],
+          "cells_en": [
+            "Section B(5): Short Qs (Hindi)",
+            "Any 8 out of 16",
+            "16 Marks"
+          ]
+        }
+      ]
+    },
+    "concept_md_hi": "### 7-वाक्य अनुच्छेद — मम प्रियः कविः (कालिदासः)\n1. **मम प्रियः कविः महाकविः कालिदासः अस्ति।**\n2. **सः संस्कृतसाहित्यस्य सर्वश्रेष्ठः कविः आसीत्।**\n3. **कालिदासः महाराज-विक्रमादित्यस्य राजकविः आसीत्।**\n4. **तेन अभिज्ञानशाकुन्तलम् इति विश्वप्रसिद्धं नाटकं रचितम्।**\n5. **रघुवंशं कुमारसम्भवञ्च तस्य द्वे महाकाव्ये स्तः।**\n6. **मेघदूतं ऋतुसंहारञ्च तस्य गीतिकाव्ये स्तः।**\n7. **उपमा कालिदासस्य इति उक्तिः सर्वत्र प्रसिद्धा अस्ति।**",
+    "concept_md_en": "### Final 7-Line Template: My Favourite Poet (Kalidasa)\n- Notice how every sentence uses clean *Asit*, *Asti*, or *Stah* verbs with zero risk of grammatical errors!",
+    "exam_tip_hi": "अंतिम गोल्डन टिप: **लघु उत्तरीय (16 अंक)** संस्कृत में नहीं बल्कि **हिंदी** में लिखने होते हैं — समय बचाकर 2-अंकीय हिंदी उत्तर साफ़ व बिंदुवार लिखें!",
+    "exam_tip_en": "Crucial reminder: The 8 × 2-mark textbook questions in Section B(5) are answered in **Hindi**, saving plenty of exam time!",
+    "glossary_terms": [
+      {
+        "term_hi": "सविनयं निवेदनम्",
+        "term_en": "Savinayam nivedanam",
+        "pronunciation_hi": "स-वि-न-यम्",
+        "definition_hi": "विनम्र निवेदन है (हर औपचारिक संस्कृत पत्र की आरम्भिक पंक्ति)।",
+        "definition_en": "Humble submission / respectful request."
+      },
+      {
+        "term_hi": "बङ्गोपसागरः",
+        "term_en": "Bangopasagarah",
+        "pronunciation_hi": "बङ्गोपसागरः",
+        "definition_hi": "बंगाल की खाड़ी (गङ्गा नदी अनुच्छेद हेतु उपयोगी)।",
+        "definition_en": "Bay of Bengal."
+      }
+    ],
+    "quick_check": {
+      "q_hi": "बिहार बोर्ड कक्षा 10 संस्कृत परीक्षा में अनुच्छेद-लेखन कितने अंकों का होता है और उसमें कितने वाक्य लिखने होते हैं?",
+      "q_en": "How many marks and sentences are required for Sanskrit Paragraph Writing in BSEB Class 10?",
+      "answer_hi": "**7 अंक** का होता है और उसमें **7 शुद्ध संस्कृत वाक्य** लिखने होते हैं।",
+      "answer_en": "**7 marks** requiring **7 clean Sanskrit sentences**."
+    }
+  }
+]$json$::jsonb,
+  $json${
+  "important_formulas": [],
+  "key_dates_or_facts": [
+    {
+      "tag": "परीक्षा संरचना",
+      "fact_hi": "कुल 100 अंक = खण्ड-अ (50M OMR) + खण्ड-ब (13M गद्यांश + 8M पत्र + 7M अनुच्छेद + 6M अनुवाद + 16M हिंदी लघु प्रश्न)।",
+      "fact_en": "50M Objective + 50M Subjective (13+8+7+6+16)."
+    },
+    {
+      "tag": "कर्ता-क्रिया मेल",
+      "fact_hi": "सः/बालकः -> त्/ति, तौ -> तः, ते -> न्ति | त्वम् -> सि | अहम् -> मि | वयम् -> मः।",
+      "fact_en": "Person & Number of verb must strictly match subject."
+    },
+    {
+      "tag": "पत्र-लेखन मंत्र",
+      "fact_hi": "प्रधानाध्यापक: सेवायाम्... महोदय/सविनयं निवेदनम् | पिता: पूज्य पितृवर, सादरं प्रणामाः।",
+      "fact_en": "Use standard salutations and short 3-line body."
+    },
+    {
+      "tag": "अपठित गद्यांश",
+      "fact_hi": "एकपदेन = 1 शब्द; पूर्णवाक्येन = गद्यांश का पूरा वाक्य; प्रश्न की विभक्ति के समान उत्तर की विभक्ति।",
+      "fact_en": "Match question Vibhakti strictly in Ekapadena/Purnavakyena."
+    }
+  ],
+  "common_bseb_mistakes": [
+    {
+      "mistake_hi": "\"अहम्\" के साथ प्रथम पुरुष (\"अहं पठति\" या \"अहं अस्ति\") लगा देना।",
+      "mistake_en": "Pairing \"Aham\" with 3rd person \"pathati/asti\".",
+      "fix_hi": "अहम् (मैं) के साथ सदैव **उत्तम पुरुष एकवचन (-मि)** लगता है → **अहं पठामि / अहम् अस्मि**!",
+      "fix_en": "\"Aham\" ALWAYS takes 1st person singular (-mi): **Aham pathami / asmi**!"
+    },
+    {
+      "mistake_hi": "एकपदेन उत्तर में भी पूरा बड़ा पैराग्राफ या वाक्य लिख देना।",
+      "mistake_en": "Writing full sentences under Ekapadena.",
+      "fix_hi": "**एकपदेन** में केवल **1 शब्द** लिखें; **पूर्णवाक्येन** में ही पूरा वाक्य लिखें!",
+      "fix_en": "Ekapadena = 1 word ONLY; Purnavakyena = full sentence."
+    }
+  ],
+  "high_yield_pyq_topics": [
+    {
+      "topic_hi": "6-अंकीय हिन्दी से संस्कृत अनुवाद (लकार एवं कारक आधारित)",
+      "topic_en": "Hindi-to-Sanskrit 6M Translation",
+      "years": [
+        "2021",
+        "2023",
+        "2024"
+      ],
+      "expected_marks": 6
+    },
+    {
+      "topic_hi": "प्रधानाध्यापक/पिता पत्र (8M) एवं 7-वाक्य अनुच्छेद (7M)",
+      "topic_en": "Letter Writing & 7-Line Paragraph",
+      "years": [
+        "2020",
+        "2022",
+        "2024"
+      ],
+      "expected_marks": 15
+    }
+  ]
+}$json$::jsonb,
+  $json${"hindi_reviewed":true,"english_reviewed":true,"visuals_count":4,"analogy_count":4,"bseb_pyq_mapped":true,"syllabus_year":"2026-27"}$json$::jsonb,
+  'PUBLISHED',
+  1
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  mindmap_json        = EXCLUDED.mindmap_json,
+  sections_json       = EXCLUDED.sections_json,
+  board_capsule_json  = EXCLUDED.board_capsule_json,
+  quality_checks_json = EXCLUDED.quality_checks_json,
+  status              = EXCLUDED.status,
+  version             = EXCLUDED.version;
+
+INSERT INTO public.lesson_plans (
+  chapter_id, duration_periods, objectives_hi, objectives_en,
+  teaching_steps_json, blackboard_points_json, classroom_activities_json, homework_json, common_student_misconceptions_json
+) VALUES (
+  'bseb-10-san-ch16',
+  3,
+  'छात्र 9-खाना कर्ता-क्रिया चक्र से शुद्ध संस्कृत अनुवाद कर सकेंगे, तीन प्रारूपों में संस्कृत पत्र व 7-वाक्य अनुच्छेद लिख सकेंगे तथा 13-अंकीय गद्यांश हल कर सकेंगे।',
+  'Students will apply the 9-cell conjugation matrix to translate accurately, write Sanskrit letters & 7-line paragraphs, and solve unseen passages.',
+  $json$[
+  {
+    "period_no": 1,
+    "duration_mins": 40,
+    "phase_hi": "9-खाना कर्ता-क्रिया चक्र व 5 लकारों से 10 अनुवाद अभ्यास",
+    "phase_en": "Period 1: 9-Cell Conjugation Grid & Live Translation Drill",
+    "teacher_action_hi": "ब्लैकबोर्ड पर 3×3 की तालिका बनाकर 1–9 तक नंबर लिखें। दिखाएँ कि सः #1 है तो पठति #1, त्वम् #4 तो पठसि #4, अहम् #7 तो पठामि #7! फिर 8 बोर्ड PYQ अनुवाद हल कराएँ।",
+    "teacher_action_en": "Draw the 3×3 grid numbered 1–9 to teach foolproof person-number agreement, then solve 8 board translations together.",
+    "student_check_hi": "तीनों पुरुषों के 1-1 वाक्य बोलकर भरवाएँ: सः _____, त्वं _____, अहं _____।",
+    "student_check_en": "Check agreement across Sah, Tvam, and Aham."
+  },
+  {
+    "period_no": 2,
+    "duration_mins": 40,
+    "phase_hi": "संस्कृत पत्र-लेखन के 4 अंग व दोनों बोर्ड टेम्पलेट्स",
+    "phase_en": "Period 2: 4-Part Sanskrit Letter Format & Guided Practice",
+    "teacher_action_hi": "प्रधानाध्यापक को अवकाश पत्र और पिता को पुस्तक-क्रयार्थ पत्र का ढाँचा बोर्ड पर लिखकर प्रत्येक भाग के अंक (1 + 1 + 1.5 + 0.5) समझाएँ।",
+    "teacher_action_en": "Present the Leave Application and Father Letter templates on board with marking breakup.",
+    "student_check_hi": "छात्रों से अपनी कॉपी में केवल \"सेवायाम्\" और \"विषयः\" पंक्ति शुद्ध लिखवाकर जाँचें।",
+    "student_check_en": "Inspect students’ Sevayam header and Vishayah lines for Visarga/Halant."
+  },
+  {
+    "period_no": 3,
+    "duration_mins": 40,
+    "phase_hi": "7-वाक्य अनुच्छेद (विद्यालय/गङ्गा) एवं 13M अपठित गद्यांश कुञ्जी",
+    "phase_en": "Period 3: 7-Sentence Paragraph Lab & Unseen Passage Drill",
+    "teacher_action_hi": "एक छोटा 4-पंक्ति का संस्कृत गद्यांश बोर्ड पर लिखकर कः, कस्य, कुत्र प्रश्नों के एकपदेन व पूर्णवाक्येन उत्तर निकलवाएँ और \"अस्माकं विद्यालयः\" के 7 छोटे वाक्य लिखवाएँ।",
+    "teacher_action_en": "Solve a sample 4-line unseen passage matching question Vibhaktis and draft the 7-line School essay.",
+    "student_check_hi": "हर छात्र से गद्यांश का समुचित शीर्षक (Title) पूछें।",
+    "student_check_en": "Ask students to propose a suitable 1–2 word Sanskrit title."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "heading_hi": "ब्लैकबोर्ड 34-अंक रचना महामन्त्र",
+    "heading_en": "Blackboard 34-Mark Section-B Key",
+    "points_hi": [
+      "9-खाना नियम: सः(ति), तौ(तः), ते(न्ति) | त्वम्(सि), युवाम्(थः), यूयम्(थ) | अहम्(मि), आवाम्(वः), वयम्(मः)",
+      "5 लकार (पठ्): लट् (पठति) | लृट् (पठिष्यति) | लङ् (अपठत्) | लोट् (पठतु/पठ) | विधिलिङ् (पठेत्)",
+      "पत्र-लेखन (8M): सेवायाम्, श्रीमन्तः प्रधानाध्यापकमहोदयाः... विषयः... सविनयं निवेदनम् अस्ति यत्...",
+      "अनुच्छेद (7M): 7 छोटे सरल वाक्य (अस्माकं विद्यालयः / गङ्गा / पाटलिपुत्रम् / हिमालयः / कालिदासः)"
+    ],
+    "points_en": [
+      "3x3 Subject-Verb Grid across Lat, Lrit, Lang, Lot, Vidhiling",
+      "4-part Principal & Father letter formats (4+4=8M)",
+      "7 short clean lines for Essays (7M) + Vibhakti matching for Passages (13M)"
+    ]
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "title_hi": "मेरा स्कूल — 7 शुद्ध संस्कृत वाक्य निर्माण (समूह गतिविधि)",
+    "title_en": "Build Your Own 7-Line School Essay Together",
+    "materials_hi": "ब्लैकबोर्ड और अभ्यास कॉपी",
+    "materials_en": "Chalkboard & notebooks",
+    "steps_hi": "7 छात्र क्रम से अपने विद्यालय के बारे में 1-1 सरल संस्कृत वाक्य बोलें और पूरी कक्षा बोर्ड पर मिलाकर देखे कि किस वाक्य में क्या सुधार होगा।",
+    "steps_en": "7 students each contribute 1 simple sentence on their school while peers verify verb endings."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "level": "FOUNDATION",
+    "task_hi": "\"पठ्\" या \"गम्\" धातु के सभी पाँच लकारों में 9-खाना तालिका कॉपी में लिखें।",
+    "task_en": "Write the 9-cell conjugation grid for \"Path\" or \"Gam\" in all 5 Lakaras."
+  },
+  {
+    "level": "BOARD",
+    "task_hi": "प्रधानाध्यापक को 2 दिन के अवकाश का संस्कृत आवेदन-पत्र और 6 हिन्दी वाक्यों का संस्कृत अनुवाद लिखें।",
+    "task_en": "Write the 2-day leave application in Sanskrit and translate 6 sentences."
+  },
+  {
+    "level": "CHALLENGE",
+    "task_hi": "\"अस्माकं विद्यालयः\" अथवा \"गङ्गा नदी\" पर बिना देखे 7 शुद्ध संस्कृत वाक्यों का अनुच्छेद लिखें।",
+    "task_en": "Write a clean 7-sentence Sanskrit paragraph on Asmakam Vidyalayah or Ganga Nadi."
+  }
+]$json$::jsonb,
+  $json$[
+  {
+    "misconception_hi": "छात्र पत्र-लेखन में अपना वास्तविक नाम व रोल नंबर लिख देते हैं या हिंदी शब्दों के पीछे केवल विसर्ग लगाकर संस्कृत बना देते हैं।",
+    "misconception_en": "Students write real personal names or tack Visarga onto Hindi words instead of real Sanskrit.",
+    "correction_hi": "बोर्ड परीक्षा में **क, ख, ग** या निर्धारित काल्पनिक नाम लिखें, तथा सही संस्कृत क्रिया व शब्द (*अस्मि, वर्तते, क्रेतुम्, अनुगृह्णन्तु*) प्रयुक्त करें।",
+    "correction_en": "Use placeholders like क, ख, ग in exams and authentic Sanskrit verbs/vocabulary."
+  }
+]$json$::jsonb
+) ON CONFLICT (chapter_id) DO UPDATE SET
+  duration_periods                   = EXCLUDED.duration_periods,
+  objectives_hi                      = EXCLUDED.objectives_hi,
+  objectives_en                      = EXCLUDED.objectives_en,
+  teaching_steps_json                = EXCLUDED.teaching_steps_json,
+  blackboard_points_json             = EXCLUDED.blackboard_points_json,
+  classroom_activities_json          = EXCLUDED.classroom_activities_json,
+  homework_json                      = EXCLUDED.homework_json,
+  common_student_misconceptions_json = EXCLUDED.common_student_misconceptions_json;
+
+INSERT INTO public.questions (
+  id, subject_id, chapter_id, topic_tag, bank_pool, question_type, difficulty_tier, exam_year_tag,
+  q_hi, q_en, options_json, correct_option, clue_hi, clue_en, explanation_hi, explanation_en,
+  model_answer_hi, model_answer_en, memory_cues_json, marking_scheme_json, visual_asset_json, is_published
+) VALUES
+  (
+    '10000009-0008-4000-8000-000000000001', 'bseb-10-sil-san', 'bseb-10-san-ch16', 'कर्ता-क्रिया पुरुष मिलान', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', 'BSEB 2023',
+    'लट् लकार में सः, ते, त्वम्, अहम् और वयम् के साथ क्रिया का अंतिम प्रत्यय क्या लगता है?',
+    'State the Present Tense (Lat Lakara) verb endings for Sah, Te, Tvam, Aham, and Vayam.',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "सः · ते · त्वम् · अहम् · वयम् — लट् लकार में प्रत्येक के साथ \"पठ्\" धातु का रूप बताएँ।",
+  "front_en": "Conjugate \"Path\" (to read) for Sah, Te, Tvam, Aham, and Vayam in Present Tense.",
+  "back_hi": "सः पठति · ते पठन्ति · त्वं पठसि · अहं पठामि · वयं पठामः।",
+  "back_en": "Sah pathati · Te pathanti · Tvam pathasi · Aham pathami · Vayam pathamah.",
+  "pronunciation_hi": "प-ठ-ति · प-ठ-न्ति · प-ठ-सि · प-ठा-मि · प-ठा-मः",
+  "mnemonic_hi": "प्रथम: ति-तः-न्ति · मध्यम: सि-थः-थ · उत्तम: मि-वः-मः!",
+  "mnemonic_en": "Formula: ti-tah-nti | si-thah-tha | mi-vah-mah!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0008-4000-8000-000000000002', 'bseb-10-sil-san', 'bseb-10-san-ch16', 'पाँचों लकार पहचान', 'PRACTICE', 'FLASHCARD', 'FOUNDATION', NULL,
+    'पाँच प्रमुख लकार कौन-से हैं और किस काल/अर्थ में प्रयुक्त होते हैं?',
+    'Name the 5 essential Lakaras and the tense/mood each expresses.',
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "FLASHCARD",
+  "front_hi": "लट् · लृट् · लङ् · लोट् · विधिलिङ् — प्रत्येक का काल/अर्थ और एक उदाहरण बताएँ।",
+  "front_en": "Give tense/mood and one example each for Lat, Lrit, Lang, Lot, and Vidhiling.",
+  "back_hi": "लट् (वर्तमान: पठति) · लृट् (भविष्यत्: पठिष्यति) · लङ् (भूत: अपठत्) · लोट् (आज्ञा: पठतु) · विधिलिङ् (चाहिए: पठेत्)।",
+  "back_en": "Lat (Present: pathati) · Lrit (Future: pathishyati) · Lang (Past: apathat) · Lot (Order: pathatu) · Vidhiling (Should: pathet).",
+  "pronunciation_hi": "ल-ट् · लृ-ट् · ल-ङ् · लो-ट् · वि-धि-लि-ङ्",
+  "mnemonic_hi": "आज्ञा = लोट् (अंत में -तु/अ); चाहिए = विधिलिङ् (ऊपर ए की मात्रा -एत्)!",
+  "mnemonic_en": "Look for \"a-\" prefix in Lang (past), \"-ishya-\" in Lrit (future), and \"-et\" in Vidhiling!"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0008-4000-8000-000000000003', 'bseb-10-sil-san', 'bseb-10-san-ch16', 'बोर्ड अनुवाद मिलान', 'PRACTICE', 'MATCH_PAIRS', 'FOUNDATION', 'BSEB 2024',
+    'हिन्दी वाक्यों को उनके 100% शुद्ध संस्कृत अनुवाद से सुमेलित करें:',
+    'Match each Hindi board sentence with its exact Sanskrit translation:',
+    NULL, NULL,
+    'कारक, वचन और लकार ध्यान से मिलाएँ।', 'Check Vibhakti and Lakara endings carefully.',
+    'चारों वाक्य BSEB मैट्रिक के सर्वाधिक दोहराए जाने वाले अनुवाद हैं।', 'All 4 match classic BSEB Section B translations.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "MATCH_PAIRS",
+  "instruction_hi": "सही संस्कृत अनुवाद मिलाएँ",
+  "instruction_en": "Match Hindi sentences to Sanskrit translations",
+  "pairs": [
+    {
+      "id": "s16-m1",
+      "left_hi": "गंगा हिमालय से निकलती है।",
+      "left_en": "Ganga rises from Himalayas.",
+      "right_hi": "गङ्गा हिमालयात् प्रभवति।",
+      "right_en": "Ganga Himalayat prabhavati."
+    },
+    {
+      "id": "s16-m2",
+      "left_hi": "गाँव के चारों ओर वृक्ष हैं।",
+      "left_en": "Trees surround the village.",
+      "right_hi": "ग्रामं परितः वृक्षाः सन्ति।",
+      "right_en": "Gramam paritah vrikshah santi."
+    },
+    {
+      "id": "s16-m3",
+      "left_hi": "मुझे संस्कृत अच्छी लगती है।",
+      "left_en": "I like Sanskrit.",
+      "right_hi": "मह्यं संस्कृतं रोचते।",
+      "right_en": "Mahyam Sanskritam rochate."
+    },
+    {
+      "id": "s16-m4",
+      "left_hi": "मैं संस्कृत पढ़ता हूँ।",
+      "left_en": "I read Sanskrit.",
+      "right_hi": "अहं संस्कृतं पठामि।",
+      "right_en": "Aham Sanskritam pathami."
+    }
+  ]
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0008-4000-8000-000000000004', 'bseb-10-sil-san', 'bseb-10-san-ch16', 'अनुवाद निर्माण 1', 'PRACTICE', 'SENTENCE_BUILDER', 'FOUNDATION', 'BSEB 2023',
+    'संस्कृत अनुवाद बनाएँ: "मैं कल घर जाऊँगा।" (लृट् लकार — भविष्यत् काल)',
+    'Build the Future Tense Sanskrit translation: "I shall go home tomorrow."',
+    NULL, NULL,
+    'आने वाला कल = "श्वः"; कर्ता "अहं" के साथ उत्तम पुरुष "गमिष्यामि" रखें!', 'Tomorrow = "श्वः"; pair "अहं" with 1st person future "गमिष्यामि".',
+    'श्वः = आने वाला कल (ह्यः = बीता हुआ कल)। शुद्ध वाक्य: "अहं श्वः गृहं गमिष्यामि"।', 'Correct translation: "अहं श्वः गृहं गमिष्यामि".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "मैं कल (आने वाला कल) घर जाऊँगा।",
+  "prompt_en": "Build this Future Tense (Lrit Lakara) board translation",
+  "grammar_formula": "उत्तम पुरुष (अहम्) + अव्यय (श्वः) + कर्म (गृहम्) + लृट् (-इष्यामि)",
+  "tokens": [
+    "अहं",
+    "श्वः",
+    "गृहं",
+    "गमिष्यामि"
+  ],
+  "distractors": [
+    "ह्यः",
+    "गमिष्यति"
+  ],
+  "correct_sentence": "अहं श्वः गृहं गमिष्यामि",
+  "pronunciation_hi": "अ-हं श्वः गृ-हं ग-मि-ष्या-मि"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0008-4000-8000-000000000005', 'bseb-10-sil-san', 'bseb-10-san-ch16', 'अनुच्छेद वाक्य 2', 'PRACTICE', 'SENTENCE_BUILDER', 'BOARD', NULL,
+    'अनुच्छेद हेतु शुद्ध संस्कृत वाक्य बनाएँ: "हम सब को सदा सत्य बोलना चाहिए।" (विधिलिङ्)',
+    'Assemble the Potential Mood (Vidhiling) sentence: "We all should always speak the truth."',
+    NULL, NULL,
+    'कर्ता "वयं" के साथ उत्तम पुरुष बहुवचन विधिलिङ् क्रिया "वदेम" जोड़ें।', 'Pair "वयं" with 1st person plural Vidhiling "वदेम".',
+    'शुद्ध वाक्य: "वयं सदा सत्यं वदेम"।', 'Exact sentence: "वयं सदा सत्यं वदेम".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SENTENCE_BUILDER",
+  "prompt_hi": "हम सबको सदा सत्य बोलना चाहिए। (विधिलिङ् लकार)",
+  "prompt_en": "Build this Vidhiling sentence for Sanskrit essays & translation",
+  "grammar_formula": "उत्तम बहुवचन (वयम्) + अव्यय (सदा) + कर्म (सत्यम्) + विधिलिङ् (वदेम)",
+  "tokens": [
+    "वयं",
+    "सदा",
+    "सत्यं",
+    "वदेम"
+  ],
+  "distractors": [
+    "वदेत्",
+    "वदामः"
+  ],
+  "correct_sentence": "वयं सदा सत्यं वदेम",
+  "pronunciation_hi": "व-यं स-दा स-त्यं व-दे-म"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0008-4000-8000-000000000006', 'bseb-10-sil-san', 'bseb-10-san-ch16', 'पत्र-लेखन व अनुवाद लैब', 'PRACTICE', 'SCENARIO_LAB', 'BOARD', 'BSEB 2024',
+    'प्रधानाध्यापक को 2 दिन के अवकाश के संस्कृत आवेदन-पत्र की सबसे शुद्ध आरम्भिक पंक्ति व निवेदन चुनें:',
+    'Pick the 100% error-free opening and request line for a Sanskrit leave application to your Principal:',
+    NULL, NULL,
+    'सेवायाम्, प्रधानाध्यापकमहोदयाः, अहम् + अस्मि, तथा दिनद्वयस्य अवकाशं जाँचें।', 'Verify "Sevayam", "aham... asmi", and "dinadvayasya avakasham".',
+    'सही विभक्ति, संबोधन व कर्ता-क्रिया मिलान (*अहं... अस्मि*) केवल इसी प्रारूप में शुद्ध है।', 'Clean Sevayam header + proper 1st-person verb "asmi" earns full 4/4.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    $json${
+  "kind": "SCENARIO_LAB",
+  "variant": "EMAIL_COMPOSER",
+  "scene_title_hi": "बोर्ड पत्र-लेखन जाँच: प्रधानाध्यापक को अवकाश प्रार्थना-पत्र",
+  "scene_title_en": "Letter Check: Sanskrit Leave Application to Principal",
+  "prompt_hi": "निम्न में से कौन-सा संस्कृत पत्र-अंश पूरे 4/4 अंक दिलाने योग्य पूर्णतः शुद्ध है?",
+  "prompt_en": "Select the error-free formal Sanskrit application excerpt:",
+  "scene_diagram": null,
+  "choices": [
+    {
+      "id": "c1",
+      "icon": "FileText",
+      "label_hi": "सेवायां, श्रीमान् प्रधानाध्यापक, मम नाम मोहन अस्ति अहं न गच्छति।",
+      "label_en": "Sevayam... aham na gachchhati (wrong verb person)."
+    },
+    {
+      "id": "c2",
+      "icon": "PenTool",
+      "label_hi": "पूज्य पितृवर प्रधानाध्यापक महोदय, अत्र कुशलं तत्रास्तु।",
+      "label_en": "Uses father salutation for school Principal."
+    },
+    {
+      "id": "c3",
+      "icon": "Mail",
+      "label_hi": "प्रिय मित्र प्रधानाध्यापक, दो दिन का छुट्टी देहि।",
+      "label_en": "Treats Principal as friend with mixed Hindi."
+    },
+    {
+      "id": "c4",
+      "icon": "Sparkles",
+      "label_hi": "सेवायाम्, श्रीमन्तः प्रधानाध्यापकमहोदयाः — सविनयं निवेदनम् अस्ति यत् अहं ज्वरेण पीड़ितः अस्मि। कृपया दिनद्वयस्य अवकाशं दत्त्वा अनुगृह्णन्तु।",
+      "label_en": "Sevayam, Shrimantah Pradhanadhyapakah — humbly submit I have fever; kindly grant two days’ leave."
+    }
+  ],
+  "correct_choice_id": "c4"
+}$json$::jsonb,
+    true
+  ),
+  (
+    '10000009-0008-4000-8000-000000000007', 'bseb-10-sil-san', 'bseb-10-san-ch16', 'धातु व पुरुष MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2023',
+    '"अहं संस्कृतं ____।" — इस वाक्य के रिक्त स्थान में सही क्रियापद कौन-सा होगा?',
+    'Fill the blank: "Aham Sanskritam _____."',
+    $json$[{"key":"A","text_hi":"पठामि","text_en":"Pathami"},{"key":"B","text_hi":"पठति","text_en":"Pathati"},{"key":"C","text_hi":"पठसि","text_en":"Pathasi"},{"key":"D","text_hi":"पठन्ति","text_en":"Pathanti"}]$json$::jsonb, 'A',
+    'कर्ता "अहम्" उत्तम पुरुष एकवचन है।', 'Subject "Aham" (I) belongs to Uttama Purusha singular.',
+    'उत्तम पुरुष एकवचन कर्ता "अहम्" के साथ सदैव **पठामि** लगता है।', '"Aham" always takes 1st person singular "-ami": Pathami.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0008-4000-8000-000000000008', 'bseb-10-sil-san', 'bseb-10-san-ch16', 'लकार पहचान MCQ', 'PRACTICE', 'MCQ', 'FOUNDATION', 'BSEB 2022',
+    '"अपठत्" और "गमिष्यति" किस-किस लकार के रूप हैं?',
+    'Which Lakaras do "Apathat" and "Gamishyati" belong to respectively?',
+    $json$[{"key":"A","text_hi":"लट् और लोट्","text_en":"Lat and Lot"},{"key":"B","text_hi":"लङ् (भूतकाल) और लृट् (भविष्यत्काल)","text_en":"Lang (Past) and Lrit (Future)"},{"key":"C","text_hi":"विधिलिङ् और लट्","text_en":"Vidhiling and Lat"},{"key":"D","text_hi":"लोट् और विधिलिङ्","text_en":"Lot and Vidhiling"}]$json$::jsonb, 'B',
+    'शुरू में "अ-" भूतकाल का और बीच में "-इष्य-" भविष्यत् काल का चिह्न है!', 'Prefix "a-" = past; infix "-ishya-" = future.',
+    'अपठत् = **लङ् लकार** (भूतकाल) और गमिष्यति = **लृट् लकार** (भविष्यत् काल)।', 'Apathat is Lang (Past); Gamishyati is Lrit (Future).',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0008-4000-8000-000000000009', 'bseb-10-sil-san', 'bseb-10-san-ch16', 'धातु वचन MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2024',
+    '"तुम पढ़ो" (आज्ञा अर्थ) का शुद्ध संस्कृत अनुवाद क्या होगा?',
+    'Choose the correct Sanskrit translation of imperative "You read! (Tvam...)":',
+    $json$[{"key":"A","text_hi":"त्वं पठति","text_en":"Tvam pathati"},{"key":"B","text_hi":"त्वं पठतु","text_en":"Tvam pathatu"},{"key":"C","text_hi":"त्वं पठेः","text_en":"Tvam patheh"},{"key":"D","text_hi":"त्वं पठ","text_en":"Tvam patha"}]$json$::jsonb, 'D',
+    'लोट् लकार मध्यम पुरुष एकवचन में बिना विसर्ग-हलन्त के मूल धातु! ', 'Lot Lakara 2nd person singular has bare stem.',
+    'लोट् लकार मध्यम पुरुष एकवचन में "पठ" बनता है: **त्वं पठ** (तुम पढ़ो)!', 'Imperative 2nd singular of Path is "Patha": Tvam patha.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0008-4000-8000-000000000010', 'bseb-10-sil-san', 'bseb-10-san-ch16', 'विधिलिङ् MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2021',
+    '"बच्चों को प्रतिदिन पढ़ना चाहिए" — यहाँ "पढ़ना चाहिए" के लिए किस लकार का प्रयोग होगा?',
+    'Which Lakara translates "ought to / should" in Sanskrit sentences?',
+    $json$[{"key":"A","text_hi":"लृट् लकार","text_en":"Lrit"},{"key":"B","text_hi":"लङ् लकार","text_en":"Lang"},{"key":"C","text_hi":"विधिलिङ् लकार","text_en":"Vidhiling Lakara"},{"key":"D","text_hi":"लट् लकार","text_en":"Lat"}]$json$::jsonb, 'C',
+    '"पठेत् / पठेयुः / वदेम" — प्रेरणा व चाहिए अर्थ वाला लकार।', 'The mood expressing "should / ought to".',
+    '"चाहिए" या नैतिक कर्तव्य के अर्थ में सदैव **विधिलिङ् लकार** प्रयुक्त होता है।', 'Vidhiling Lakara expresses obligation ("should").',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0008-4000-8000-000000000011', 'bseb-10-sil-san', 'bseb-10-san-ch16', 'अनुवाद अशुद्धि शोधन MCQ', 'PRACTICE', 'MCQ', 'BOARD', 'BSEB 2023',
+    'हिन्दी से संस्कृत अनुवाद के चार विकल्पों में कौन-सा पूरी तरह शुद्ध है?',
+    'Choose the completely accurate Sanskrit translation of "Trees are around the village":',
+    $json$[{"key":"A","text_hi":"ग्रामस्य परितः वृक्षः अस्ति","text_en":"Gramasya paritah vrikshah asti"},{"key":"B","text_hi":"ग्रामे परितः वृक्षौ सन्ति","text_en":"Grame paritah vrikshau santi"},{"key":"C","text_hi":"ग्रामात् परितः वृक्षाः अस्ति","text_en":"Gramat paritah vrikshah asti"},{"key":"D","text_hi":"ग्रामं परितः वृक्षाः सन्ति","text_en":"Gramam paritah vrikshah santi"}]$json$::jsonb, 'D',
+    '"परितः" के साथ द्वितीया (ग्रामम्) और बहुवचन "वृक्षाः सन्ति" जाँचें!', 'Paritah requires 2nd case (Gramam) and plural agreement (vrikshah santi).',
+    'अभितः-परितः द्वितीया नियम से **ग्रामम्**, तथा बहुवचन "पेड़ हैं" के लिए **वृक्षाः सन्ति** शुद्ध है।', 'Gramam paritah vrikshah santi satisfies both Karaka and number agreement.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0008-4000-8000-000000000012', 'bseb-10-sil-san', 'bseb-10-san-ch16', 'अपठित गद्यांश नियम MCQ', 'PRACTICE', 'MCQ', 'TOPPER', 'BSEB 2024',
+    'बिहार बोर्ड के अपठित गद्यांश प्रश्न में यदि "कस्मात् गङ्गा प्रभवति? (एकपदेन उत्तरत)" पूछा जाए, तो पूरे अंक के लिए उत्तर कैसे लिखना चाहिए?',
+    'If an Unseen Passage asks "Kasmat Ganga prabhavati? (Ekapadena uttarata)", how should you write the answer for full marks?',
+    $json$[{"key":"A","text_hi":"केवल एक पद: \"हिमालयात्\"","text_en":"Strictly one word in matching case: \"Himalayat\""},{"key":"B","text_hi":"पूरे पांच वाक्यों का पैराग्राफ लिखकर","text_en":"Write a 5-line paragraph"},{"key":"C","text_hi":"केवल हिंदी में \"हिमालय से\" लिखकर","text_en":"Write in Hindi instead of Sanskrit"},{"key":"D","text_hi":"हिमालयः (प्रथमा विभक्ति में) लिखकर","text_en":"Write in wrong 1st case \"Himalayah\""}]$json$::jsonb, 'A',
+    '"एकपदेन" का अर्थ = 1 शब्द, और विभक्ति वही जो प्रश्न ("कस्मात्" — पञ्चमी) में हो!', 'One word only, matching the Panchami ending "-at" of "Kasmat".',
+    'एकपदेन निर्देश में केवल 1 संस्कृत शब्द और वह भी प्रश्न ("कस्मात्" = पञ्चमी) की विभक्ति के अनुसार **"हिमालयात्"** लिखना सर्वोत्तम है।', 'Ekapadena requires one word matching the question’s case ending: "Himalayat".',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0008-4000-8000-000000000013', 'bseb-10-sil-san', 'bseb-10-san-ch16', 'Exam Pool: पत्र-लेखन नियम', 'EXAM_ONLY', 'MCQ', 'BOARD', 'BSEB 2022',
+    'पिताजी को संस्कृत पत्र लिखते समय सबसे उपयुक्त सादर सम्बोधन कौन-सा है?',
+    'Which salutation is most appropriate when writing a Sanskrit letter to your father?',
+    $json$[{"key":"A","text_hi":"सेवायां श्रीमन्तः प्रधानाध्यापक","text_en":"To the Principal"},{"key":"B","text_hi":"प्रिय सखे / मित्र","text_en":"Dear friend"},{"key":"C","text_hi":"पूज्य पितृवर! सादरं प्रणामाः।","text_en":"Respected Father, respectful salutations"},{"key":"D","text_hi":"आज्ञाकारी छात्रः महोदय","text_en":"Obedient student sir"}]$json$::jsonb, 'C',
+    'माता-पिता या गुरुजनों के लिए आदरसूचक संबोधन व सादर प्रणाम।', 'Reverent salutation to one’s father.',
+    'पिताजी को लिखे पत्र में **"पूज्य पितृवर, सादरं प्रणामाः"** सर्वाधिक शुद्ध और प्रतिष्ठित प्रारूप है।', 'Pujya Pitrivara, sadaram pranamah is the classic formal salutation to one’s father.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0008-4000-8000-000000000014', 'bseb-10-sil-san', 'bseb-10-san-ch16', 'Exam Pool: बोर्ड परीक्षा अंक', 'EXAM_ONLY', 'MCQ', 'TOPPER', 'BSEB 2024',
+    'BSEB कक्षा 10 संस्कृत परीक्षा के खंड-ब में पत्र-लेखन एवं अनुच्छेद-लेखन क्रमशः कितने-कितने अंकों के आते हैं?',
+    'How many marks are allotted to Sanskrit Letter Writing and 7-Line Paragraph Writing respectively in BSEB Class 10?',
+    $json$[{"key":"A","text_hi":"5 और 5 अंक","text_en":"5 and 5"},{"key":"B","text_hi":"8 अंक (2 पत्र × 4) और 7 अंक (7 वाक्य)","text_en":"8 marks (2 letters x 4) and 7 marks (7 sentences)"},{"key":"C","text_hi":"10 और 10 अंक","text_en":"10 and 10"},{"key":"D","text_hi":"4 और 3 अंक","text_en":"4 and 3"}]$json$::jsonb, 'B',
+    'पत्र 2 लिखने होते हैं (4+4=8) और अनुच्छेद में 7 वाक्य = 7 अंक!', 'Two 4-mark letters plus one 7-sentence paragraph.',
+    'बिहार बोर्ड के आधिकारिक ब्लूप्रिंट के अनुसार **पत्र-लेखन 8 अंक (2×4)** तथा **अनुच्छेद-लेखन 7 अंक (7 वाक्य)** का होता है।', 'BSEB Section B allocates 8 marks for 2 letters and 7 marks for a 7-line paragraph.',
+    NULL, NULL,
+    $json$[]$json$::jsonb,
+    $json$[]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0008-4000-8000-000000000015', 'bseb-10-sil-san', 'bseb-10-san-ch16', '6-वाक्य अनुवाद अभ्यास (2 अंक/रचना)', 'PRACTICE', 'SHORT_2M', 'BOARD', 'BSEB 2024',
+    'निम्नलिखित चार हिन्दी वाक्यों का शुद्ध संस्कृत में अनुवाद करें: (1) सज्जन धर्म बोलते हैं। (2) मैं कल गाँव जाऊँगा। (3) मोहन के साथ सोहन जाता है। (4) मुझे पुस्तक अच्छी लगती है।',
+    'Translate all 4 sentences accurately into Sanskrit: (1) Virtuous people speak Dharma. (2) I will go to the village tomorrow. (3) Sohan goes with Mohan. (4) I like the book.',
+    NULL, NULL,
+    'बहुवचन "-न्ति", लृट् "गमिष्यामि", सहार्थे तृतीया "मोहनेन", तथा रुच्यर्थ चतुर्थी "मह्यम्" लगाएँ।', 'Apply plural verb, future tense, 3rd case with Saha, and 4th case with Rochate.',
+    NULL, NULL,
+    '1. सज्जन धर्म बोलते हैं → **सज्जनाः धर्मं वदन्ति।**
+2. मैं कल गाँव जाऊँगा → **अहं श्वः ग्रामं गमिष्यामि।**
+3. मोहन के साथ सोहन जाता है → **मोहनेन सह सोहनः गच्छति।**
+4. मुझे पुस्तक अच्छी लगती है → **मह्यं पुस्तकं रोचते।**', '1. **Sajjanah dharmam vadanti.**
+2. **Aham shvah gramam gamishyami.**
+3. **Mohanena saha Sohanah gachchhati.**
+4. **Mahyam pustakam rochate.**',
+    $json$[{"cue_hi":"सज्जनाः वदन्ति · अहं गमिष्यामि","cue_en":"Plural & future tense agreement"},{"cue_hi":"मोहनेन सह · मह्यं रोचते","cue_en":"3rd case (Saha) & 4th case (Rochate)"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1,"criterion_hi":"वाक्य 1 व 2 का शुद्ध पुरुष-वचन अनुवाद (0.5 + 0.5)","criterion_en":"Correct translation of sentences 1 & 2"},{"step_no":2,"marks":1,"criterion_hi":"वाक्य 3 (सह तृतीया) व 4 (रुच् चतुर्थी) का शुद्ध अनुवाद (0.5 + 0.5)","criterion_en":"Correct Karaka translation of sentences 3 & 4"}]$json$::jsonb,
+    NULL,
+    true
+  ),
+  (
+    '10000009-0008-4000-8000-000000000016', 'bseb-10-sil-san', 'bseb-10-san-ch16', 'पूर्ण संस्कृत पत्र + अनुच्छेद (5/8/7 अंक अभ्यास)', 'PRACTICE', 'LONG_5M', 'TOPPER', 'BSEB 2023',
+    'अपने विद्यालय के प्रधानाध्यापक को 2 दिन के अवकाश के लिए एक पूर्ण संस्कृत आवेदन-पत्र लिखें (अथवा "अस्माकं विद्यालयः" पर 7 वाक्य लिखें)।',
+    'Write a complete, board-ready Sanskrit leave application to your Principal for 2 days (or a 7-line Sanskrit paragraph on Asmakam Vidyalayah).',
+    NULL, NULL,
+    'सेवायाम्, प्रधानाध्यापकमहोदयाः, विषयः, महाशय-सविनयं निवेदनम्, कारण, छुट्टी निवेदन व भवतः आज्ञाकारी शिष्यः सब लिखें।', 'Include all 4 formal sections cleanly with correct Visarga and Halant.',
+    NULL, NULL,
+    '**सेवायाम्,**
+श्रीमन्तः प्रधानाध्यापकमहोदयाः,
+उच्च माध्यमिक विद्यालयः, कापरपुरा।
+
+**विषयः — दिनद्वयस्य अवकाशार्थम् आवेदनपत्रम्।**
+
+**महाशय,**
+सविनयं निवेदनम् अस्ति यत् अहम् अद्य ज्वरेण पीड़ितः अस्मि। अतः विद्यालयम् आगन्तुम् असमर्थः अस्मि। कृपया दिनद्वयस्य (द्वयोः दिनयोः) अवकाशं दत्त्वा माम् अनुगृह्णन्तु।
+
+सधन्यवादः।
+**भवतः आज्ञाकारी शिष्यः**
+क, ख, ग
+कक्षा — दशमी', 'Complete Sanskrit model letter:
+
+*Sevayam,*
+*Shrimantah Pradhanadhyapakah,*
+*Uchcha Madhyamika Vidyalayah, Kaparpura.*
+
+*Vishayah — Dinadvayasya avakashartham avedanapatram.*
+
+*Mahashaya,*
+*Savinayam nivedanam asti yat aham adya jvarena piditah asmi. Atah vidyalayam agantum asamarthah asmi. Kripaya dinadvayasya avakasham dattva mam anugrihnantu.*
+
+*Bhavatah ajnakari shishyah (Ka, Kha, Ga), Class X.*',
+    $json$[{"cue_hi":"सेवायाम् + प्रधानाध्यापक + विद्यालय","cue_en":"Top addressee header"},{"cue_hi":"विषयः (अवकाशार्थम्) + महाशय","cue_en":"Subject & salutation"},{"cue_hi":"ज्वरेण पीड़ितः + अवकाशं दत्त्वा अनुगृह्णन्तु","cue_en":"Reason & polite request"},{"cue_hi":"भवतः आज्ञाकारी शिष्यः + कक्षा दशमी","cue_en":"Respectful closing"}]$json$::jsonb,
+    $json$[{"step_no":1,"marks":1.5,"criterion_hi":"सेवायाम् व विद्यालय सम्बोधन की शुद्धता","criterion_en":"Clean addressee header"},{"step_no":2,"marks":1,"criterion_hi":"स्पष्ट विषय व महाशय सम्बोधन","criterion_en":"Subject line & greeting"},{"step_no":3,"marks":1.5,"criterion_hi":"शुद्ध संस्कृत में कारण व अवकाश निवेदन","criterion_en":"Grammatically pure body lines"},{"step_no":4,"marks":1,"criterion_hi":"भवतः आज्ञाकारी शिष्यः व पूर्ण समापन प्रारूप","criterion_en":"Formal sign-off"}]$json$::jsonb,
+    NULL,
+    true
+  )
+ON CONFLICT (id) DO UPDATE SET
+  subject_id          = EXCLUDED.subject_id,
+  chapter_id          = EXCLUDED.chapter_id,
+  topic_tag           = EXCLUDED.topic_tag,
+  bank_pool           = EXCLUDED.bank_pool,
+  question_type       = EXCLUDED.question_type,
+  difficulty_tier     = EXCLUDED.difficulty_tier,
+  exam_year_tag       = EXCLUDED.exam_year_tag,
+  q_hi                = EXCLUDED.q_hi,
+  q_en                = EXCLUDED.q_en,
+  options_json        = EXCLUDED.options_json,
+  correct_option      = EXCLUDED.correct_option,
+  clue_hi             = EXCLUDED.clue_hi,
+  clue_en             = EXCLUDED.clue_en,
+  explanation_hi      = EXCLUDED.explanation_hi,
+  explanation_en      = EXCLUDED.explanation_en,
+  model_answer_hi     = EXCLUDED.model_answer_hi,
+  model_answer_en     = EXCLUDED.model_answer_en,
+  memory_cues_json    = EXCLUDED.memory_cues_json,
+  marking_scheme_json = EXCLUDED.marking_scheme_json,
+  visual_asset_json   = EXCLUDED.visual_asset_json,
+  is_published        = EXCLUDED.is_published;
+
+-- #############################################################################
+-- PART 10 / 10: POST-MIGRATION VERIFICATION SUMMARY
 -- #############################################################################
 
 SELECT metric, total

@@ -23,8 +23,8 @@ function normalizeSentenceForCheck(raw: string): string {
   return raw
     .trim()
     .replace(/\s+/g, " ")
-    .replace(/\s+([.,!?;:])/g, "$1")
-    .replace(/[.!?]+$/g, "")
+    .replace(/\s+([.,!?;:।])/g, "$1")
+    .replace(/[.!?।]+$/g, "")
     .toLowerCase();
 }
 
@@ -58,7 +58,7 @@ function deriveOrderedExpectedWords(
   correctSentence: string,
   tokens: string[]
 ): string[] {
-  const remaining = correctSentence.trim().replace(/[.!?]+$/g, "").trim();
+  const remaining = correctSentence.trim().replace(/[.!?।]+$/g, "").trim();
   if (!remaining) return [...tokens];
 
   // Greedily match available tokens left-to-right against correct_sentence so both
@@ -76,13 +76,13 @@ function deriveOrderedExpectedWords(
     let bestIdx = -1;
     let bestLen = 0;
     for (let i = 0; i < pool.length; i++) {
-      const candidate = pool[i].trim().replace(/[.!?]+$/g, "");
+      const candidate = pool[i].trim().replace(/[.!?।]+$/g, "");
       if (!candidate) continue;
       const candLower = candidate.toLowerCase();
       if (cursorLower.startsWith(candLower)) {
         const nextChar = cursor[candLower.length];
         const atBoundary =
-          nextChar === undefined || /[\s.,!?;:]/.test(nextChar);
+          nextChar === undefined || /[\s.,!?;:।]/.test(nextChar);
         if (atBoundary && candLower.length > bestLen) {
           bestIdx = i;
           bestLen = candLower.length;
@@ -96,7 +96,7 @@ function deriveOrderedExpectedWords(
 
     matched.push(pool[bestIdx]);
     pool.splice(bestIdx, 1);
-    cursor = cursor.slice(bestLen).replace(/^[\s.,!?;:]+/, "");
+    cursor = cursor.slice(bestLen).replace(/^[\s.,!?;:।]+/, "");
   }
 
   if (matched.length === tokens.length && cursor.length === 0) {
@@ -126,6 +126,10 @@ export function SentenceBuilderLab({
   onComplete,
 }: SentenceBuilderLabProps) {
   const { lang, t } = useLanguage();
+  const isDevanagariTarget = useMemo(
+    () => /[\u0900-\u097F]/.test(asset.correct_sentence),
+    [asset.correct_sentence]
+  );
 
   // Assign unique index-based IDs so duplicate words (e.g. two "a" or "the" tiles) work cleanly!
   const allTiles = useMemo<WordTile[]>(() => {
@@ -264,10 +268,14 @@ export function SentenceBuilderLab({
       hi:
         prefixCorrect > 0
           ? `अच्छी कोशिश! पहले ${prefixCorrect} शब्द बिल्कुल सही जगह पर हैं। उसके बाद के शब्दों का क्रम बदलकर देखें।`
+          : isDevanagariTarget
+          ? "शब्दों का क्रम थोड़ा बदला हुआ है। संस्कृत वाक्य में पहले कर्ता (प्रथमा), फिर कर्म/अन्य कारक, और अंत में क्रिया (लकार) का सही क्रम जाँचें।"
           : "शब्दों का क्रम थोड़ा बदला हुआ है। अंग्रेज़ी में पहले कर्ता (Subject), फिर क्रिया (Verb), फिर कर्म (Object) रखें।",
       en:
         prefixCorrect > 0
           ? `Good try! The first ${prefixCorrect} word(s) are in the exact right spot. Reorder the next word(s).`
+          : isDevanagariTarget
+          ? "Word order needs a quick tweak. Check the Sanskrit subject (Karta), case/object (Karaka), and verb (Kriya) order."
           : "Word order needs a quick tweak. Remember English follows Subject + Verb + Object.",
     });
   };
@@ -322,10 +330,12 @@ export function SentenceBuilderLab({
         </div>
       </div>
 
-      {/* Hindi-to-English Prompt Box */}
+      {/* Bilingual Prompt Box */}
       <div className="rounded-paper border border-amber-warm/30 bg-surface-warm px-4 py-3.5 space-y-1">
         <div className="text-xs font-bold uppercase tracking-wider text-amber-ink">
-          {t("इस वाक्य को अंग्रेज़ी में बनाएँ", "Build this sentence in English")}
+          {isDevanagariTarget
+            ? t("सही संस्कृत वाक्य / श्लोकांश बनाएँ", "Build this Sanskrit sentence / verse line")
+            : t("इस वाक्य को अंग्रेज़ी में बनाएँ", "Build this sentence in English")}
         </div>
         <div className="text-base sm:text-lg font-bold text-ink leading-snug">
           {asset.prompt_hi}
@@ -359,7 +369,9 @@ export function SentenceBuilderLab({
             </span>
           ) : selectedIds.length === 0 ? (
             <span className="text-sm text-ink-muted italic px-1">
-              {t("आपका अंग्रेज़ी वाक्य यहाँ बनेगा...", "Your English sentence will appear here...")}
+              {isDevanagariTarget
+                ? t("आपका संस्कृत वाक्य यहाँ बनेगा...", "Your Sanskrit sentence will appear here...")
+                : t("आपका अंग्रेज़ी वाक्य यहाँ बनेगा...", "Your English sentence will appear here...")}
             </span>
           ) : (
             selectedIds.map((tileId) => {
@@ -442,15 +454,21 @@ export function SentenceBuilderLab({
             <div className="flex items-center gap-2 font-bold text-sm text-emerald-ink">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               <span>
-                {t("शाबाश! बिल्कुल सही अंग्रेज़ी वाक्य बना!", "Well done! Perfect English sentence!")}
+                {isDevanagariTarget
+                  ? t("शाबाश! बिल्कुल सही संस्कृत वाक्य बना!", "Well done! Perfect Sanskrit sentence!")
+                  : t("शाबाश! बिल्कुल सही अंग्रेज़ी वाक्य बना!", "Well done! Perfect English sentence!")}
               </span>
             </div>
             <ReadAloudButton
               text={asset.correct_sentence}
-              locale="en-IN"
+              locale={isDevanagariTarget ? "hi-IN" : "en-IN"}
               rate={0.88}
               size="sm"
-              label={t("उच्चारण सुनें", "Listen (en-IN)")}
+              label={
+                isDevanagariTarget
+                  ? t("संस्कृत उच्चारण सुनें", "Listen (hi-IN)")
+                  : t("उच्चारण सुनें", "Listen (en-IN)")
+              }
             />
           </div>
 
