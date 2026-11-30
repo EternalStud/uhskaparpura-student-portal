@@ -50,6 +50,11 @@ export function SafeMediaViewer({
   const [zoom, setZoom] = useState(1);
 
   const safeUrl = isSafeInternalUrl(mediaUrl) ? mediaUrl.trim() : null;
+  const safeDownloadUrl = safeUrl
+    ? safeUrl.includes("?")
+      ? `${safeUrl}&download=1`
+      : `${safeUrl}?download=1`
+    : null;
   const safeYoutubeId =
     youtubeVideoId && SAFE_YOUTUBE_ID_RE.test(youtubeVideoId.trim())
       ? youtubeVideoId.trim()
@@ -237,7 +242,7 @@ export function SafeMediaViewer({
             {t("पूरी स्क्रीन", "Open")}
           </a>
           <a
-            href={safeUrl}
+            href={safeDownloadUrl ?? safeUrl}
             download={fileName ?? "document.pdf"}
             className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-academic text-white px-3 py-1.5 text-xs font-semibold hover:bg-indigo-academic-hover transition-colors"
           >

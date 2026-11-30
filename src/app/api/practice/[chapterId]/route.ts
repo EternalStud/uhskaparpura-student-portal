@@ -123,26 +123,36 @@ export async function GET(
     query = query.not("exam_year_tag", "is", null);
   }
 
-  const [subjectRes, questionsRes, masteryRes, revisionRes, progressRes] = await Promise.all([
-    supabase.from("subjects").select("*").eq("id", chapter.subject_id).single(),
-    query,
-    supabase
-      .from("student_question_mastery")
-      .select("question_id, attempts_count, correct_count, streak_correct, is_bookmarked")
-      .eq("student_id", session.principalId),
-    supabase
-      .from("student_revision_queue")
-      .select("question_id, wrong_count, next_review_ist, resolved")
-      .eq("student_id", session.principalId)
-      .eq("chapter_id", chapter.id)
-      .eq("resolved", false),
-    supabase
-      .from("student_chapter_progress")
-      .select("*")
-      .eq("student_id", session.principalId)
-      .eq("chapter_id", chapter.id)
-      .maybeSingle(),
-  ]);
+  const [subjectRes, questionsRes, masteryRes, revisionRes, progressRes, nextChapterRes] =
+    await Promise.all([
+      supabase.from("subjects").select("*").eq("id", chapter.subject_id).single(),
+      query,
+      supabase
+        .from("student_question_mastery")
+        .select("question_id, attempts_count, correct_count, streak_correct, is_bookmarked")
+        .eq("student_id", session.principalId),
+      supabase
+        .from("student_revision_queue")
+        .select("question_id, wrong_count, next_review_ist, resolved")
+        .eq("student_id", session.principalId)
+        .eq("chapter_id", chapter.id)
+        .eq("resolved", false),
+      supabase
+        .from("student_chapter_progress")
+        .select("*")
+        .eq("student_id", session.principalId)
+        .eq("chapter_id", chapter.id)
+        .maybeSingle(),
+      supabase
+        .from("chapters")
+        .select("id, chapter_no, title_hi, title_en")
+        .eq("subject_id", chapter.subject_id)
+        .eq("is_published", true)
+        .gt("chapter_no", chapter.chapter_no)
+        .order("chapter_no", { ascending: true })
+        .limit(1)
+        .maybeSingle(),
+    ]);
 
   const rawQuestions = (questionsRes.data ?? []) as QuestionRow[];
   const masteryMap = new Map((masteryRes.data ?? []).map((m) => [m.question_id, m]));
@@ -226,10 +236,25 @@ export async function GET(
   const revisionQuestions = enriched.filter((q) => q.inRevisionQueue);
 
   const prog = progressRes.data;
-  const quizMasteryPct =
+  const lifetimeQuizPct =
     prog && prog.practice_attempted > 0
       ? Math.round((prog.practice_correct / prog.practice_attempted) * 100)
       : 0;
+  const masteredMcqCount = mcqs.filter(
+    (m) => (m.mastery?.correct_count ?? 0) > 0
+  ).length;
+  const uniqueMcqMasteryPct =
+    mcqs.length > 0 ? Math.round((masteredMcqCount / mcqs.length) * 100) : 0;
+  // Use unique mastered MCQs so retrying missed questions lets the student reach 100%,
+  // while falling back to lifetime accuracy if they've already earned >= 30% on a subset.
+  const quizMasteryPct =
+    mcqs.length > 0
+      ? Math.max(
+          uniqueMcqMasteryPct,
+          masteredMcqCount >= Math.min(3, mcqs.length) ? lifetimeQuizPct : 0
+        )
+      : lifetimeQuizPct;
+
   const hasSubjective = shortAnswers.length + longAnswers.length > 0;
   const fourStage = computeFourStageProgress({
     notesCompleted: Boolean(prog?.notes_completed),
@@ -254,6 +279,7 @@ export async function GET(
     todayIst,
     chapter,
     subject: subjectRes.data ?? null,
+    nextChapter: nextChapterRes.data ?? null,
     progress: prog
       ? {
           ...prog,

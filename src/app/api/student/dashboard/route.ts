@@ -6,11 +6,13 @@ import {
   checkActiveLivePinExamLock,
   computeChapterMedal,
   computeFourStageProgress,
+  getNextChapterStep,
   getScholarlyRank,
   isUniversalSkillSubject,
   PLAY_LAB_QUESTION_TYPES,
   UNIVERSAL_SKILL_SUBJECT_IDS,
   type FourStageProgressResult,
+  type NextChapterStep,
 } from "@/app/api/student/_helpers";
 import type { QuestionType, SubjectRow } from "@/types/database";
 
@@ -147,7 +149,10 @@ export async function GET(request: Request) {
   }> = [];
   let publishedNoteChapterIds = new Set<string>();
   const chapterHasSubjective = new Set<string>();
+  const chapterHasMcqs = new Set<string>();
   const chapterPlayCountMap = new Map<string, number>();
+  const chapterMcqTotalMap = new Map<string, number>();
+  const chapterMcqMasteredMap = new Map<string, number>();
 
   if (canonicalIdList.length > 0) {
     const { data: chData } = await supabase
@@ -163,7 +168,7 @@ export async function GET(request: Request) {
     const chIds = chaptersData.map((c) => c.id);
 
     if (chIds.length > 0) {
-      const [noteRowsRes, qRowsRes] = await Promise.all([
+      const [noteRowsRes, qRowsRes, qMasteryRes] = await Promise.all([
         supabase
           .from("chapter_notes")
           .select("chapter_id")
@@ -171,15 +176,33 @@ export async function GET(request: Request) {
           .eq("status", "PUBLISHED"),
         supabase
           .from("questions")
-          .select("chapter_id, question_type")
+          .select("id, chapter_id, question_type")
           .in("chapter_id", chIds)
           .eq("bank_pool", "PRACTICE")
           .eq("is_published", true),
+        supabase
+          .from("student_question_mastery")
+          .select("question_id, correct_count")
+          .eq("student_id", session.principalId)
+          .gt("correct_count", 0),
       ]);
 
+      const masteredQIds = new Set(
+        (qMasteryRes.data ?? []).map((m) => m.question_id)
+      );
       publishedNoteChapterIds = new Set((noteRowsRes.data ?? []).map((n) => n.chapter_id));
       for (const q of qRowsRes.data ?? []) {
         const qType = q.question_type as QuestionType;
+        if (qType === "MCQ") {
+          chapterHasMcqs.add(q.chapter_id);
+          chapterMcqTotalMap.set(q.chapter_id, (chapterMcqTotalMap.get(q.chapter_id) ?? 0) + 1);
+          if (masteredQIds.has(q.id)) {
+            chapterMcqMasteredMap.set(
+              q.chapter_id,
+              (chapterMcqMasteredMap.get(q.chapter_id) ?? 0) + 1
+            );
+          }
+        }
         if (qType === "SHORT_2M" || qType === "LONG_5M") {
           chapterHasSubjective.add(q.chapter_id);
         }
@@ -223,10 +246,22 @@ export async function GET(request: Request) {
   // Helper to compute 4-stage progress for any chapter row
   const getChapterFourStage = (chapterId: string): FourStageProgressResult => {
     const prog = progressByChapter.get(chapterId);
-    const quizMasteryPct =
+    const lifetimeQuizPct =
       prog && prog.practice_attempted > 0
         ? Math.round((prog.practice_correct / prog.practice_attempted) * 100)
         : 0;
+    const totalMcqs = chapterMcqTotalMap.get(chapterId) ?? 0;
+    const masteredMcqs = chapterMcqMasteredMap.get(chapterId) ?? 0;
+    const uniqueMcqPct =
+      totalMcqs > 0 ? Math.round((masteredMcqs / totalMcqs) * 100) : 0;
+    const quizMasteryPct =
+      totalMcqs > 0
+        ? Math.max(
+            uniqueMcqPct,
+            masteredMcqs >= Math.min(3, totalMcqs) ? lifetimeQuizPct : 0
+          )
+        : lifetimeQuizPct;
+
     return computeFourStageProgress({
       notesCompleted: Boolean(prog?.notes_completed),
       notesProgressPct: prog?.notes_progress_pct ?? 0,
@@ -298,8 +333,9 @@ export async function GET(request: Request) {
     displaySubjectByCanonical.set(s.syllabus_alias_of ?? s.id, s);
   }
 
-  // Determine "Continue Where You Left Off" card (across both BSEB & Universal Skill Labs)
-  let continueChapter: {
+  // Determine "Continue Where You Left Off" card (prefers incomplete started chapter,
+  // or next unstarted gold chapter in same subject before falling back to a 100% chapter)
+  type ContinueChapterItem = {
     chapterId: string;
     chapterNo: number;
     titleHi: string;
@@ -312,9 +348,13 @@ export async function GET(request: Request) {
     playCompleted: boolean;
     subjectiveCompleted: boolean;
     fourStage: FourStageProgressResult;
+    nextAction: NextChapterStep;
     hasRichNotes: boolean;
     estimatedMins: number;
-  } | null = null;
+  };
+
+  let continueChapter: ContinueChapterItem | null = null;
+  let firstStartedFallback: ContinueChapterItem | null = null;
 
   for (const prog of progressRows) {
     const ch = chapterById.get(prog.chapter_id);
@@ -323,7 +363,15 @@ export async function GET(request: Request) {
     if (!subj) continue;
     const fourStage = getChapterFourStage(ch.id);
     const effectivePct = Math.max(prog.mastery_pct, fourStage.totalPct);
-    continueChapter = {
+    const nextAction = getNextChapterStep({
+      chapterId: ch.id,
+      fourStage,
+      hasPlayLabs: (chapterPlayCountMap.get(ch.id) ?? 0) > 0,
+      hasMcqs: chapterHasMcqs.has(ch.id),
+      hasSubjective: chapterHasSubjective.has(ch.id),
+    });
+
+    const candidate = {
       chapterId: ch.id,
       chapterNo: ch.chapter_no,
       titleHi: ch.title_hi,
@@ -336,10 +384,55 @@ export async function GET(request: Request) {
       playCompleted: Boolean(prog.play_completed),
       subjectiveCompleted: Boolean(prog.subjective_completed),
       fourStage,
+      nextAction,
       hasRichNotes: publishedNoteChapterIds.has(ch.id),
       estimatedMins: ch.estimated_mins,
     };
-    break;
+
+    if (!firstStartedFallback) firstStartedFallback = candidate;
+    if (effectivePct < 100) {
+      continueChapter = candidate;
+      break;
+    }
+  }
+
+  // If all started chapters are 100% mastered, suggest the next unstarted gold chapter!
+  if (!continueChapter && firstStartedFallback) {
+    const nextUnstarted = chaptersData.find(
+      (c) =>
+        publishedNoteChapterIds.has(c.id) &&
+        !progressByChapter.has(c.id) &&
+        displaySubjectByCanonical.has(c.subject_id)
+    );
+    if (nextUnstarted) {
+      const subj = displaySubjectByCanonical.get(nextUnstarted.subject_id)!;
+      const fourStage = getChapterFourStage(nextUnstarted.id);
+      continueChapter = {
+        chapterId: nextUnstarted.id,
+        chapterNo: nextUnstarted.chapter_no,
+        titleHi: nextUnstarted.title_hi,
+        titleEn: nextUnstarted.title_en,
+        subjectId: subj.id,
+        subjectNameHi: subj.name_hi,
+        subjectNameEn: subj.name_en,
+        masteryPct: 0,
+        notesCompleted: false,
+        playCompleted: false,
+        subjectiveCompleted: false,
+        fourStage,
+        nextAction: getNextChapterStep({
+          chapterId: nextUnstarted.id,
+          fourStage,
+          hasPlayLabs: (chapterPlayCountMap.get(nextUnstarted.id) ?? 0) > 0,
+          hasMcqs: chapterHasMcqs.has(nextUnstarted.id),
+          hasSubjective: chapterHasSubjective.has(nextUnstarted.id),
+        }),
+        hasRichNotes: true,
+        estimatedMins: nextUnstarted.estimated_mins,
+      };
+    } else {
+      continueChapter = firstStartedFallback;
+    }
   }
 
   // Fallback to first flagship chapter that has published gold visual notes
@@ -362,6 +455,13 @@ export async function GET(request: Request) {
         playCompleted: false,
         subjectiveCompleted: false,
         fourStage,
+        nextAction: getNextChapterStep({
+          chapterId: firstGold.id,
+          fourStage,
+          hasPlayLabs: (chapterPlayCountMap.get(firstGold.id) ?? 0) > 0,
+          hasMcqs: chapterHasMcqs.has(firstGold.id),
+          hasSubjective: chapterHasSubjective.has(firstGold.id),
+        }),
         hasRichNotes: publishedNoteChapterIds.has(firstGold.id),
         estimatedMins: firstGold.estimated_mins,
       };

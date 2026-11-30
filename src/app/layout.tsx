@@ -66,6 +66,13 @@ export default function RootLayout({
           <LanguageProvider defaultLang="HI">
             <ToastProvider>
               <SessionSyncListener />
+              {/* Subtle repeating watermark on every printed / Save-as-PDF sheet */}
+              <div className="hidden print-watermark" aria-hidden="true">
+                <span className="print-watermark-text">Students of Bihar</span>
+              </div>
+              <div className="hidden print-watermark-footer" aria-hidden="true">
+                Students of Bihar (Classes 9–12) · students.uhskaparpurakanti.in
+              </div>
               {children}
             </ToastProvider>
           </LanguageProvider>

@@ -637,13 +637,17 @@ export function VisualNotesReader({ chapterId }: { chapterId: string }) {
               {t("नोट्स पूरे हुए (+20)", "Mark Notes Done (+20)")}
             </Button>
           )}
-          <Link href={`/student/chapter/${chapter.id}/practice`}>
+          <Link
+            href={`/student/chapter/${chapter.id}/practice?tab=visual`}
+          >
             <Button
-              variant="primary"
+              variant={notesCompleted ? "emerald" : "primary"}
               size="lg"
               rightIcon={<ArrowRight className="h-4 w-4" />}
             >
-              {t("6-मोड अभ्यास खोलें", "Open 6-Mode Practice")}
+              {notesCompleted
+                ? t("अगला कदम: खेल-खेल लैब शुरू करें", "Next: Start Play & Learn Lab")
+                : t("खेल व अभ्यास खोलें", "Open Play & Practice")}
             </Button>
           </Link>
         </div>

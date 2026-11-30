@@ -348,6 +348,37 @@
     display: block !important;
   }
 
+  .print-watermark {
+    display: flex !important;
+    position: fixed;
+    inset: 0;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 50;
+  }
+
+  .print-watermark-text {
+    transform: rotate(-32deg);
+    font-size: 42pt;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: rgba(30, 58, 138, 0.075);
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .print-watermark-footer {
+    display: block !important;
+    position: fixed;
+    bottom: 4mm;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 8.5pt;
+    color: #64748b;
+  }
+
   .print-sheet,
   article,
   section {

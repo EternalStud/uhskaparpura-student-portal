@@ -74,6 +74,12 @@ interface PracticeApiResponse {
   errorEn?: string;
   chapter?: ChapterRow;
   subject?: SubjectRow | null;
+  nextChapter?: {
+    id: string;
+    chapter_no: number;
+    title_hi: string;
+    title_en: string;
+  } | null;
   fourStage?: FourStageProgressResult;
   buckets?: {
     sentenceBuilders?: EnrichedQuestion[];
@@ -196,7 +202,9 @@ export function PracticeHubClient({
 
   // OMR 50% Simulator state
   const [omrLoading, setOmrLoading] = useState(false);
+  const [omrError, setOmrError] = useState<string | null>(null);
   const [omrData, setOmrData] = useState<OmrApiResponse["omr"] | null>(null);
+  const omrFetchedForChapterRef = React.useRef<string | null>(null);
   const [omrAnswers, setOmrAnswers] = useState<Record<string, "A" | "B" | "C" | "D">>({});
   const [omrSubmitted, setOmrSubmitted] = useState<{
     correct: number;
@@ -238,25 +246,37 @@ export function PracticeHubClient({
     loadPractice();
   }, [loadPractice]);
 
-  // Lazy-load OMR 50% sheet when user switches to OMR tab
-  useEffect(() => {
-    if (tab !== "omr" || omrData || omrLoading) return;
-    let active = true;
+  // Lazy-load OMR 50% sheet when user switches to OMR tab (without omrLoading in deps!)
+  const loadOmrSheet = useCallback(async () => {
     setOmrLoading(true);
-    fetch(`/api/practice/${encodeURIComponent(chapterId)}?mode=omr`, { cache: "no-store" })
-      .then((r) => r.json())
-      .then((json: OmrApiResponse) => {
-        if (active && json.omr) {
-          setOmrData(json.omr);
-        }
-      })
-      .finally(() => {
-        if (active) setOmrLoading(false);
+    setOmrError(null);
+    try {
+      const r = await fetch(`/api/practice/${encodeURIComponent(chapterId)}?mode=omr`, {
+        cache: "no-store",
       });
-    return () => {
-      active = false;
-    };
-  }, [tab, omrData, omrLoading, chapterId]);
+      const json = (await r.json()) as OmrApiResponse & { error?: string; errorEn?: string };
+      if (!r.ok) {
+        setOmrError(t(json.error ?? "OMR लोड नहीं हो सका।", json.errorEn ?? "Could not load OMR."));
+        return;
+      }
+      if (json.omr) {
+        setOmrData(json.omr);
+      } else {
+        setOmrData({ totalQuestions: 0, attemptLimit: 0, questions: [] });
+      }
+    } catch {
+      setOmrError(t("नेटवर्क त्रुटि: OMR लोड नहीं हो सका।", "Network error loading OMR sheet."));
+    } finally {
+      setOmrLoading(false);
+    }
+  }, [chapterId, t]);
+
+  useEffect(() => {
+    if (tab !== "omr") return;
+    if (omrFetchedForChapterRef.current === chapterId && omrData) return;
+    omrFetchedForChapterRef.current = chapterId;
+    loadOmrSheet();
+  }, [tab, chapterId, omrData, loadOmrSheet]);
 
   const submitSinglePractice = async (payload: {
     mode: PracticeMode;
@@ -295,8 +315,49 @@ export function PracticeHubClient({
       }>;
       error?: string;
     };
-    if (json.ok && json.fourStage) {
-      setData((prev) => (prev ? { ...prev, fourStage: json.fourStage } : prev));
+    if (json.ok) {
+      const solvedIds = new Set(
+        (json.results ?? []).filter((r) => r.isCorrect).map((r) => r.questionId)
+      );
+      setData((prev) => {
+        if (!prev) return prev;
+        let nextBuckets = prev.buckets;
+        if (nextBuckets && solvedIds.size > 0) {
+          const markSolved = (arr: EnrichedQuestion[]) =>
+            arr.map((q) =>
+              solvedIds.has(q.id)
+                ? {
+                    ...q,
+                    mastery: {
+                      attempts_count: (q.mastery?.attempts_count ?? 0) + 1,
+                      correct_count: (q.mastery?.correct_count ?? 0) + 1,
+                      streak_correct: (q.mastery?.streak_correct ?? 0) + 1,
+                    },
+                  }
+                : q
+            );
+          nextBuckets = {
+            ...nextBuckets,
+            sentenceBuilders: markSolved(nextBuckets.sentenceBuilders ?? []),
+            shortcutStudios: markSolved(nextBuckets.shortcutStudios ?? []),
+            excelSandboxes: markSolved(nextBuckets.excelSandboxes ?? []),
+            scenarioLabs: markSolved(nextBuckets.scenarioLabs ?? []),
+            flashcards: markSolved(nextBuckets.flashcards ?? []),
+            matchPairs: markSolved(nextBuckets.matchPairs ?? []),
+            diagramLabels: markSolved(nextBuckets.diagramLabels ?? []),
+            mcqs: markSolved(nextBuckets.mcqs ?? []),
+            shortAnswers: markSolved(nextBuckets.shortAnswers ?? []),
+            longAnswers: markSolved(nextBuckets.longAnswers ?? []),
+            pyqQuestions: markSolved(nextBuckets.pyqQuestions ?? []),
+            revisionQuestions: markSolved(nextBuckets.revisionQuestions ?? []),
+          };
+        }
+        return {
+          ...prev,
+          fourStage: json.fourStage ?? prev.fourStage,
+          buckets: nextBuckets,
+        };
+      });
     }
     return json;
   };
@@ -655,11 +716,22 @@ export function PracticeHubClient({
     const graded = mcqGraded[q.id];
     const eliminated = narrowedOptions[q.id] ?? [];
 
+    const isDone = (q.mastery?.correct_count ?? 0) > 0;
+
     return (
-      <Card key={q.id} className="space-y-4">
+      <Card
+        key={q.id}
+        data-incomplete={isDone ? "false" : "true"}
+        className={cn("space-y-4", isDone && "border-emerald-mastery/30")}
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             <Badge variant="neutral">Q{index + 1}</Badge>
+            {isDone && (
+              <Badge variant="emerald" icon={<CheckCircle2 className="h-3 w-3" />}>
+                {t("पूर्ण", "Done")}
+              </Badge>
+            )}
             <Badge
               variant={
                 q.difficulty_tier === "FOUNDATION"
@@ -860,31 +932,137 @@ export function PracticeHubClient({
         </h1>
       </div>
 
-      {/* 4-Stage Genuine Chapter Progress Bar */}
-      {data.fourStage && (
-        <FourStageProgressBar
-          fourStage={data.fourStage}
-          chapterId={chapter.id}
-          activeStage={
-            tab === "visual"
-              ? "play"
-              : tab === "subjective"
-              ? "mastery"
-              : "quiz"
+      {/* 4-Stage Genuine Chapter Progress Bar + Guided "What's Next?" Bar */}
+      {data.fourStage && (() => {
+        const playItems = [
+          ...sentenceBuilders,
+          ...shortcutStudios,
+          ...excelSandboxes,
+          ...scenarioLabs,
+          ...buckets.flashcards,
+          ...buckets.matchPairs,
+          ...buckets.diagramLabels,
+        ];
+        const playLeft = playItems.filter((q) => (q.mastery?.correct_count ?? 0) === 0).length;
+        const mcqLeft = buckets.mcqs.filter((q) => (q.mastery?.correct_count ?? 0) === 0).length;
+        const subjItems = [...(buckets.shortAnswers ?? []), ...(buckets.longAnswers ?? [])];
+        const subjLeft = subjItems.filter((q) => (q.mastery?.correct_count ?? 0) === 0).length;
+
+        const understandDone = Boolean(data.fourStage.stages.find((s) => s.key === "understand")?.completed);
+        const playStageDone = Boolean(data.fourStage.stages.find((s) => s.key === "play")?.completed);
+        const quizStagePct = data.fourStage.stages.find((s) => s.key === "quiz")?.stagePct ?? 0;
+        const masteryStageDone = Boolean(data.fourStage.stages.find((s) => s.key === "mastery")?.completed);
+
+        const jumpToNextIncomplete = () => {
+          if (!understandDone) {
+            router.push(`/student/chapter/${chapter.id}/notes`);
+            return;
           }
-          onStageClick={(stageKey) => {
-            if (stageKey === "understand") {
-              router.push(`/student/chapter/${chapter.id}/notes`);
-            } else if (stageKey === "play") {
-              setTab("visual");
-            } else if (stageKey === "quiz") {
-              setTab("mcq");
-            } else if (stageKey === "mastery") {
-              setTab("subjective");
+          if ((!playStageDone || playLeft > 0) && playItems.length > 0) {
+            setTab("visual");
+            setPlaySubMode("ALL");
+          } else if ((quizStagePct < 80 || mcqLeft > 0) && buckets.mcqs.length > 0) {
+            setTab("mcq");
+            setTierFilter("ALL");
+          } else if ((!masteryStageDone || subjLeft > 0) && subjItems.length > 0) {
+            setTab("subjective");
+          } else {
+            setTab("omr");
+          }
+          window.setTimeout(() => {
+            const target = document.querySelector('[data-incomplete="true"]');
+            if (target) {
+              target.scrollIntoView({ behavior: "smooth", block: "center" });
             }
-          }}
-        />
-      )}
+          }, 120);
+        };
+
+        return (
+          <div className="space-y-3">
+            <FourStageProgressBar
+              fourStage={data.fourStage}
+              chapterId={chapter.id}
+              activeStage={
+                tab === "visual"
+                  ? "play"
+                  : tab === "subjective"
+                  ? "mastery"
+                  : "quiz"
+              }
+              onStageClick={(stageKey) => {
+                if (stageKey === "understand") {
+                  router.push(`/student/chapter/${chapter.id}/notes`);
+                } else if (stageKey === "play") {
+                  setTab("visual");
+                } else if (stageKey === "quiz") {
+                  setTab("mcq");
+                } else if (stageKey === "mastery") {
+                  setTab("subjective");
+                }
+              }}
+            />
+
+            <Card variant="subtle" padding="sm" className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="font-bold text-ink">
+                  {t("बाकी अभ्यास:", "What's Left:")}
+                </span>
+                {playItems.length > 0 && (
+                  <Badge variant={playLeft === 0 ? "emerald" : "indigo"}>
+                    {playLeft === 0
+                      ? t("खेल लैब ✓ पूर्ण", "Play Lab ✓ Done")
+                      : t(`खेल लैब: ${playLeft} बाकी`, `Play Lab: ${playLeft} left`)}
+                  </Badge>
+                )}
+                {buckets.mcqs.length > 0 && (
+                  <Badge variant={mcqLeft === 0 ? "emerald" : "indigo"}>
+                    {mcqLeft === 0
+                      ? t("क्विज़ ✓ पूर्ण", "Quiz ✓ Done")
+                      : t(`क्विज़: ${mcqLeft} बाकी`, `Quiz: ${mcqLeft} left`)}
+                  </Badge>
+                )}
+                {subjItems.length > 0 && (
+                  <Badge variant={subjLeft === 0 ? "emerald" : "amber"}>
+                    {subjLeft === 0
+                      ? t("उत्तर लेखन ✓ पूर्ण", "Answer Coach ✓ Done")
+                      : t(`उत्तर लेखन: ${subjLeft} बाकी`, `Answer Coach: ${subjLeft} left`)}
+                  </Badge>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {data.fourStage.totalPct >= 100 && data.nextChapter ? (
+                  <Link href={`/student/chapter/${data.nextChapter.id}/notes`}>
+                    <Button size="sm" variant="emerald" rightIcon={<ArrowLeft className="h-3.5 w-3.5 rotate-180" />}>
+                      {t(
+                        `अगला अध्याय: अ. ${data.nextChapter.chapter_no}`,
+                        `Next Chapter: Ch ${data.nextChapter.chapter_no}`
+                      )}
+                    </Button>
+                  </Link>
+                ) : (
+                  <Button
+                    size="sm"
+                    variant="primary"
+                    onClick={jumpToNextIncomplete}
+                    rightIcon={<ArrowLeft className="h-3.5 w-3.5 rotate-180" />}
+                  >
+                    {!understandDone
+                      ? t("पहले विज़ुअल नोट्स पढ़ें", "Read Visual Notes First")
+                      : (!playStageDone || playLeft > 0) && playItems.length > 0
+                      ? t("अगला अधूरा खेल-अभ्यास खोलें", "Open Next Incomplete Play")
+                      : (quizStagePct < 80 || mcqLeft > 0) && buckets.mcqs.length > 0
+                      ? t("अगला अधूरा क्विज़ खोलें", "Open Next Incomplete Quiz")
+                      : (!masteryStageDone || subjLeft > 0) && subjItems.length > 0
+                      ? t("उत्तर लेखन पूरा करें", "Finish Model Answers")
+                      : t("OMR बोर्ड टेस्ट आज़माएँ", "Try OMR Simulator")}
+                  </Button>
+                )}
+              </div>
+            </Card>
+          </div>
+        );
+      })()}
 
       {/* 6-Mode Navigation Pills */}
       <div
@@ -978,32 +1156,34 @@ export function PracticeHubClient({
                 {sentenceBuilders.map((q, idx) => {
                   const asset = q.visual_asset_json;
                   if (!asset || asset.kind !== "SENTENCE_BUILDER") return null;
+                  const isDone = Boolean(q.mastery && q.mastery.correct_count > 0);
                   return (
-                    <SentenceBuilderLab
-                      key={q.id}
-                      question={q}
-                      asset={asset}
-                      index={idx}
-                      initiallyMastered={Boolean(q.mastery && q.mastery.correct_count > 0)}
-                      onComplete={async (resPayload) => {
-                        const res = await submitSinglePractice({
-                          mode: "SENTENCE_BUILDER",
-                          responses: [
-                            {
-                              questionId: resPayload.questionId,
-                              submittedSentence: resPayload.submittedSentence,
-                              isCorrect: resPayload.isCorrect,
-                            },
-                          ],
-                        });
-                        if (res.ok) {
-                          toast.success(
-                            t("वाक्य बिल्कुल सही बना!", "Sentence Built Perfectly!"),
-                            t(`+${res.pointsAwarded ?? 10} अध्ययन अंक`, `+${res.pointsAwarded ?? 10} mastery pts`)
-                          );
-                        }
-                      }}
-                    />
+                    <div key={q.id} data-incomplete={isDone ? "false" : "true"}>
+                      <SentenceBuilderLab
+                        question={q}
+                        asset={asset}
+                        index={idx}
+                        initiallyMastered={isDone}
+                        onComplete={async (resPayload) => {
+                          const res = await submitSinglePractice({
+                            mode: "SENTENCE_BUILDER",
+                            responses: [
+                              {
+                                questionId: resPayload.questionId,
+                                submittedSentence: resPayload.submittedSentence,
+                                isCorrect: resPayload.isCorrect,
+                              },
+                            ],
+                          });
+                          if (res.ok) {
+                            toast.success(
+                              t("वाक्य बिल्कुल सही बना!", "Sentence Built Perfectly!"),
+                              t(`+${res.pointsAwarded ?? 10} अध्ययन अंक`, `+${res.pointsAwarded ?? 10} mastery pts`)
+                            );
+                          }
+                        }}
+                      />
+                    </div>
                   );
                 })}
               </section>
@@ -1619,6 +1799,32 @@ export function PracticeHubClient({
                 )}
               </Card>
             )}
+
+          {buckets.mcqs.length > 0 && (
+            <Card variant="indigo" className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="font-bold text-ink text-sm">
+                  {t("खेल-खेल में सीख लिया? अब चरण 3 शुरू करें!", "Done with Play Labs? Continue to Stage 3!")}
+                </div>
+                <div className="text-xs text-ink-secondary">
+                  {t(
+                    "ऑब्जेक्टिव सीढ़ी से अपनी पकड़ जाँचें और बोर्ड स्तर अनलॉक करें।",
+                    "Test yourself on the 3-Tier Guided Quiz and unlock Board level."
+                  )}
+                </div>
+              </div>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  setTab("mcq");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                rightIcon={<ArrowLeft className="h-4 w-4 rotate-180" />}
+              >
+                {t("अगला चरण: ऑब्जेक्टिव सीढ़ी", "Next: 3-Tier MCQ Quiz")}
+              </Button>
+            </Card>
+          )}
         </div>
       )}
 
@@ -1706,6 +1912,43 @@ export function PracticeHubClient({
               {filteredMcqs.map((q, idx) => renderMcqCard(q, idx))}
             </div>
           )}
+
+          <Card variant="indigo" className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="font-bold text-ink text-sm">
+                {t("ऑब्जेक्टिव अभ्यास पूरा? अब बोर्ड उत्तर या OMR आज़माएँ!", "Finished MCQs? Move to Answer Writing or OMR!")}
+              </div>
+              <div className="text-xs text-ink-secondary">
+                {t(
+                  "2-अंक व 5-अंक के मॉडल उत्तर देखें या 50% OMR बोर्ड शीट भरें।",
+                  "Review 2M/5M Model Answers or practice on the BSEB 50% OMR sheet."
+                )}
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {(counts?.subjective ?? 0) > 0 && (
+                <Button
+                  variant="primary"
+                  onClick={() => {
+                    setTab("subjective");
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  rightIcon={<ArrowLeft className="h-4 w-4 rotate-180" />}
+                >
+                  {t("अगला चरण: 2M / 5M उत्तर कोच", "Next: 2M & 5M Answer Coach")}
+                </Button>
+              )}
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  setTab("omr");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+              >
+                {t("OMR 50% सिम्युलेटर", "Try OMR Simulator")}
+              </Button>
+            </div>
+          </Card>
         </div>
       )}
 
@@ -1956,6 +2199,13 @@ export function PracticeHubClient({
 
           {omrLoading ? (
             <Card className="animate-pulse h-48" />
+          ) : omrError ? (
+            <Card className="text-center py-8 space-y-3">
+              <p className="text-sm font-semibold text-crimson-ink">{omrError}</p>
+              <Button size="sm" variant="secondary" onClick={loadOmrSheet} leftIcon={<RefreshCw className="h-3.5 w-3.5" />}>
+                {t("पुनः प्रयास करें", "Retry OMR Sheet")}
+              </Button>
+            </Card>
           ) : !omrData || omrData.questions.length === 0 ? (
             <Card className="text-center py-8 text-sm text-ink-secondary">
               {t("इस अध्याय के लिए OMR सेट तैयार किया जा रहा है।", "OMR practice set is being prepared for this chapter.")}

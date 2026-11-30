@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase/server';
 import { streamDriveFile } from '@/lib/drive/google-one';
+import { watermarkPdfStream } from '@/lib/pdf/watermark';
 
 /**
  * GET /api/public-assets/[id]
@@ -45,20 +46,30 @@ export async function GET(
   }
 
   try {
+    const headers = new Headers();
+    headers.set('Content-Type', media.mime_type);
+    headers.set('Cache-Control', 'public, max-age=86400, s-maxage=604800, immutable');
+    headers.set('X-Content-Type-Options', 'nosniff');
+    headers.set(
+      'Content-Disposition',
+      `inline; filename="${safeContentDispositionFilename(media.original_filename)}"`
+    );
+
+    if (media.mime_type === 'application/pdf') {
+      const wm = await watermarkPdfStream(media.drive_file_id, (fid) => streamDriveFile(fid, null));
+      headers.set('Accept-Ranges', 'none');
+      if (wm.contentLength) headers.set('Content-Length', wm.contentLength);
+      const responseBody: BodyInit =
+        wm.body instanceof Uint8Array ? Buffer.from(wm.body) : wm.body;
+      return new Response(responseBody, { status: 200, headers });
+    }
+
     const streamed = await streamDriveFile(
       media.drive_file_id,
       request.headers.get('range')
     );
 
-    const headers = new Headers();
-    headers.set('Content-Type', media.mime_type);
-    headers.set('Cache-Control', 'public, max-age=86400, s-maxage=604800, immutable');
-    headers.set('X-Content-Type-Options', 'nosniff');
     headers.set('Accept-Ranges', streamed.acceptRanges);
-    headers.set(
-      'Content-Disposition',
-      `inline; filename="${safeContentDispositionFilename(media.original_filename)}"`
-    );
     if (streamed.contentLength) headers.set('Content-Length', streamed.contentLength);
     if (streamed.contentRange) headers.set('Content-Range', streamed.contentRange);
 

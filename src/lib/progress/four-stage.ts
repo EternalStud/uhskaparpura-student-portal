@@ -61,7 +61,11 @@ export function computeFourStageProgress(
     0,
     Math.min(100, Math.round(input.quizMasteryPct || 0))
   );
-  const quizPoints = Math.round(clampedQuizPct * 0.25);
+  // Once a student reaches >= 80% guided quiz mastery (or masters all chapter MCQs),
+  // they unlock the full 25/25 Stage 3 points so a single early wrong answer never
+  // traps them at 96% forever.
+  const quizPoints =
+    clampedQuizPct >= 80 ? 25 : Math.round((clampedQuizPct / 80) * 25);
   const quizCompleted = clampedQuizPct >= 60;
 
   const hasSubjective = input.hasSubjective ?? true;
@@ -146,5 +150,77 @@ export function computeFourStageProgress(
     medal,
     milestone_hi,
     milestone_en,
+  };
+}
+
+export interface NextChapterStep {
+  stageKey: "understand" | "play" | "quiz" | "mastery" | "complete";
+  href: string;
+  label_hi: string;
+  label_en: string;
+}
+
+/**
+ * Returns the exact next incomplete step URL and label for a chapter so weak
+ * students never have to guess what to click next.
+ */
+export function getNextChapterStep(params: {
+  chapterId: string;
+  fourStage: FourStageProgressResult;
+  hasPlayLabs?: boolean;
+  hasMcqs?: boolean;
+  hasSubjective?: boolean;
+}): NextChapterStep {
+  const { chapterId, fourStage } = params;
+  const understand = fourStage.stages.find((s) => s.key === "understand");
+  const play = fourStage.stages.find((s) => s.key === "play");
+  const quiz = fourStage.stages.find((s) => s.key === "quiz");
+  const mastery = fourStage.stages.find((s) => s.key === "mastery");
+
+  if (!understand?.completed) {
+    return {
+      stageKey: "understand",
+      href: `/student/chapter/${chapterId}/notes`,
+      label_hi: "अगला कदम: विज़ुअल नोट्स पढ़ें",
+      label_en: "Next: Read Visual Notes",
+    };
+  }
+  if (!play?.completed && (params.hasPlayLabs ?? true)) {
+    return {
+      stageKey: "play",
+      href: `/student/chapter/${chapterId}/practice?tab=visual`,
+      label_hi: "अगला कदम: खेल-खेल लैब पूरा करें",
+      label_en: "Next: Complete Play Lab",
+    };
+  }
+  if ((quiz?.stagePct ?? 0) < 80 && (params.hasMcqs ?? true)) {
+    return {
+      stageKey: "quiz",
+      href: `/student/chapter/${chapterId}/practice?tab=mcq`,
+      label_hi: "अगला कदम: गाइडेड क्विज़ पूरा करें",
+      label_en: "Next: Finish Guided Quiz",
+    };
+  }
+  if (!mastery?.completed && (params.hasSubjective ?? true)) {
+    return {
+      stageKey: "mastery",
+      href: `/student/chapter/${chapterId}/practice?tab=subjective`,
+      label_hi: "अगला कदम: उत्तर लेखन अभ्यास करें",
+      label_en: "Next: Practice Model Answers",
+    };
+  }
+  if (fourStage.totalPct < 100) {
+    return {
+      stageKey: "quiz",
+      href: `/student/chapter/${chapterId}/practice?tab=omr`,
+      label_hi: "अगला कदम: OMR बोर्ड अभ्यास करें",
+      label_en: "Next: Try OMR Simulator",
+    };
+  }
+  return {
+    stageKey: "complete",
+    href: `/student/chapter/${chapterId}/practice?tab=omr`,
+    label_hi: "अध्याय 100% पूर्ण! OMR दोहराएँ",
+    label_en: "100% Complete! Practice OMR",
   };
 }

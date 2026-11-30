@@ -6,6 +6,7 @@ import { normalizeSubjectRow } from "@/lib/supabase/schema-compat";
 import {
   computeChapterMedal,
   computeFourStageProgress,
+  getNextChapterStep,
   getStudentAccessibleSubjectIds,
   isUniversalSkillSubject,
   PLAY_LAB_QUESTION_TYPES,
@@ -78,9 +79,11 @@ export default async function StudentSubjectJourneyPage({
   const questionCountByChapter = new Map<string, number>();
   const playLabCountByChapter = new Map<string, number>();
   const hasSubjectiveByChapter = new Set<string>();
+  const mcqTotalByChapter = new Map<string, number>();
+  const mcqMasteredByChapter = new Map<string, number>();
 
   if (chapterIds.length > 0) {
-    const [notesRes, qRes] = await Promise.all([
+    const [notesRes, qRes, qMasteryRes] = await Promise.all([
       supabase
         .from("chapter_notes")
         .select("chapter_id")
@@ -88,11 +91,17 @@ export default async function StudentSubjectJourneyPage({
         .eq("status", "PUBLISHED"),
       supabase
         .from("questions")
-        .select("chapter_id, question_type")
+        .select("id, chapter_id, question_type")
         .in("chapter_id", chapterIds)
         .eq("bank_pool", "PRACTICE")
         .eq("is_published", true),
+      supabase
+        .from("student_question_mastery")
+        .select("question_id, correct_count")
+        .eq("student_id", session.principalId)
+        .gt("correct_count", 0),
     ]);
+    const masteredSet = new Set((qMasteryRes.data ?? []).map((m) => m.question_id));
     publishedNoteSet = new Set((notesRes.data ?? []).map((n) => n.chapter_id));
     for (const q of qRes.data ?? []) {
       const qType = q.question_type as QuestionType;
@@ -100,6 +109,15 @@ export default async function StudentSubjectJourneyPage({
         q.chapter_id,
         (questionCountByChapter.get(q.chapter_id) ?? 0) + 1
       );
+      if (qType === "MCQ") {
+        mcqTotalByChapter.set(q.chapter_id, (mcqTotalByChapter.get(q.chapter_id) ?? 0) + 1);
+        if (masteredSet.has(q.id)) {
+          mcqMasteredByChapter.set(
+            q.chapter_id,
+            (mcqMasteredByChapter.get(q.chapter_id) ?? 0) + 1
+          );
+        }
+      }
       if (PLAY_LAB_QUESTION_TYPES.has(qType)) {
         playLabCountByChapter.set(
           q.chapter_id,
@@ -116,10 +134,22 @@ export default async function StudentSubjectJourneyPage({
 
   const journeyChapters = chapters.map((ch) => {
     const prog = progressMap.get(ch.id);
-    const quizMasteryPct =
+    const lifetimeQuizPct =
       prog && prog.practice_attempted > 0
         ? Math.round((prog.practice_correct / prog.practice_attempted) * 100)
         : 0;
+    const totalMcqs = mcqTotalByChapter.get(ch.id) ?? 0;
+    const masteredMcqs = mcqMasteredByChapter.get(ch.id) ?? 0;
+    const uniqueMcqPct =
+      totalMcqs > 0 ? Math.round((masteredMcqs / totalMcqs) * 100) : 0;
+    const quizMasteryPct =
+      totalMcqs > 0
+        ? Math.max(
+            uniqueMcqPct,
+            masteredMcqs >= Math.min(3, totalMcqs) ? lifetimeQuizPct : 0
+          )
+        : lifetimeQuizPct;
+
     const fourStage = computeFourStageProgress({
       notesCompleted: Boolean(prog?.notes_completed),
       notesProgressPct: prog?.notes_progress_pct ?? 0,
@@ -129,6 +159,13 @@ export default async function StudentSubjectJourneyPage({
       hasSubjective: hasSubjectiveByChapter.has(ch.id),
     });
     const masteryPct = Math.max(prog?.mastery_pct ?? 0, fourStage.totalPct);
+    const nextAction = getNextChapterStep({
+      chapterId: ch.id,
+      fourStage,
+      hasPlayLabs: (playLabCountByChapter.get(ch.id) ?? 0) > 0,
+      hasMcqs: totalMcqs > 0,
+      hasSubjective: hasSubjectiveByChapter.has(ch.id),
+    });
 
     return {
       ...ch,
@@ -139,6 +176,7 @@ export default async function StudentSubjectJourneyPage({
       playCompleted: Boolean(prog?.play_completed),
       subjectiveCompleted: Boolean(prog?.subjective_completed),
       fourStage,
+      nextAction,
       masteryPct,
       medal: computeChapterMedal(masteryPct),
     };

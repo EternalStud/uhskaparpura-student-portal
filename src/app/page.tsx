@@ -503,8 +503,8 @@ export default function PublicHomePage() {
             </span>
             <span>
               {t(
-                "उच्च माध्यमिक विद्यालय, कपरपुरा (काँटी, मुजफ्फरपुर) एवं बिहार के सभी संबद्ध विद्यालयों के लिए",
-                "Launched with U.H.S. Kaparpura (Kanti, Muzaffarpur) for Bihar Board schools"
+                "Made with ❤️ by Eternal Student",
+                "Made with ❤️ by Eternal Student"
               )}
             </span>
           </div>

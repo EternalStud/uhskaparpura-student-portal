@@ -215,34 +215,46 @@ export async function POST(request: Request) {
       .map((q) => [q.id, q])
   );
 
-  // Load existing mastery, revision rows, chapter progress & chapter subjective existence
-  const [existingMasteryRes, existingRevisionRes, existingChapterProgRes, chapterSubjCheckRes] =
-    await Promise.all([
-      supabase
-        .from("student_question_mastery")
-        .select("*")
-        .eq("student_id", session.principalId)
-        .in("question_id", allQuestionIds),
-      supabase
-        .from("student_revision_queue")
-        .select("*")
-        .eq("student_id", session.principalId)
-        .in("question_id", allQuestionIds),
-      supabase
-        .from("student_chapter_progress")
-        .select("*")
-        .eq("student_id", session.principalId)
-        .eq("chapter_id", chapter.id)
-        .maybeSingle(),
-      supabase
-        .from("questions")
-        .select("id")
-        .eq("chapter_id", chapter.id)
-        .eq("bank_pool", "PRACTICE")
-        .eq("is_published", true)
-        .in("question_type", ["SHORT_2M", "LONG_5M"])
-        .limit(1),
-    ]);
+  // Load existing mastery, revision rows, chapter progress & chapter question counts
+  const [
+    existingMasteryRes,
+    existingRevisionRes,
+    existingChapterProgRes,
+    chapterSubjCheckRes,
+    chapterMcqIdsRes,
+  ] = await Promise.all([
+    supabase
+      .from("student_question_mastery")
+      .select("*")
+      .eq("student_id", session.principalId)
+      .in("question_id", allQuestionIds),
+    supabase
+      .from("student_revision_queue")
+      .select("*")
+      .eq("student_id", session.principalId)
+      .in("question_id", allQuestionIds),
+    supabase
+      .from("student_chapter_progress")
+      .select("*")
+      .eq("student_id", session.principalId)
+      .eq("chapter_id", chapter.id)
+      .maybeSingle(),
+    supabase
+      .from("questions")
+      .select("id")
+      .eq("chapter_id", chapter.id)
+      .eq("bank_pool", "PRACTICE")
+      .eq("is_published", true)
+      .in("question_type", ["SHORT_2M", "LONG_5M"])
+      .limit(1),
+    supabase
+      .from("questions")
+      .select("id")
+      .eq("chapter_id", chapter.id)
+      .eq("bank_pool", "PRACTICE")
+      .eq("question_type", "MCQ")
+      .eq("is_published", true),
+  ]);
 
   const masteryMap = new Map((existingMasteryRes.data ?? []).map((m) => [m.question_id, m]));
   const revisionMap = new Map((existingRevisionRes.data ?? []).map((r) => [r.question_id, r]));
@@ -553,8 +565,42 @@ export async function POST(request: Request) {
   const nextSubjectiveCompleted =
     Boolean(prevProg?.subjective_completed) || solvedAnySubjective;
   const notesPct = prevProg?.notes_completed ? 100 : prevProg?.notes_progress_pct ?? 0;
-  const quizMasteryPct =
+  const lifetimeQuizPct =
     nextAttempted > 0 ? Math.round((nextCorrect / nextAttempted) * 100) : 0;
+
+  // Compute unique chapter MCQs mastered (including newly answered ones) so retrying
+  // missed questions lets the student reach 100% cleanly.
+  const chapterMcqIds = (chapterMcqIdsRes.data ?? []).map((r) => r.id);
+  let masteredMcqCount = 0;
+  if (chapterMcqIds.length > 0) {
+    const { data: allMcqMastery } = await supabase
+      .from("student_question_mastery")
+      .select("question_id, correct_count")
+      .eq("student_id", session.principalId)
+      .in("question_id", chapterMcqIds);
+
+    const masteredSet = new Set<string>(
+      (allMcqMastery ?? []).filter((m) => m.correct_count > 0).map((m) => m.question_id)
+    );
+    for (const u of masteryUpserts) {
+      if (u.correct_count > 0 && chapterMcqIds.includes(u.question_id)) {
+        masteredSet.add(u.question_id);
+      }
+    }
+    masteredMcqCount = masteredSet.size;
+  }
+
+  const uniqueMcqMasteryPct =
+    chapterMcqIds.length > 0
+      ? Math.round((masteredMcqCount / chapterMcqIds.length) * 100)
+      : 0;
+  const quizMasteryPct =
+    chapterMcqIds.length > 0
+      ? Math.max(
+          uniqueMcqMasteryPct,
+          masteredMcqCount >= Math.min(3, chapterMcqIds.length) ? lifetimeQuizPct : 0
+        )
+      : lifetimeQuizPct;
 
   const hasSubjective = (chapterSubjCheckRes.data ?? []).length > 0;
   const fourStage = computeFourStageProgress({

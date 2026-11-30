@@ -1,6 +1,7 @@
 import { getSupabaseAdmin } from '@/lib/supabase/server';
 import { jsonNoStore, requireRole } from '@/lib/auth';
 import { streamDriveFile } from '@/lib/drive/google-one';
+import { watermarkPdfStream } from '@/lib/pdf/watermark';
 
 /**
  * GET /api/school-media/[id]
@@ -70,11 +71,6 @@ export async function GET(
   }
 
   try {
-    const streamed = await streamDriveFile(
-      media.drive_file_id,
-      request.headers.get('range')
-    );
-
     const url = new URL(request.url);
     const forceDownload =
       url.searchParams.get('download') === '1' || ATTACHMENT_MIMES.has(media.mime_type);
@@ -89,11 +85,26 @@ export async function GET(
     headers.set('Expires', '0');
     headers.set('Vary', 'Cookie');
     headers.set('X-Content-Type-Options', 'nosniff');
-    headers.set('Accept-Ranges', streamed.acceptRanges);
     headers.set(
       'Content-Disposition',
       `${disposition}; filename="${safeFilename(media.original_filename)}"`
     );
+
+    if (media.mime_type === 'application/pdf') {
+      const wm = await watermarkPdfStream(media.drive_file_id, (fid) => streamDriveFile(fid, null));
+      headers.set('Accept-Ranges', 'none');
+      if (wm.contentLength) headers.set('Content-Length', wm.contentLength);
+      const responseBody: BodyInit =
+        wm.body instanceof Uint8Array ? Buffer.from(wm.body) : wm.body;
+      return new Response(responseBody, { status: 200, headers });
+    }
+
+    const streamed = await streamDriveFile(
+      media.drive_file_id,
+      request.headers.get('range')
+    );
+
+    headers.set('Accept-Ranges', streamed.acceptRanges);
     if (streamed.contentLength) headers.set('Content-Length', streamed.contentLength);
     if (streamed.contentRange) headers.set('Content-Range', streamed.contentRange);
 

@@ -20,7 +20,7 @@ import {
   TrendingUp,
   Trophy,
 } from "lucide-react";
-import type { FourStageProgressResult } from "@/lib/progress/four-stage";
+import type { FourStageProgressResult, NextChapterStep } from "@/lib/progress/four-stage";
 import { BiText, useLanguage } from "@/components/providers/LanguageProvider";
 import { Badge, Button, Card } from "@/components/ui";
 import { FourStageProgressBar } from "./FourStageProgressBar";
@@ -90,6 +90,7 @@ interface DashboardResponse {
     playCompleted?: boolean;
     subjectiveCompleted?: boolean;
     fourStage?: FourStageProgressResult;
+    nextAction?: NextChapterStep;
     hasRichNotes: boolean;
     estimatedMins: number;
   } | null;
@@ -428,14 +429,21 @@ export function StudentHomeClient() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <Link href={`/student/chapter/${continueChapter.chapterId}/notes`}>
-              <Button variant="primary" size="lg" leftIcon={<BookOpen className="h-4 w-4" />}>
-                {t("विज़ुअल नोट्स पढ़ें", "Read Visual Notes")}
+            <Link
+              href={
+                continueChapter.nextAction?.href ??
+                `/student/chapter/${continueChapter.chapterId}/notes`
+              }
+            >
+              <Button variant="primary" size="lg" rightIcon={<ArrowRight className="h-4 w-4" />}>
+                {continueChapter.nextAction
+                  ? t(continueChapter.nextAction.label_hi, continueChapter.nextAction.label_en)
+                  : t("विज़ुअल नोट्स पढ़ें", "Read Visual Notes")}
               </Button>
             </Link>
             <Link href={`/student/chapter/${continueChapter.chapterId}/practice`}>
-              <Button variant="secondary" size="lg" rightIcon={<ArrowRight className="h-4 w-4" />}>
-                {t("खेल व अभ्यास", "Play & Practice")}
+              <Button variant="secondary" size="lg">
+                {t("सभी अभ्यास", "All Practice")}
               </Button>
             </Link>
           </div>

@@ -4,20 +4,24 @@ import { diffIstDays, getIstWeekStart, getTodayIst } from "@/lib/time/ist";
 import {
   computeChapterMedal,
   computeFourStageProgress,
+  getNextChapterStep,
   type ChapterMedal,
   type FourStageItem,
   type FourStageProgressInput,
   type FourStageProgressResult,
+  type NextChapterStep,
 } from "@/lib/progress/four-stage";
 import type { QuestionType, StudentBadge } from "@/types/database";
 
 export {
   computeChapterMedal,
   computeFourStageProgress,
+  getNextChapterStep,
   type ChapterMedal,
   type FourStageItem,
   type FourStageProgressInput,
   type FourStageProgressResult,
+  type NextChapterStep,
 };
 
 /**

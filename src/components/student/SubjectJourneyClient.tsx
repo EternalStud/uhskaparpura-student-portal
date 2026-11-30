@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
+  ArrowRight,
   Award,
   BookOpen,
   CheckCircle2,
@@ -14,7 +15,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import type { ChapterRow, SubjectRow } from "@/types/database";
-import type { ChapterMedal, FourStageProgressResult } from "@/lib/progress/four-stage";
+import type { ChapterMedal, FourStageProgressResult, NextChapterStep } from "@/lib/progress/four-stage";
 import { BiText, useLanguage } from "@/components/providers/LanguageProvider";
 import { Badge, Button, Card } from "@/components/ui";
 import { FourStageProgressBar } from "./FourStageProgressBar";
@@ -29,6 +30,7 @@ export interface JourneyChapterItem extends ChapterRow {
   playCompleted?: boolean;
   subjectiveCompleted?: boolean;
   fourStage?: FourStageProgressResult;
+  nextAction?: NextChapterStep;
   masteryPct: number;
   medal: ChapterMedal;
 }
@@ -241,10 +243,21 @@ export function SubjectJourneyClient({
                     </span>
 
                     <div className="flex flex-wrap items-center gap-2">
+                      {ch.nextAction && ch.masteryPct < 100 && (
+                        <Link href={ch.nextAction.href}>
+                          <Button
+                            size="sm"
+                            variant="primary"
+                            rightIcon={<ArrowRight className="h-3.5 w-3.5" />}
+                          >
+                            {t(ch.nextAction.label_hi, ch.nextAction.label_en)}
+                          </Button>
+                        </Link>
+                      )}
                       <Link href={`/student/chapter/${ch.id}/notes`}>
                         <Button
                           size="sm"
-                          variant={ch.hasRichNotes ? "primary" : "secondary"}
+                          variant={ch.nextAction && ch.masteryPct < 100 ? "secondary" : ch.hasRichNotes ? "primary" : "secondary"}
                           leftIcon={<BookOpen className="h-4 w-4" />}
                         >
                           {t("नोट्स पढ़ें", "Visual Notes")}
