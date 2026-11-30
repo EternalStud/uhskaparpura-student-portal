@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Award,
   BookOpen,
@@ -28,6 +28,7 @@ import {
   useToast,
 } from "@/components/ui";
 import { SubjectSelectionWizard } from "./SubjectSelectionWizard";
+import { buildSafePdfTitle, printWithDynamicTitle } from "@/lib/print/pdf-filename";
 
 interface ProfileDashboardData {
   student: {
@@ -66,12 +67,39 @@ interface ProfileDashboardData {
 }
 
 export function StudentProfileClient() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const toast = useToast();
 
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<ProfileDashboardData | null>(null);
   const [editSubjectsOpen, setEditSubjectsOpen] = useState(false);
+
+  const certificatePdfTitle = useMemo(() => {
+    if (!data?.student) return null;
+    const st = data.student;
+    return lang === "HI"
+      ? buildSafePdfTitle([
+          "मेधा प्रमाण-पत्र",
+          st.studentName,
+          `कक्षा ${st.classNum}`,
+          st.academicYear,
+        ])
+      : buildSafePdfTitle([
+          "Merit Certificate",
+          st.studentName,
+          `Class ${st.classNum}`,
+          st.academicYear,
+        ]);
+  }, [data?.student, lang]);
+
+  useEffect(() => {
+    if (!certificatePdfTitle || typeof document === "undefined") return;
+    const prev = document.title;
+    document.title = certificatePdfTitle;
+    return () => {
+      document.title = prev;
+    };
+  }, [certificatePdfTitle]);
 
   // PIN management state
   const [hasPin, setHasPin] = useState(false);
@@ -398,7 +426,7 @@ export function StudentProfileClient() {
           </div>
           <Button
             variant="amber"
-            onClick={() => window.print()}
+            onClick={() => printWithDynamicTitle(certificatePdfTitle ?? student.studentName)}
             leftIcon={<Printer className="h-4 w-4" />}
           >
             {t("प्रमाण-पत्र प्रिंट करें", "Print Certificate")}

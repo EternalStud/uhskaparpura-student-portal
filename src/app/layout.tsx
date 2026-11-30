@@ -23,8 +23,8 @@ const notoSansDevanagari = Noto_Sans_Devanagari({
 
 export const metadata: Metadata = {
   title: {
-    default: "Students of Bihar (9–12) | बिहार के विद्यार्थी",
-    template: "%s · Students of Bihar (9–12)",
+    default: "Students of Bihar (9-12)",
+    template: "%s - Students of Bihar (9-12)",
   },
   description:
     "Official Bihar Board (BSEB) Class 9–12 bilingual visual chapter notes, interactive practice studio, live classroom exams, and open doubt boards.",

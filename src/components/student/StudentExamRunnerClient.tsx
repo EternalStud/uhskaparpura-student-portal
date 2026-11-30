@@ -15,6 +15,7 @@ import {
   XCircle,
 } from "lucide-react";
 import type { QuestionOption } from "@/types/database";
+import { buildSafePdfTitle } from "@/lib/print/pdf-filename";
 import { BiText, useLanguage } from "@/components/providers/LanguageProvider";
 import {
   Badge,
@@ -174,6 +175,19 @@ export function StudentExamRunnerClient({ examId }: { examId: string }) {
   useEffect(() => {
     joinOrResume();
   }, [joinOrResume]);
+
+  useEffect(() => {
+    if (!exam || typeof document === "undefined") return;
+    const prev = document.title;
+    document.title = buildSafePdfTitle([
+      exam.title,
+      lang === "HI" ? exam.subject?.nameHi : exam.subject?.nameEn,
+      result ? (lang === "HI" ? "परिणाम" : "Result") : lang === "HI" ? "परीक्षा" : "Exam",
+    ]);
+    return () => {
+      document.title = prev;
+    };
+  }, [exam, result, lang]);
 
   // Poll cleanly while waiting in LOBBY until teacher starts exam
   useEffect(() => {

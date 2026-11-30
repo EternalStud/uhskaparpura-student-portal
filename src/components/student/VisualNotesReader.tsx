@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -25,6 +25,11 @@ import type {
   SubjectRow,
 } from "@/types/database";
 import type { FourStageProgressResult } from "@/lib/progress/four-stage";
+import {
+  buildSafePdfTitle,
+  formatClassLabel,
+  printWithDynamicTitle,
+} from "@/lib/print/pdf-filename";
 import { BiText, useLanguage } from "@/components/providers/LanguageProvider";
 import {
   Badge,
@@ -106,6 +111,34 @@ export function VisualNotesReader({ chapterId }: { chapterId: string }) {
       active = false;
     };
   }, [chapterId]);
+
+  const pdfTitle = useMemo(() => {
+    if (!data?.chapter) return null;
+    const ch = data.chapter;
+    const subj = data.subject;
+    return lang === "HI"
+      ? buildSafePdfTitle([
+          formatClassLabel(subj?.class_num, "HI"),
+          subj?.name_hi,
+          `अध्याय ${ch.chapter_no} ${ch.title_hi}`,
+          "नोट्स",
+        ])
+      : buildSafePdfTitle([
+          formatClassLabel(subj?.class_num, "EN"),
+          subj?.name_en,
+          `Ch ${ch.chapter_no} ${ch.title_en}`,
+          "Notes",
+        ]);
+  }, [data?.chapter, data?.subject, lang]);
+
+  useEffect(() => {
+    if (!pdfTitle || typeof document === "undefined") return;
+    const prev = document.title;
+    document.title = pdfTitle;
+    return () => {
+      document.title = prev;
+    };
+  }, [pdfTitle]);
 
   const handleMarkCompleted = async () => {
     setMarkingDone(true);
@@ -222,7 +255,7 @@ export function VisualNotesReader({ chapterId }: { chapterId: string }) {
           <Button
             size="sm"
             variant="secondary"
-            onClick={() => window.print()}
+            onClick={() => printWithDynamicTitle(pdfTitle ?? chapter.title_en)}
             leftIcon={<Printer className="h-4 w-4" />}
           >
             {t("प्रिंट / PDF", "Print Notes")}

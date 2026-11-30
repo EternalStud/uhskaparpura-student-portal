@@ -35,6 +35,7 @@ import type {
   SubjectRow,
 } from "@/types/database";
 import type { FourStageProgressResult } from "@/lib/progress/four-stage";
+import { buildSafePdfTitle, formatClassLabel } from "@/lib/print/pdf-filename";
 import { BiText, useLanguage } from "@/components/providers/LanguageProvider";
 import {
   Badge,
@@ -172,6 +173,34 @@ export function PracticeHubClient({
   const [data, setData] = useState<PracticeApiResponse | null>(null);
   const tierDefaultedRef = useRef(false);
   const celebratedBoardUnlockRef = useRef(false);
+
+  const practiceTitle = useMemo(() => {
+    if (!data?.chapter) return null;
+    const ch = data.chapter;
+    const subj = data.subject;
+    return lang === "HI"
+      ? buildSafePdfTitle([
+          formatClassLabel(subj?.class_num, "HI"),
+          subj?.name_hi,
+          `अध्याय ${ch.chapter_no} ${ch.title_hi}`,
+          "अभ्यास",
+        ])
+      : buildSafePdfTitle([
+          formatClassLabel(subj?.class_num, "EN"),
+          subj?.name_en,
+          `Ch ${ch.chapter_no} ${ch.title_en}`,
+          "Practice",
+        ]);
+  }, [data?.chapter, data?.subject, lang]);
+
+  useEffect(() => {
+    if (!practiceTitle || typeof document === "undefined") return;
+    const prev = document.title;
+    document.title = practiceTitle;
+    return () => {
+      document.title = prev;
+    };
+  }, [practiceTitle]);
 
   // Visual Play state
   const [flippedCards, setFlippedCards] = useState<Record<string, boolean>>({});

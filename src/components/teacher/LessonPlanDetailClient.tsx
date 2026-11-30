@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -21,6 +21,11 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import type { ChapterRow, LessonPlanRow, SubjectRow } from "@/types/database";
+import {
+  buildSafePdfTitle,
+  formatClassLabel,
+  printWithDynamicTitle,
+} from "@/lib/print/pdf-filename";
 
 interface LessonPlanDetailResponse {
   ok: boolean;
@@ -36,11 +41,39 @@ interface LessonPlanDetailResponse {
 }
 
 export function LessonPlanDetailClient({ chapterId }: { chapterId: string }) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const [data, setData] = useState<LessonPlanDetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadTick, setReloadTick] = useState(0);
+
+  const pdfTitle = useMemo(() => {
+    if (!data?.chapter) return null;
+    const ch = data.chapter;
+    const subj = data.subject;
+    return lang === "HI"
+      ? buildSafePdfTitle([
+          formatClassLabel(subj?.class_num, "HI"),
+          subj?.name_hi,
+          `अध्याय ${ch.chapter_no} ${ch.title_hi}`,
+          "पाठ योजना",
+        ])
+      : buildSafePdfTitle([
+          formatClassLabel(subj?.class_num, "EN"),
+          subj?.name_en,
+          `Ch ${ch.chapter_no} ${ch.title_en}`,
+          "Lesson Plan",
+        ]);
+  }, [data?.chapter, data?.subject, lang]);
+
+  useEffect(() => {
+    if (!pdfTitle || typeof document === "undefined") return;
+    const prev = document.title;
+    document.title = pdfTitle;
+    return () => {
+      document.title = prev;
+    };
+  }, [pdfTitle]);
 
   useEffect(() => {
     let active = true;
@@ -141,7 +174,7 @@ export function LessonPlanDetailClient({ chapterId }: { chapterId: string }) {
           <Button
             variant="primary"
             size="sm"
-            onClick={() => window.print()}
+            onClick={() => printWithDynamicTitle(pdfTitle ?? chapter.title_en)}
             leftIcon={<Printer className="h-4 w-4" />}
           >
             {t("पाठ योजना प्रिंट / PDF करें", "Print / Save Lesson Plan PDF")}

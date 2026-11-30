@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import type { ChapterRow, SubjectRow } from "@/types/database";
 import type { ChapterMedal, FourStageProgressResult, NextChapterStep } from "@/lib/progress/four-stage";
+import { buildSafePdfTitle, formatClassLabel } from "@/lib/print/pdf-filename";
 import { BiText, useLanguage } from "@/components/providers/LanguageProvider";
 import { Badge, Button, Card } from "@/components/ui";
 import { FourStageProgressBar } from "./FourStageProgressBar";
@@ -42,7 +43,19 @@ export function SubjectJourneyClient({
   subject: SubjectRow;
   chapters: JourneyChapterItem[];
 }) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const prev = document.title;
+    document.title =
+      lang === "HI"
+        ? buildSafePdfTitle([formatClassLabel(subject.class_num, "HI"), subject.name_hi, "पाठ्यक्रम"])
+        : buildSafePdfTitle([formatClassLabel(subject.class_num, "EN"), subject.name_en, "Syllabus"]);
+    return () => {
+      document.title = prev;
+    };
+  }, [subject.class_num, subject.name_en, subject.name_hi, lang]);
 
   const completedCount = chapters.filter(
     (c) => (c.fourStage ? c.fourStage.completedStages >= 3 : c.notesCompleted && c.masteryPct >= 60)
