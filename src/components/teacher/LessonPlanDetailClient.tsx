@@ -5,10 +5,13 @@ import Link from "next/link";
 import {
   AlertTriangle,
   ArrowLeft,
+  ArrowRight,
   BookOpen,
   CheckCircle2,
+  ClipboardCheck,
   ClipboardList,
   Clock,
+  Languages,
   Lightbulb,
   Loader2,
   PenTool,
@@ -16,22 +19,43 @@ import {
   RefreshCw,
   Target,
 } from "lucide-react";
-import { useLanguage } from "@/components/providers/LanguageProvider";
+import { BiText, useLanguage } from "@/components/providers/LanguageProvider";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
-import type { ChapterRow, LessonPlanRow, SubjectRow } from "@/types/database";
+import { MathMarkdown } from "@/components/ui";
+import { cn } from "@/components/ui/cn";
+import { BilingualDiagramRenderer } from "@/components/visual";
+import type {
+  ChapterNoteRow,
+  ChapterRow,
+  LessonPlanRow,
+  NoteSection,
+  SubjectRow,
+} from "@/types/database";
 import {
   buildSafePdfTitle,
   formatClassLabel,
   printWithDynamicTitle,
 } from "@/lib/print/pdf-filename";
 
+type TeacherChapterNote = Pick<
+  ChapterNoteRow,
+  | "id"
+  | "chapter_id"
+  | "sections_json"
+  | "board_capsule_json"
+  | "status"
+  | "version"
+  | "updated_at"
+>;
+
 interface LessonPlanDetailResponse {
   ok: boolean;
   chapter: ChapterRow;
   subject: SubjectRow | null;
   lessonPlan: LessonPlanRow | null;
+  chapterNote: TeacherChapterNote | null;
   siblingChapters: Array<{
     id: string;
     chapter_no: number;
@@ -46,25 +70,36 @@ export function LessonPlanDetailClient({ chapterId }: { chapterId: string }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadTick, setReloadTick] = useState(0);
+  const [activeTab, setActiveTab] = useState<"lesson-plan" | "chapter-reference">(
+    "lesson-plan"
+  );
 
   const pdfTitle = useMemo(() => {
     if (!data?.chapter) return null;
     const ch = data.chapter;
     const subj = data.subject;
+    const suffixHi =
+      activeTab === "chapter-reference"
+        ? "अनुवाद व पुस्तक प्रश्नोत्तर"
+        : "पाठ योजना";
+    const suffixEn =
+      activeTab === "chapter-reference"
+        ? "Translation & Book Q&A"
+        : "Lesson Plan";
     return lang === "HI"
       ? buildSafePdfTitle([
           formatClassLabel(subj?.class_num, "HI"),
           subj?.name_hi,
           `अध्याय ${ch.chapter_no} ${ch.title_hi}`,
-          "पाठ योजना",
+          suffixHi,
         ])
       : buildSafePdfTitle([
           formatClassLabel(subj?.class_num, "EN"),
           subj?.name_en,
           `Ch ${ch.chapter_no} ${ch.title_en}`,
-          "Lesson Plan",
+          suffixEn,
         ]);
-  }, [data?.chapter, data?.subject, lang]);
+  }, [activeTab, data?.chapter, data?.subject, lang]);
 
   useEffect(() => {
     if (!pdfTitle || typeof document === "undefined") return;
@@ -144,7 +179,16 @@ export function LessonPlanDetailClient({ chapterId }: { chapterId: string }) {
     );
   }
 
-  const { chapter, subject, lessonPlan } = data;
+  const { chapter, subject, lessonPlan, chapterNote } = data;
+  const noteSections: NoteSection[] = Array.isArray(chapterNote?.sections_json)
+    ? chapterNote.sections_json
+    : [];
+  const translationSection = noteSections.find((s) => s.id.includes("translation"));
+  const exercisesSection = noteSections.find((s) => s.id.includes("exercises"));
+  const hasTranslationOrExercises = Boolean(translationSection || exercisesSection);
+  const canPrint =
+    activeTab === "chapter-reference" ? noteSections.length > 0 : Boolean(lessonPlan);
+
   const teachingSteps = Array.isArray(lessonPlan?.teaching_steps_json)
     ? lessonPlan.teaching_steps_json
     : [];
@@ -170,14 +214,16 @@ export function LessonPlanDetailClient({ chapterId }: { chapterId: string }) {
             {t("पाठ योजना सूची", "All Lesson Plans")}
           </Button>
         </Link>
-        {lessonPlan && (
+        {canPrint && (
           <Button
             variant="primary"
             size="sm"
             onClick={() => printWithDynamicTitle(pdfTitle ?? chapter.title_en)}
             leftIcon={<Printer className="h-4 w-4" />}
           >
-            {t("पाठ योजना प्रिंट / PDF करें", "Print / Save Lesson Plan PDF")}
+            {activeTab === "chapter-reference"
+              ? t("अनुवाद व प्रश्नोत्तर PDF करें", "Print / Save Translation & Q&A PDF")
+              : t("पाठ योजना प्रिंट / PDF करें", "Print / Save Lesson Plan PDF")}
           </Button>
         )}
       </div>
@@ -222,7 +268,93 @@ export function LessonPlanDetailClient({ chapterId }: { chapterId: string }) {
         </div>
       </Card>
 
-      {!lessonPlan ? (
+      {/* 2-Tab Segmented Switch when Published Chapter Notes Exist */}
+      {chapterNote && noteSections.length > 0 && (
+        <div className="no-print flex flex-wrap items-center gap-2 rounded-paper border border-hairline bg-surface p-2 shadow-subtle">
+          <button
+            type="button"
+            onClick={() => setActiveTab("lesson-plan")}
+            className={cn(
+              "inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors",
+              activeTab === "lesson-plan"
+                ? "bg-indigo-academic text-white"
+                : "text-ink-secondary hover:bg-surface-subtle hover:text-ink"
+            )}
+          >
+            <ClipboardList className="h-4 w-4 shrink-0" />
+            <span>{t("शिक्षण पाठ योजना", "Teaching Lesson Plan")}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab("chapter-reference")}
+            className={cn(
+              "inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors",
+              activeTab === "chapter-reference"
+                ? "bg-indigo-academic text-white"
+                : "text-ink-secondary hover:bg-surface-subtle hover:text-ink"
+            )}
+          >
+            <Languages className="h-4 w-4 shrink-0" />
+            <span>
+              {hasTranslationOrExercises
+                ? t(
+                    "पंक्ति-दर-पंक्ति अनुवाद एवं पुस्तक प्रश्नोत्तर",
+                    "Line-by-Line Translation & Book Q&A"
+                  )
+                : t("अध्याय नोट्स संदर्भ", "Chapter Study Notes")}
+            </span>
+            {hasTranslationOrExercises && (
+              <Badge variant="emerald">
+                {t("संपूर्ण हल", "Complete")}
+              </Badge>
+            )}
+          </button>
+        </div>
+      )}
+
+      {/* One-Click Callout inside Tab 1 when Translation & Book Q&A are Ready */}
+      {activeTab === "lesson-plan" && hasTranslationOrExercises && (
+        <div className="no-print rounded-paper border border-emerald-mastery/30 bg-emerald-soft p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-0.5">
+            <div className="text-sm font-bold text-emerald-ink flex items-center gap-1.5">
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+              <span>
+                {t(
+                  "संपूर्ण पाठ का पंक्ति-दर-पंक्ति हिंदी अनुवाद एवं पाठ्यपुस्तक प्रश्नोत्तर उपलब्ध हैं",
+                  "Complete Line-by-Line Hindi Translation & All Textbook Book Q&A Ready"
+                )}
+              </span>
+            </div>
+            <p className="text-xs text-ink-secondary">
+              {t(
+                "कक्षा में श्लोक-दर-श्लोक भावार्थ और पीयूषम् पुस्तक के मौखिक-लिखित उत्तर यहीं से पढ़ाएँ या PDF प्रिंट करें।",
+                "Teach verse-by-verse meanings and verify every textbook oral & written answer right from this view."
+              )}
+            </p>
+          </div>
+          <Button
+            size="sm"
+            variant="primary"
+            rightIcon={<ArrowRight className="h-4 w-4" />}
+            onClick={() => {
+              setActiveTab("chapter-reference");
+              if (translationSection) {
+                setTimeout(() => {
+                  document
+                    .getElementById(`teacher-${translationSection.id}`)
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }, 60);
+              }
+            }}
+          >
+            {t("अभी खोलें", "Open Translation & Q&A")}
+          </Button>
+        </div>
+      )}
+
+      {activeTab === "lesson-plan" ? (
+        !lessonPlan ? (
         <Card variant="subtle" className="py-10 text-center space-y-2">
           <BookOpen className="mx-auto h-8 w-8 text-ink-muted" />
           <h2 className="text-base font-bold text-ink">
@@ -448,6 +580,144 @@ export function LessonPlanDetailClient({ chapterId }: { chapterId: string }) {
             </Card>
           )}
         </>
+        )
+      ) : (
+        <div className="space-y-6">
+          {noteSections.length >= 2 && (
+            <div className="no-print rounded-paper border border-hairline bg-surface p-3.5 shadow-subtle space-y-2">
+              <div className="text-xs font-bold uppercase tracking-wider text-ink-muted">
+                {t("सीधे अनुभाग पर जाएँ (Quick Jump)", "Jump to Section")}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {noteSections.map((sec) => {
+                  const isTranslation = sec.id.includes("translation");
+                  const isExercises = sec.id.includes("exercises");
+                  const label = lang === "EN" ? sec.heading_en : sec.heading_hi;
+                  return (
+                    <button
+                      key={sec.id}
+                      type="button"
+                      onClick={() =>
+                        document
+                          .getElementById(`teacher-${sec.id}`)
+                          ?.scrollIntoView({ behavior: "smooth", block: "start" })
+                      }
+                      className={cn(
+                        "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
+                        isTranslation
+                          ? "border-emerald-mastery/35 bg-emerald-soft text-emerald-ink hover:border-emerald-mastery"
+                          : isExercises
+                          ? "border-indigo-academic/35 bg-indigo-soft text-indigo-ink hover:border-indigo-academic"
+                          : "border-hairline bg-surface-subtle text-ink-secondary hover:border-indigo-academic hover:text-indigo-ink"
+                      )}
+                    >
+                      {isTranslation ? (
+                        <Languages className="h-3.5 w-3.5 shrink-0" />
+                      ) : isExercises ? (
+                        <ClipboardCheck className="h-3.5 w-3.5 shrink-0" />
+                      ) : (
+                        <BookOpen className="h-3.5 w-3.5 shrink-0 opacity-75" />
+                      )}
+                      <span className="max-w-[230px] truncate">{label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {noteSections.map((sec) => (
+            <Card
+              key={sec.id}
+              id={`teacher-${sec.id}`}
+              padding="lg"
+              className="space-y-5 scroll-mt-24"
+            >
+              <div className="border-b border-hairline pb-3.5">
+                <h2 className="text-lg sm:text-xl font-bold text-ink leading-snug">
+                  <BiText hi={sec.heading_hi} en={sec.heading_en} />
+                </h2>
+              </div>
+
+              {(sec.analogy_hi || sec.analogy_en) && (
+                <div className="rounded-paper border border-amber-warm/30 bg-surface-warm p-4 space-y-1.5">
+                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-ink">
+                    <Lightbulb className="h-4 w-4 shrink-0" />
+                    <span>{t("सरल कक्षा उदाहरण", "Classroom Context & Analogy")}</span>
+                  </div>
+                  <MathMarkdown
+                    content={lang === "EN" ? sec.analogy_en : sec.analogy_hi}
+                    className="text-sm sm:text-[15px]"
+                  />
+                </div>
+              )}
+
+              {sec.visual_diagram && (
+                <BilingualDiagramRenderer spec={sec.visual_diagram} />
+              )}
+
+              <div className="space-y-3">
+                {lang === "BOTH" ? (
+                  <>
+                    <MathMarkdown content={sec.concept_md_hi} />
+                    <div className="pt-3 border-t border-hairline text-ink-secondary">
+                      <MathMarkdown content={sec.concept_md_en} />
+                    </div>
+                  </>
+                ) : (
+                  <MathMarkdown
+                    content={lang === "EN" ? sec.concept_md_en : sec.concept_md_hi}
+                  />
+                )}
+              </div>
+
+              {sec.glossary_terms && sec.glossary_terms.length > 0 && (
+                <div className="rounded-lg border border-hairline bg-surface-subtle p-3.5 space-y-2">
+                  <div className="text-xs font-bold uppercase tracking-wider text-ink-muted">
+                    {t("प्रमुख शब्दावली (Glossary)", "Key Glossary Terms")}
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {sec.glossary_terms.map((term, idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-md border border-hairline bg-surface p-2.5 text-xs space-y-1"
+                      >
+                        <div className="font-bold text-indigo-ink">
+                          <BiText hi={term.term_hi} en={term.term_en} inline />
+                          {term.pronunciation_hi ? ` (${term.pronunciation_hi})` : ""}
+                        </div>
+                        <div className="text-ink-secondary leading-relaxed">
+                          {lang === "EN" ? term.definition_en : term.definition_hi}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {(sec.exam_tip_hi || sec.exam_tip_en) && (
+                <div className="rounded-lg border border-indigo-academic/25 bg-indigo-soft px-4 py-3 flex items-start gap-2.5">
+                  <Target className="h-4 w-4 text-indigo-ink shrink-0 mt-1" />
+                  <div className="text-sm text-ink leading-relaxed">
+                    <span className="font-bold text-indigo-ink mr-1.5">
+                      {t("बोर्ड परीक्षा टिप:", "BSEB Exam Tip:")}
+                    </span>
+                    <MathMarkdown
+                      inline
+                      content={
+                        lang === "EN"
+                          ? sec.exam_tip_en
+                          : lang === "HI"
+                          ? sec.exam_tip_hi
+                          : `${sec.exam_tip_hi} — ${sec.exam_tip_en}`
+                      }
+                    />
+                  </div>
+                </div>
+              )}
+            </Card>
+          ))}
+        </div>
       )}
     </article>
   );

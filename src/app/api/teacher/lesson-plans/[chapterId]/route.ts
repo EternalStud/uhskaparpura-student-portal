@@ -36,26 +36,39 @@ export async function GET(
     return jsonNoStore({ error: "Chapter not found." }, { status: 404 });
   }
 
-  const [{ data: subject }, { data: lessonPlan, error: lpErr }, { data: siblingChapters }] =
-    await Promise.all([
-      fetchSubjectWithAlias(supabase, chapter.subject_id),
-      supabase
-        .from("lesson_plans")
-        .select(
-          "id, chapter_id, duration_periods, objectives_hi, objectives_en, teaching_steps_json, blackboard_points_json, classroom_activities_json, homework_json, common_student_misconceptions_json, updated_at"
-        )
-        .eq("chapter_id", chapter.id)
-        .maybeSingle(),
-      supabase
-        .from("chapters")
-        .select("id, chapter_no, title_hi, title_en")
-        .eq("subject_id", chapter.subject_id)
-        .eq("is_published", true)
-        .order("chapter_no", { ascending: true }),
-    ]);
+  const [
+    { data: subject },
+    { data: lessonPlan, error: lpErr },
+    { data: chapterNote, error: noteErr },
+    { data: siblingChapters },
+  ] = await Promise.all([
+    fetchSubjectWithAlias(supabase, chapter.subject_id),
+    supabase
+      .from("lesson_plans")
+      .select(
+        "id, chapter_id, duration_periods, objectives_hi, objectives_en, teaching_steps_json, blackboard_points_json, classroom_activities_json, homework_json, common_student_misconceptions_json, updated_at"
+      )
+      .eq("chapter_id", chapter.id)
+      .maybeSingle(),
+    supabase
+      .from("chapter_notes")
+      .select("id, chapter_id, sections_json, board_capsule_json, status, version, updated_at")
+      .eq("chapter_id", chapter.id)
+      .eq("status", "PUBLISHED")
+      .maybeSingle(),
+    supabase
+      .from("chapters")
+      .select("id, chapter_no, title_hi, title_en")
+      .eq("subject_id", chapter.subject_id)
+      .eq("is_published", true)
+      .order("chapter_no", { ascending: true }),
+  ]);
 
   if (lpErr) {
     return jsonNoStore({ error: "Could not load lesson plan." }, { status: 500 });
+  }
+  if (noteErr) {
+    return jsonNoStore({ error: "Could not load chapter notes." }, { status: 500 });
   }
 
   return jsonNoStore({
@@ -63,6 +76,7 @@ export async function GET(
     chapter,
     subject: subject ?? null,
     lessonPlan: lessonPlan ?? null,
+    chapterNote: chapterNote ?? null,
     siblingChapters: siblingChapters ?? [],
   });
 }

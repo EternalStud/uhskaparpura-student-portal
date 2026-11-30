@@ -29,7 +29,10 @@ All Student Study Notes, Interactive Play-Labs, Practice/Exam Question Pools, an
 
 1. **Never Dilute the Subject's Literary, Cultural, or Scientific Essence**
    - Weak students need clarity, **NOT** stripped-down superficiality. Keep the living soul of each discipline intact:
-     - **Sanskrit:** Every literary chapter MUST include key original Devanagari **श्लोक / गद्यांश**, **पदच्छेद / संधि-विच्छेद** (breaking long samasa/sandhi words so beginners can read them cleanly), **अन्वय** (prose word order), **शब्दार्थ** with pronunciation guides, **सरल हिंदी एवं अंग्रेज़ी भावार्थ**, **व्याकरणात्मक टिप्पणी** (संधि, समास, विभक्ति, लकार, प्रत्यय), and proud Bihar cultural links (*पाटलिपुत्र, मिथिला/विद्यापति, भीखनटोला*).
+     - **Sanskrit:** Every literary chapter MUST include:
+       1. Key original Devanagari **श्लोक / गद्यांश**, **पदच्छेद / संधि-विच्छेद**, **अन्वय**, **शब्दार्थ** with pronunciation guides, **सरल हिंदी एवं अंग्रेज़ी भावार्थ**, **व्याकरणात्मक टिप्पणी**, and proud Bihar cultural links (*पाटलिपुत्र, मिथिला/विद्यापति, भीखनटोला*).
+       2. **Complete Line-by-Line Hindi Translation (`sanX-sec5-translation`):** Sequential coverage of the entire textbook chapter (every verse and prose passage) with *पदच्छेद* and clear word-by-word meanings.
+       3. **Complete Textbook Back-Exercise Solutions (`sanX-sec6-exercises`):** Every oral (*मौखिक*) and written (*लिखित*) exercise from *पीयूषम्* — *एकपदेन उत्तरत*, *पूर्णवाक्येन उत्तरत*, *रिक्तस्थानानि पूरयत*, and chapter grammar (*संधि, समास, प्रकृति-प्रत्यय, विलोम/पर्याय*) — accessible to both Students and Teachers.
      - **English / Hindi:** Original quotes/stanzas, Devanagari pronunciation bridges, word-by-word decoding, and 5-sentence Board Summary Formulas.
      - **Mathematics & Science:** Intuitive derivation steps, crisp `KaTeX` formulas, SI units, ray/circuit/process diagrams, and real numerical worked examples.
 2. **Mandatory Bilingual Visual Chapter Anatomy (`chapter_notes`)**

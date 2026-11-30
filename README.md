@@ -54,9 +54,9 @@ A bilingual (Hindi-first, English, and Dual mode) academic learning, interactive
    ```
    Fill in all 15 required variables (Supabase keys, `openssl rand -hex 32` secrets, Cloudflare Turnstile, Google One OAuth2, Gemini API key, and `CRON_SECRET`) in `.env.local`. Never commit `.env.local`.
 
-3. **Apply Supabase SQL migrations (`001`–`009`)**
+3. **Apply Supabase SQL migrations (`001`–`011`)**
    - **Automated CLI (Recommended):** use `node scripts/apply-migrations.mjs` (see subsection below).
-   - **Fresh database (all 9 migrations + verification query):** paste and run [`supabase/ALL_MIGRATIONS_COMBINED.sql`](./supabase/ALL_MIGRATIONS_COMBINED.sql) in **Supabase → SQL Editor → New Query**.
+   - **Fresh database (all 11 migrations + verification query):** paste and run [`supabase/ALL_MIGRATIONS_COMBINED.sql`](./supabase/ALL_MIGRATIONS_COMBINED.sql) in **Supabase → SQL Editor → New Query**.
    - **Existing database already on `001`–`003` (incremental Sprint 1–3 ICT & English upgrade):** paste and run [`supabase/SPRINT_ICT_ENGLISH_UPGRADE.sql`](./supabase/SPRINT_ICT_ENGLISH_UPGRADE.sql) in **Supabase → SQL Editor → New Query**.
    - **Individual migration files** (100% idempotent, in order):
      1. `supabase/migrations/001_v2_multitenant_schema.sql`
@@ -68,6 +68,8 @@ A bilingual (Hindi-first, English, and Dual mode) academic learning, interactive
      7. `supabase/migrations/007_seed_english_textbooks.sql`
      8. `supabase/migrations/008_seed_class10_sanskrit_part1.sql`
      9. `supabase/migrations/009_seed_class10_sanskrit_part2.sql`
+     10. `supabase/migrations/010_class10_sanskrit_translations_exercises_part1.sql`
+     11. `supabase/migrations/011_class10_sanskrit_translations_exercises_part2.sql`
 
 4. **Verify live environment & database integrity**
    ```bash

@@ -9,8 +9,10 @@ import {
   Award,
   BookOpen,
   CheckCircle2,
+  ClipboardCheck,
   Clock,
   HelpCircle,
+  Languages,
   Lightbulb,
   Lock,
   Printer,
@@ -355,12 +357,70 @@ export function VisualNotesReader({ chapterId }: { chapterId: string }) {
           {/* 1. 30-Second Visual Mindmap */}
           <MindmapViewer spec={note.mindmap_json} />
 
+          {/* Quick-Jump Section Navigator */}
+          {Array.isArray(note.sections_json) && note.sections_json.length >= 2 && (
+            <div className="no-print rounded-paper border border-hairline bg-surface p-3.5 shadow-subtle space-y-2">
+              <div className="text-xs font-bold uppercase tracking-wider text-ink-muted">
+                {t("सीधे अनुभाग पर जाएँ (Quick Jump)", "Jump to Section")}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {note.sections_json.map((sec) => {
+                  const isTranslation = sec.id.includes("translation");
+                  const isExercises = sec.id.includes("exercises");
+                  const label = lang === "EN" ? sec.heading_en : sec.heading_hi;
+                  return (
+                    <button
+                      key={sec.id}
+                      type="button"
+                      onClick={() =>
+                        document
+                          .getElementById(sec.id)
+                          ?.scrollIntoView({ behavior: "smooth", block: "start" })
+                      }
+                      className={cn(
+                        "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
+                        isTranslation
+                          ? "border-emerald-mastery/35 bg-emerald-soft text-emerald-ink hover:border-emerald-mastery"
+                          : isExercises
+                          ? "border-indigo-academic/35 bg-indigo-soft text-indigo-ink hover:border-indigo-academic"
+                          : "border-hairline bg-surface-subtle text-ink-secondary hover:border-indigo-academic hover:text-indigo-ink"
+                      )}
+                    >
+                      {isTranslation ? (
+                        <Languages className="h-3.5 w-3.5 shrink-0" />
+                      ) : isExercises ? (
+                        <ClipboardCheck className="h-3.5 w-3.5 shrink-0" />
+                      ) : (
+                        <BookOpen className="h-3.5 w-3.5 shrink-0 opacity-75" />
+                      )}
+                      <span className="max-w-[230px] truncate">{label}</span>
+                    </button>
+                  );
+                })}
+                {note.board_capsule_json && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      document
+                        .getElementById("board-capsule")
+                        ?.scrollIntoView({ behavior: "smooth", block: "start" })
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-full border border-amber-warm/35 bg-surface-warm px-3 py-1.5 text-xs font-semibold text-amber-ink hover:border-amber-warm transition-colors"
+                  >
+                    <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                    <span>{t("बोर्ड परीक्षा कैप्सूल", "Board Exam Capsule")}</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
           {/* 2. Simple-to-Deep Structured Concept Sections */}
           <div className="space-y-6">
             {note.sections_json.map((sec) => {
               const showCheck = Boolean(revealedChecks[sec.id]);
               return (
-                <Card key={sec.id} padding="lg" className="space-y-5">
+                <Card key={sec.id} id={sec.id} padding="lg" className="space-y-5 scroll-mt-24">
                   <div className="flex flex-wrap items-start justify-between gap-3 border-b border-hairline pb-3.5">
                     <h2 className="text-lg sm:text-xl font-bold text-ink leading-snug">
                       <BiText hi={sec.heading_hi} en={sec.heading_en} />
@@ -551,7 +611,7 @@ export function VisualNotesReader({ chapterId }: { chapterId: string }) {
 
           {/* 3. Board Exam Capsule (Formulas, Facts, Common Mistakes, PYQs) */}
           {note.board_capsule_json && (
-            <Card variant="subtle" padding="lg" className="space-y-5">
+            <Card id="board-capsule" variant="subtle" padding="lg" className="space-y-5 scroll-mt-24">
               <div className="flex items-center gap-2.5 border-b border-hairline pb-3">
                 <Sparkles className="h-5 w-5 text-amber-ink shrink-0" />
                 <h2 className="text-lg font-bold text-ink">
