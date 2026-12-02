@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase/server';
@@ -298,7 +299,7 @@ export async function createSession(input: CreateSessionInput): Promise<CreatedS
  *  4. For school-scoped roles: school exists and is NOT `SUSPENDED`
  *  5. For `school_admin`: active `school_teachers` row has `is_school_admin === true`
  */
-export async function getSession(request?: Request): Promise<SessionContext | null> {
+async function resolveSessionUncached(request?: Request): Promise<SessionContext | null> {
   const rawToken = await readSessionTokenFromRequest(request);
   if (!rawToken || rawToken.length < 32 || rawToken.length > 256) {
     return null;
@@ -362,27 +363,30 @@ export async function getSession(request?: Request): Promise<SessionContext | nu
     return null;
   }
 
-  const { data: school, error: schoolErr } = await supabase
+  const schoolQuery = supabase
     .from('schools')
     .select('udise_code, school_name, status')
     .eq('udise_code', sessionRow.school_udise)
     .maybeSingle();
 
-  if (schoolErr || !school || school.status === 'SUSPENDED') {
-    return null;
-  }
-
-  // Student validation
+  // Student validation — fetch school and student in ONE parallel roundtrip
   if (sessionRow.role === 'student') {
-    const { data: student, error: studentErr } = await supabase
-      .from('students')
-      .select(
-        'id, school_udise, student_code, student_name, class_num, stream, section, roll_no, academic_year, preferred_lang, is_active, subjects_configured, pin_hash, token_version'
-      )
-      .eq('id', sessionRow.principal_id)
-      .maybeSingle();
+    const [{ data: school, error: schoolErr }, { data: student, error: studentErr }] =
+      await Promise.all([
+        schoolQuery,
+        supabase
+          .from('students')
+          .select(
+            'id, school_udise, student_code, student_name, class_num, stream, section, roll_no, academic_year, preferred_lang, is_active, subjects_configured, pin_hash, token_version'
+          )
+          .eq('id', sessionRow.principal_id)
+          .maybeSingle(),
+      ]);
 
     if (
+      schoolErr ||
+      !school ||
+      school.status === 'SUSPENDED' ||
       studentErr ||
       !student ||
       !student.is_active ||
@@ -417,25 +421,32 @@ export async function getSession(request?: Request): Promise<SessionContext | nu
     };
   }
 
-  // Teacher & School Admin validation
-  const [{ data: teacher, error: teacherErr }, { data: posting, error: postingErr }] =
-    await Promise.all([
-      supabase
-        .from('teachers')
-        .select('id, teacher_code, full_name, teacher_title, must_change_password, token_version')
-        .eq('id', sessionRow.principal_id)
-        .maybeSingle(),
-      supabase
-        .from('school_teachers')
-        .select(
-          'is_school_admin, is_active, subjects_configured, assigned_classes, assigned_subject_ids'
-        )
-        .eq('school_udise', school.udise_code)
-        .eq('teacher_id', sessionRow.principal_id)
-        .maybeSingle(),
-    ]);
+  // Teacher & School Admin validation — fetch school, teacher, and posting in ONE parallel roundtrip
+  const [
+    { data: school, error: schoolErr },
+    { data: teacher, error: teacherErr },
+    { data: posting, error: postingErr },
+  ] = await Promise.all([
+    schoolQuery,
+    supabase
+      .from('teachers')
+      .select('id, teacher_code, full_name, teacher_title, must_change_password, token_version')
+      .eq('id', sessionRow.principal_id)
+      .maybeSingle(),
+    supabase
+      .from('school_teachers')
+      .select(
+        'is_school_admin, is_active, subjects_configured, assigned_classes, assigned_subject_ids'
+      )
+      .eq('school_udise', sessionRow.school_udise)
+      .eq('teacher_id', sessionRow.principal_id)
+      .maybeSingle(),
+  ]);
 
   if (
+    schoolErr ||
+    !school ||
+    school.status === 'SUSPENDED' ||
     teacherErr ||
     postingErr ||
     !teacher ||
@@ -473,6 +484,16 @@ export async function getSession(request?: Request): Promise<SessionContext | nu
       assignedSubjectIds: posting.assigned_subject_ids ?? [],
     },
   };
+}
+
+// Per-request React memoization prevents duplicate DB lookups when both layout.tsx and page.tsx call getSession()
+const getCachedCookieSession = cache(async () => resolveSessionUncached());
+
+export async function getSession(request?: Request): Promise<SessionContext | null> {
+  if (!request) {
+    return getCachedCookieSession();
+  }
+  return resolveSessionUncached(request);
 }
 
 /**

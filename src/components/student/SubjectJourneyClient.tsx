@@ -72,7 +72,7 @@ export function SubjectJourneyClient({
     <div className="max-w-4xl mx-auto space-y-6">
       <Link
         href="/student"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-ink hover:underline"
+        className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-ink hover:underline transition-transform active:scale-[0.98]"
       >
         <ArrowLeft className="h-4 w-4" />
         <span>{t("पढ़ाई होम पर वापस", "Back to Study Home")}</span>

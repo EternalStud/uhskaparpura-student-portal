@@ -43,8 +43,10 @@ import {
   Card,
   MathMarkdown,
   ReadAloudButton,
+  startNavigationProgress,
   useToast,
 } from "@/components/ui";
+import { hasUrduScript } from "@/lib/i18n/script";
 import {
   BilingualDiagramRenderer,
   type InteractiveDiagramHotspot,
@@ -173,6 +175,10 @@ export function PracticeHubClient({
   const [data, setData] = useState<PracticeApiResponse | null>(null);
   const tierDefaultedRef = useRef(false);
   const celebratedBoardUnlockRef = useRef(false);
+  const pendingMcqRef = useRef<Set<string>>(new Set());
+  const pendingSelfCheckRef = useRef<Set<string>>(new Set());
+  const tRef = useRef(t);
+  tRef.current = t;
 
   const practiceTitle = useMemo(() => {
     if (!data?.chapter) return null;
@@ -275,7 +281,7 @@ export function PracticeHubClient({
     loadPractice();
   }, [loadPractice]);
 
-  // Lazy-load OMR 50% sheet when user switches to OMR tab (without omrLoading in deps!)
+  // Lazy-load OMR 50% sheet when user switches to OMR tab (without t or omrLoading in deps!)
   const loadOmrSheet = useCallback(async () => {
     setOmrLoading(true);
     setOmrError(null);
@@ -285,7 +291,7 @@ export function PracticeHubClient({
       });
       const json = (await r.json()) as OmrApiResponse & { error?: string; errorEn?: string };
       if (!r.ok) {
-        setOmrError(t(json.error ?? "OMR लोड नहीं हो सका।", json.errorEn ?? "Could not load OMR."));
+        setOmrError(tRef.current(json.error ?? "OMR लोड नहीं हो सका।", json.errorEn ?? "Could not load OMR."));
         return;
       }
       if (json.omr) {
@@ -294,11 +300,11 @@ export function PracticeHubClient({
         setOmrData({ totalQuestions: 0, attemptLimit: 0, questions: [] });
       }
     } catch {
-      setOmrError(t("नेटवर्क त्रुटि: OMR लोड नहीं हो सका।", "Network error loading OMR sheet."));
+      setOmrError(tRef.current("नेटवर्क त्रुटि: OMR लोड नहीं हो सका।", "Network error loading OMR sheet."));
     } finally {
       setOmrLoading(false);
     }
-  }, [chapterId, t]);
+  }, [chapterId]);
 
   useEffect(() => {
     if (tab !== "omr") return;
@@ -307,47 +313,102 @@ export function PracticeHubClient({
     loadOmrSheet();
   }, [tab, chapterId, omrData, loadOmrSheet]);
 
-  const submitSinglePractice = async (payload: {
-    mode: PracticeMode;
-    responses?: Array<{
-      questionId: string;
-      selectedOption?: "A" | "B" | "C" | "D";
-      isCorrect?: boolean;
-      submittedSentence?: string;
-      submittedKeys?: string[];
-      submittedFormula?: string;
-      selectedChoiceId?: string;
-    }>;
-    selfChecks?: Array<{ questionId: string; status: "CONFIDENT" | "NEEDS_REVIEW" }>;
-  }) => {
-    const res = await fetch("/api/practice/submit", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        attemptId: newAttemptUuid(),
-        chapterId,
-        mode: payload.mode,
-        responses: payload.responses ?? [],
-        selfChecks: payload.selfChecks ?? [],
-      }),
+  const applyLocalSolvedQuestions = useCallback((solvedIds: Set<string>) => {
+    if (solvedIds.size === 0) return;
+    setData((prev) => {
+      if (!prev?.buckets) return prev;
+      const markSolved = (arr: EnrichedQuestion[]) =>
+        arr.map((q) =>
+          solvedIds.has(q.id)
+            ? {
+                ...q,
+                mastery: {
+                  attempts_count: (q.mastery?.attempts_count ?? 0) + 1,
+                  correct_count: (q.mastery?.correct_count ?? 0) + 1,
+                  streak_correct: (q.mastery?.streak_correct ?? 0) + 1,
+                },
+              }
+            : q
+        );
+      return {
+        ...prev,
+        buckets: {
+          ...prev.buckets,
+          sentenceBuilders: markSolved(prev.buckets.sentenceBuilders ?? []),
+          shortcutStudios: markSolved(prev.buckets.shortcutStudios ?? []),
+          excelSandboxes: markSolved(prev.buckets.excelSandboxes ?? []),
+          scenarioLabs: markSolved(prev.buckets.scenarioLabs ?? []),
+          flashcards: markSolved(prev.buckets.flashcards ?? []),
+          matchPairs: markSolved(prev.buckets.matchPairs ?? []),
+          diagramLabels: markSolved(prev.buckets.diagramLabels ?? []),
+          mcqs: markSolved(prev.buckets.mcqs ?? []),
+          shortAnswers: markSolved(prev.buckets.shortAnswers ?? []),
+          longAnswers: markSolved(prev.buckets.longAnswers ?? []),
+          pyqQuestions: markSolved(prev.buckets.pyqQuestions ?? []),
+          revisionQuestions: markSolved(prev.buckets.revisionQuestions ?? []),
+        },
+      };
     });
-    const json = (await res.json()) as {
-      ok?: boolean;
-      pointsAwarded?: number;
-      correctCount?: number;
-      fourStage?: FourStageProgressResult;
-      results?: Array<{
+  }, []);
+
+  const submitSinglePractice = async (
+    payload: {
+      mode: PracticeMode;
+      responses?: Array<{
         questionId: string;
-        isCorrect: boolean;
-        correctOption: string | null;
-        resolvedFromRevision: boolean;
+        selectedOption?: "A" | "B" | "C" | "D";
+        isCorrect?: boolean;
+        submittedSentence?: string;
+        submittedKeys?: string[];
+        submittedFormula?: string;
+        selectedChoiceId?: string;
       }>;
-      error?: string;
-    };
-    if (json.ok) {
-      const solvedIds = new Set(
-        (json.results ?? []).filter((r) => r.isCorrect).map((r) => r.questionId)
-      );
+      selfChecks?: Array<{ questionId: string; status: "CONFIDENT" | "NEEDS_REVIEW" }>;
+    },
+    options?: { skipLocalMasteryBump?: boolean }
+  ) => {
+    try {
+      const res = await fetch("/api/practice/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          attemptId: newAttemptUuid(),
+          chapterId,
+          mode: payload.mode,
+          responses: payload.responses ?? [],
+          selfChecks: payload.selfChecks ?? [],
+        }),
+      });
+      const json = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        locked?: boolean;
+        pointsAwarded?: number;
+        correctCount?: number;
+        fourStage?: FourStageProgressResult;
+        results?: Array<{
+          questionId: string;
+          isCorrect: boolean;
+          correctOption: string | null;
+          resolvedFromRevision: boolean;
+        }>;
+        error?: string;
+        errorEn?: string;
+      };
+      if (!res.ok || !json.ok) {
+        return {
+          ok: false,
+          locked: json.locked,
+          error: json.error ?? "अभ्यास सहेजा नहीं जा सका।",
+          errorEn: json.errorEn ?? "Could not save practice answer.",
+        };
+      }
+
+      const solvedIds = options?.skipLocalMasteryBump
+        ? new Set<string>()
+        : new Set(
+            (json.results ?? []).filter((r) => r.isCorrect).map((r) => r.questionId)
+          );
+
       setData((prev) => {
         if (!prev) return prev;
         let nextBuckets = prev.buckets;
@@ -387,43 +448,117 @@ export function PracticeHubClient({
           buckets: nextBuckets,
         };
       });
+      return json;
+    } catch {
+      return {
+        ok: false,
+        error: "नेटवर्क त्रुटि — उत्तर सहेजा नहीं जा सका।",
+        errorEn: "Network issue — could not save your answer. Please tap again.",
+      };
     }
-    return json;
   };
 
-  const handleMcqChoose = async (
+  const handleMcqChoose = (
     q: EnrichedQuestion,
     optKey: "A" | "B" | "C" | "D",
     isRevision = false
   ) => {
-    if (mcqGraded[q.id]) return;
+    if (mcqGraded[q.id] || pendingMcqRef.current.has(q.id)) return;
+    pendingMcqRef.current.add(q.id);
+
+    const prevStreak = focusStreak;
+    const prevMastery = q.mastery ? { ...q.mastery } : null;
+    const hasLocalKey = Boolean(q.correct_option);
+    const optimisticCorrect = hasLocalKey ? q.correct_option === optKey : false;
+
+    // 0ms INSTANT optimistic visual selection, grading, streak & explanation reveal
     setMcqSelected((prev) => ({ ...prev, [q.id]: optKey }));
-
-    const result = await submitSinglePractice({
-      mode: isRevision ? "REVISION_DRILL" : "MCQ_PRACTICE",
-      responses: [{ questionId: q.id, selectedOption: optKey }],
-    });
-
-    const graded = result.results?.[0];
-    const isCorrect = graded ? graded.isCorrect : q.correct_option === optKey;
-    const correctOption = graded ? graded.correctOption : q.correct_option;
-
-    setMcqGraded((prev) => ({
-      ...prev,
-      [q.id]: { isCorrect, correctOption },
-    }));
-
-    if (isCorrect) {
-      setFocusStreak((s) => s + 1);
-      if (graded?.resolvedFromRevision) {
-        toast.success(
-          t("दोहराव पूरा हुआ!", "Mastered from Revision Queue!"),
-          t("लगातार 2 सही उत्तर — यह प्रश्न अब आपकी दोहराव सूची से हल हो गया।", "2 consecutive correct answers — cleared from your revision queue.")
-        );
+    if (hasLocalKey) {
+      setMcqGraded((prev) => ({
+        ...prev,
+        [q.id]: {
+          isCorrect: optimisticCorrect,
+          correctOption: q.correct_option,
+        },
+      }));
+      setFocusStreak(optimisticCorrect ? prevStreak + 1 : 0);
+      if (optimisticCorrect) {
+        applyLocalSolvedQuestions(new Set([q.id]));
       }
-    } else {
-      setFocusStreak(0);
     }
+
+    // Background authoritative sync with safe rollback on failure
+    void (async () => {
+      try {
+        const result = await submitSinglePractice(
+          {
+            mode: isRevision ? "REVISION_DRILL" : "MCQ_PRACTICE",
+            responses: [{ questionId: q.id, selectedOption: optKey }],
+          },
+          { skipLocalMasteryBump: hasLocalKey && optimisticCorrect }
+        );
+
+        if (!result.ok) {
+          // Graceful rollback on network failure or active live-exam lock
+          setMcqSelected((prev) => {
+            const copy = { ...prev };
+            delete copy[q.id];
+            return copy;
+          });
+          setMcqGraded((prev) => {
+            const copy = { ...prev };
+            delete copy[q.id];
+            return copy;
+          });
+          setFocusStreak(prevStreak);
+          if (hasLocalKey && optimisticCorrect) {
+            setData((prev) => {
+              if (!prev?.buckets) return prev;
+              const restore = (arr: EnrichedQuestion[]) =>
+                arr.map((item) => (item.id === q.id ? { ...item, mastery: prevMastery } : item));
+              return {
+                ...prev,
+                buckets: {
+                  ...prev.buckets,
+                  mcqs: restore(prev.buckets.mcqs ?? []),
+                  pyqQuestions: restore(prev.buckets.pyqQuestions ?? []),
+                  revisionQuestions: restore(prev.buckets.revisionQuestions ?? []),
+                },
+              };
+            });
+          }
+          toast.error(
+            t("उत्तर सहेजा नहीं जा सका", "Could not save answer"),
+            t(result.error ?? "कृपया पुनः प्रयास करें।", result.errorEn ?? "Please try again.")
+          );
+          return;
+        }
+
+        const graded = result.results?.[0];
+        const serverCorrect = graded ? graded.isCorrect : optimisticCorrect;
+        const serverOption = graded ? graded.correctOption : q.correct_option;
+
+        if (!hasLocalKey || serverCorrect !== optimisticCorrect || serverOption !== q.correct_option) {
+          setMcqGraded((prev) => ({
+            ...prev,
+            [q.id]: { isCorrect: serverCorrect, correctOption: serverOption },
+          }));
+          setFocusStreak(serverCorrect ? prevStreak + 1 : 0);
+        }
+
+        if (serverCorrect && graded?.resolvedFromRevision) {
+          toast.success(
+            t("दोहराव पूरा हुआ!", "Mastered from Revision Queue!"),
+            t(
+              "लगातार 2 सही उत्तर — यह प्रश्न अब आपकी दोहराव सूची से हल हो गया।",
+              "2 consecutive correct answers — cleared from your revision queue."
+            )
+          );
+        }
+      } finally {
+        pendingMcqRef.current.delete(q.id);
+      }
+    })();
   };
 
   const handleNarrowChoices = (q: EnrichedQuestion) => {
@@ -438,22 +573,45 @@ export function PracticeHubClient({
     }));
   };
 
-  const handleSelfCheck = async (q: EnrichedQuestion, status: "CONFIDENT" | "NEEDS_REVIEW") => {
+  const handleSelfCheck = (q: EnrichedQuestion, status: "CONFIDENT" | "NEEDS_REVIEW") => {
+    if (pendingSelfCheckRef.current.has(q.id)) return;
+    pendingSelfCheckRef.current.add(q.id);
+
+    const prevStatus = selfCheckState[q.id];
+    // 0ms optimistic update
     setSelfCheckState((prev) => ({ ...prev, [q.id]: status }));
-    const res = await submitSinglePractice({
-      mode: "SUBJECTIVE_SELF_CHECK",
-      selfChecks: [{ questionId: q.id, status }],
-    });
-    if (res.ok) {
-      toast.info(
-        status === "CONFIDENT"
-          ? t("बहुत बढ़िया! तैयार चिह्नित किया गया", "Great! Marked as Confident")
-          : t("दोहराव सूची में जोड़ा गया", "Added to Your Revision Queue"),
-        status === "CONFIDENT"
-          ? t(`+${res.pointsAwarded ?? 10} अध्ययन अंक`, `+${res.pointsAwarded ?? 10} mastery points`)
-          : t("हम आपको कल इसे फिर से दोहराने की याद दिलाएँगे।", "We will remind you to revise this tomorrow.")
-      );
-    }
+
+    void (async () => {
+      try {
+        const res = await submitSinglePractice({
+          mode: "SUBJECTIVE_SELF_CHECK",
+          selfChecks: [{ questionId: q.id, status }],
+        });
+        if (!res.ok) {
+          setSelfCheckState((prev) => {
+            const copy = { ...prev };
+            if (prevStatus) copy[q.id] = prevStatus;
+            else delete copy[q.id];
+            return copy;
+          });
+          toast.error(
+            t("सहेजा नहीं जा सका", "Could not save self-check"),
+            t(res.error ?? "कृपया पुनः प्रयास करें।", res.errorEn ?? "Please try again.")
+          );
+          return;
+        }
+        toast.info(
+          status === "CONFIDENT"
+            ? t("बहुत बढ़िया! तैयार चिह्नित किया गया", "Great! Marked as Confident")
+            : t("दोहराव सूची में जोड़ा गया", "Added to Your Revision Queue"),
+          status === "CONFIDENT"
+            ? t(`+${res.pointsAwarded ?? 10} अध्ययन अंक`, `+${res.pointsAwarded ?? 10} mastery points`)
+            : t("हम आपको कल इसे फिर से दोहराने की याद दिलाएँगे।", "We will remind you to revise this tomorrow.")
+        );
+      } finally {
+        pendingSelfCheckRef.current.delete(q.id);
+      }
+    })();
   };
 
   const handleOmrBubble = (qId: string, key: "A" | "B" | "C" | "D") => {
@@ -486,13 +644,38 @@ export function PracticeHubClient({
   };
 
   const handleOmrSubmit = async () => {
-    if (!omrData) return;
+    if (!omrData || omrSubmitting) return;
     const entries = Object.entries(omrAnswers);
     if (entries.length === 0) {
       toast.warning(t("कम से कम 1 गोला भरें", "Fill at least 1 OMR bubble first"));
       return;
     }
+
+    // 0ms INSTANT optimistic OMR evaluation using practice question answer keys
+    const qById = new Map(omrData.questions.map((q) => [q.id, q]));
+    const optimisticByQuestion: Record<string, { isCorrect: boolean; correctOption: string | null }> = {};
+    let optimisticCorrect = 0;
+    for (const [questionId, selectedOption] of entries) {
+      const q = qById.get(questionId);
+      const correctOption = q?.correct_option ?? null;
+      const isCorrect = Boolean(correctOption && correctOption === selectedOption);
+      if (isCorrect) optimisticCorrect += 1;
+      optimisticByQuestion[questionId] = { isCorrect, correctOption };
+    }
+    const optimisticPts = Math.min(
+      120,
+      Math.max(2, optimisticCorrect * 10 + (entries.length - optimisticCorrect) * 2)
+    );
+
+    setOmrSubmitted({
+      correct: optimisticCorrect,
+      attempted: entries.length,
+      attemptLimit: omrData.attemptLimit,
+      pointsAwarded: optimisticPts,
+      byQuestion: optimisticByQuestion,
+    });
     setOmrSubmitting(true);
+
     try {
       const res = await submitSinglePractice({
         mode: "MCQ_PRACTICE",
@@ -501,22 +684,31 @@ export function PracticeHubClient({
           selectedOption,
         })),
       });
+      if (!res.ok) {
+        // Safe rollback so student can retry
+        setOmrSubmitted(null);
+        toast.error(
+          t("OMR शीट सहेजी नहीं जा सकी", "Could not save OMR sheet"),
+          t(res.error ?? "कृपया पुनः प्रयास करें।", res.errorEn ?? "Please try again.")
+        );
+        return;
+      }
       const byQuestion: Record<string, { isCorrect: boolean; correctOption: string | null }> = {};
       for (const r of res.results ?? []) {
         byQuestion[r.questionId] = { isCorrect: r.isCorrect, correctOption: r.correctOption };
       }
       setOmrSubmitted({
-        correct: res.correctCount ?? 0,
+        correct: res.correctCount ?? optimisticCorrect,
         attempted: entries.length,
         attemptLimit: omrData.attemptLimit,
-        pointsAwarded: res.pointsAwarded ?? 0,
-        byQuestion,
+        pointsAwarded: res.pointsAwarded ?? optimisticPts,
+        byQuestion: Object.keys(byQuestion).length > 0 ? byQuestion : optimisticByQuestion,
       });
       toast.success(
         t("OMR शीट जाँची गई!", "OMR Sheet Evaluated!"),
         t(
-          `आपने ${entries.length} में से ${res.correctCount ?? 0} सही उत्तर दिए (+${res.pointsAwarded ?? 0} अंक)।`,
-          `You scored ${res.correctCount ?? 0} out of ${entries.length} attempted (+${res.pointsAwarded ?? 0} pts).`
+          `आपने ${entries.length} में से ${res.correctCount ?? optimisticCorrect} सही उत्तर दिए (+${res.pointsAwarded ?? optimisticPts} अंक)।`,
+          `You scored ${res.correctCount ?? optimisticCorrect} out of ${entries.length} attempted (+${res.pointsAwarded ?? optimisticPts} pts).`
         )
       );
     } finally {
@@ -833,6 +1025,7 @@ export function PracticeHubClient({
             const isPicked = selected === opt.key;
             const isRight = graded?.correctOption === opt.key;
             const isWrongPick = graded && isPicked && !graded.isCorrect;
+            const optHasUrdu = hasUrduScript(opt.text_hi) || hasUrduScript(opt.text_en);
 
             return (
               <button
@@ -841,9 +1034,10 @@ export function PracticeHubClient({
                 disabled={Boolean(graded) || isEliminated}
                 onClick={() => handleMcqChoose(q, opt.key, isRevision)}
                 className={cn(
-                  "flex items-start gap-3 rounded-lg border px-3.5 py-3 text-left transition-all min-h-[52px]",
+                  "flex items-start gap-3 rounded-lg border px-3.5 py-3 text-left transition-all duration-150 min-h-[52px] active:scale-[0.98] disabled:active:scale-100",
                   isEliminated && "opacity-30 line-through cursor-not-allowed bg-surface-subtle",
-                  !graded && !isEliminated && "border-hairline bg-surface hover:bg-indigo-soft hover:border-indigo-academic/40",
+                  !graded && !isEliminated && !isPicked && "border-hairline bg-surface hover:bg-indigo-soft hover:border-indigo-academic/40",
+                  !graded && isPicked && "border-indigo-academic bg-indigo-soft ring-2 ring-indigo-academic/25 text-indigo-ink",
                   isRight && "border-emerald-mastery bg-emerald-soft text-emerald-ink ring-2 ring-emerald-mastery/20",
                   isWrongPick && "border-crimson-alert bg-crimson-soft text-crimson-ink"
                 )}
@@ -855,12 +1049,20 @@ export function PracticeHubClient({
                       ? "bg-emerald-mastery border-emerald-mastery text-white"
                       : isWrongPick
                       ? "bg-crimson-alert border-crimson-alert text-white"
+                      : !graded && isPicked
+                      ? "bg-indigo-academic border-indigo-academic text-white"
                       : "bg-surface-subtle border-hairline-strong text-ink"
                   )}
                 >
                   {opt.key}
                 </span>
-                <span className="text-sm font-medium leading-snug">
+                <span
+                  dir="auto"
+                  className={cn(
+                    "text-sm font-medium leading-snug flex-1 min-w-0",
+                    optHasUrdu && "urdu-text"
+                  )}
+                >
                   <BiText hi={opt.text_hi} en={opt.text_en} />
                 </span>
               </button>
@@ -984,6 +1186,7 @@ export function PracticeHubClient({
 
         const jumpToNextIncomplete = () => {
           if (!understandDone) {
+            startNavigationProgress();
             router.push(`/student/chapter/${chapter.id}/notes`);
             return;
           }
@@ -1020,6 +1223,7 @@ export function PracticeHubClient({
               }
               onStageClick={(stageKey) => {
                 if (stageKey === "understand") {
+                  startNavigationProgress();
                   router.push(`/student/chapter/${chapter.id}/notes`);
                 } else if (stageKey === "play") {
                   setTab("visual");
@@ -1109,7 +1313,7 @@ export function PracticeHubClient({
               aria-selected={active}
               onClick={() => setTab(item.id)}
               className={cn(
-                "inline-flex items-center gap-2 rounded-paper border px-3.5 py-2.5 text-sm font-semibold whitespace-nowrap transition-all min-h-[44px]",
+                "inline-flex items-center gap-2 rounded-paper border px-3.5 py-2.5 text-sm font-semibold whitespace-nowrap transition-all duration-150 min-h-[44px] active:scale-[0.98]",
                 active
                   ? "bg-indigo-academic text-white border-indigo-academic shadow-paper"
                   : "bg-surface text-ink-secondary border-hairline hover:bg-surface-subtle hover:text-ink"
@@ -1180,7 +1384,7 @@ export function PracticeHubClient({
               <section className="space-y-4">
                 <h2 className="text-lg font-bold text-ink flex items-center gap-2">
                   <Sparkles className="h-5 w-5 text-indigo-ink" />
-                  {t("वाक्य निर्माण लैब (खेल-खेल में अंग्रेज़ी वाक्य बनाएँ)", "Sentence Builder Lab (Tap Tiles to Build English)")}
+                  {t("वाक्य निर्माण लैब (खेल-खेल में वाक्य बनाएँ)", "Sentence Builder Lab (Tap Tiles to Build Sentences)")}
                 </h2>
                 {sentenceBuilders.map((q, idx) => {
                   const asset = q.visual_asset_json;
@@ -1204,12 +1408,17 @@ export function PracticeHubClient({
                               },
                             ],
                           });
-                          if (res.ok) {
-                            toast.success(
-                              t("वाक्य बिल्कुल सही बना!", "Sentence Built Perfectly!"),
-                              t(`+${res.pointsAwarded ?? 10} अध्ययन अंक`, `+${res.pointsAwarded ?? 10} mastery pts`)
+                          if (!res.ok) {
+                            toast.error(
+                              t("सहेजा नहीं जा सका", "Could not save progress"),
+                              t(res.error ?? "कृपया पुनः प्रयास करें।", res.errorEn ?? "Please try again.")
                             );
+                            throw new Error(res.errorEn ?? "Submit failed");
                           }
+                          toast.success(
+                            t("वाक्य बिल्कुल सही बना!", "Sentence Built Perfectly!"),
+                            t(`+${res.pointsAwarded ?? 10} अध्ययन अंक`, `+${res.pointsAwarded ?? 10} mastery pts`)
+                          );
                         }}
                       />
                     </div>
@@ -1247,12 +1456,17 @@ export function PracticeHubClient({
                             },
                           ],
                         });
-                        if (res.ok) {
-                          toast.success(
-                            t("शॉर्टकट सफल रहा!", "Shortcut Mastered!"),
-                            t(`+${res.pointsAwarded ?? 10} अध्ययन अंक`, `+${res.pointsAwarded ?? 10} mastery pts`)
+                        if (!res.ok) {
+                          toast.error(
+                            t("सहेजा नहीं जा सका", "Could not save progress"),
+                            t(res.error ?? "कृपया पुनः प्रयास करें।", res.errorEn ?? "Please try again.")
                           );
+                          throw new Error(res.errorEn ?? "Submit failed");
                         }
+                        toast.success(
+                          t("शॉर्टकट सफल रहा!", "Shortcut Mastered!"),
+                          t(`+${res.pointsAwarded ?? 10} अध्ययन अंक`, `+${res.pointsAwarded ?? 10} mastery pts`)
+                        );
                       }}
                     />
                   );
@@ -1289,12 +1503,17 @@ export function PracticeHubClient({
                             },
                           ],
                         });
-                        if (res.ok) {
-                          toast.success(
-                            t("एक्सेल फॉर्मूला सटीक चला!", "Excel Formula Solved!"),
-                            t(`+${res.pointsAwarded ?? 10} अध्ययन अंक`, `+${res.pointsAwarded ?? 10} mastery pts`)
+                        if (!res.ok) {
+                          toast.error(
+                            t("सहेजा नहीं जा सका", "Could not save progress"),
+                            t(res.error ?? "कृपया पुनः प्रयास करें।", res.errorEn ?? "Please try again.")
                           );
+                          throw new Error(res.errorEn ?? "Submit failed");
                         }
+                        toast.success(
+                          t("एक्सेल फॉर्मूला सटीक चला!", "Excel Formula Solved!"),
+                          t(`+${res.pointsAwarded ?? 10} अध्ययन अंक`, `+${res.pointsAwarded ?? 10} mastery pts`)
+                        );
                       }}
                     />
                   );
@@ -1331,12 +1550,17 @@ export function PracticeHubClient({
                             },
                           ],
                         });
-                        if (res.ok) {
-                          toast.success(
-                            t("सही निर्णय लिया!", "Scenario Completed!"),
-                            t(`+${res.pointsAwarded ?? 10} अध्ययन अंक`, `+${res.pointsAwarded ?? 10} mastery pts`)
+                        if (!res.ok) {
+                          toast.error(
+                            t("सहेजा नहीं जा सका", "Could not save progress"),
+                            t(res.error ?? "कृपया पुनः प्रयास करें।", res.errorEn ?? "Please try again.")
                           );
+                          throw new Error(res.errorEn ?? "Submit failed");
                         }
+                        toast.success(
+                          t("सही निर्णय लिया!", "Scenario Completed!"),
+                          t(`+${res.pointsAwarded ?? 10} अध्ययन अंक`, `+${res.pointsAwarded ?? 10} mastery pts`)
+                        );
                       }}
                     />
                   );
@@ -1444,18 +1668,31 @@ export function PracticeHubClient({
                           size="sm"
                           variant={mastered ? "emerald" : "secondary"}
                           disabled={mastered}
-                          onClick={async () => {
+                          onClick={() => {
+                            // 0ms optimistic mastery + safe rollback on error
                             setMasteredFlashcards((p) => ({ ...p, [q.id]: true }));
-                            const res = await submitSinglePractice({
-                              mode: "FLASHCARD",
-                              responses: [{ questionId: q.id, isCorrect: true }],
-                            });
-                            if (res.ok) {
+                            void (async () => {
+                              const res = await submitSinglePractice({
+                                mode: "FLASHCARD",
+                                responses: [{ questionId: q.id, isCorrect: true }],
+                              });
+                              if (!res.ok) {
+                                setMasteredFlashcards((p) => {
+                                  const copy = { ...p };
+                                  delete copy[q.id];
+                                  return copy;
+                                });
+                                toast.error(
+                                  t("सहेजा नहीं जा सका", "Could not save progress"),
+                                  t(res.error ?? "कृपया पुनः प्रयास करें।", res.errorEn ?? "Please try again.")
+                                );
+                                return;
+                              }
                               toast.success(
                                 t("याद हो गया!", "Flashcard Mastered!"),
                                 t(`+${res.pointsAwarded ?? 10} अध्ययन अंक`, `+${res.pointsAwarded ?? 10} pts`)
                               );
-                            }
+                            })();
                           }}
                           leftIcon={<CheckCircle2 className="h-3.5 w-3.5" />}
                         >
@@ -1533,7 +1770,7 @@ export function PracticeHubClient({
                             setMatchSelectedLeft((p) => ({ ...p, [q.id]: pair.id }))
                           }
                           className={cn(
-                            "w-full flex items-center justify-between gap-2 rounded-lg border px-3.5 py-3 text-left text-sm font-semibold transition-all",
+                            "w-full flex items-center justify-between gap-2 rounded-lg border px-3.5 py-3 text-left text-sm font-semibold transition-all duration-150 active:scale-[0.98] disabled:active:scale-100",
                             active && "border-indigo-academic bg-indigo-soft ring-2 ring-indigo-academic/25",
                             !active && assignedRightId && !isChecked && "border-amber-warm/50 bg-surface-warm",
                             !active && !assignedRightId && "border-hairline bg-surface hover:bg-surface-subtle",
@@ -1576,7 +1813,7 @@ export function PracticeHubClient({
                             setMatchSelectedLeft((p) => ({ ...p, [q.id]: null }));
                           }}
                           className={cn(
-                            "w-full flex items-center justify-between gap-2 rounded-lg border px-3.5 py-3 text-left text-sm transition-all",
+                            "w-full flex items-center justify-between gap-2 rounded-lg border px-3.5 py-3 text-left text-sm transition-all duration-150 active:scale-[0.98] disabled:active:scale-100",
                             linkedLeftId
                               ? "border-indigo-academic/40 bg-indigo-soft font-semibold text-ink"
                               : currentLeft
@@ -1614,21 +1851,29 @@ export function PracticeHubClient({
                     <Button
                       variant="primary"
                       disabled={!allMatched}
-                      onClick={async () => {
+                      onClick={() => {
                         setMatchChecked((p) => ({ ...p, [q.id]: true }));
                         const allRight = correctMatches === asset.pairs.length;
-                        const res = await submitSinglePractice({
-                          mode: "MATCH_PAIRS",
-                          responses: [{ questionId: q.id, isCorrect: allRight }],
-                        });
-                        if (res.ok) {
+                        void (async () => {
+                          const res = await submitSinglePractice({
+                            mode: "MATCH_PAIRS",
+                            responses: [{ questionId: q.id, isCorrect: allRight }],
+                          });
+                          if (!res.ok) {
+                            setMatchChecked((p) => ({ ...p, [q.id]: false }));
+                            toast.error(
+                              t("सहेजा नहीं जा सका", "Could not save matches"),
+                              t(res.error ?? "कृपया पुनः प्रयास करें।", res.errorEn ?? "Please try again.")
+                            );
+                            return;
+                          }
                           toast.success(
                             allRight
                               ? t("सभी जोड़े बिल्कुल सही!", "All pairs matched perfectly!")
                               : t("मिलान जाँचा गया!", "Matches checked!"),
                             t(`+${res.pointsAwarded ?? 0} अंक`, `+${res.pointsAwarded ?? 0} pts`)
                           );
-                        }
+                        })();
                       }}
                     >
                       {t("मिलान जाँचें", "Check Matches")}
@@ -1775,23 +2020,31 @@ export function PracticeHubClient({
                     <Button
                       variant="primary"
                       disabled={!allPicked}
-                      onClick={async () => {
+                      onClick={() => {
                         setDiagramChecked((p) => ({ ...p, [q.id]: true }));
                         const allCorrect = asset.hotspots.every(
                           (h) => picks[h.id] === h.answer_hi || picks[h.id] === h.answer_en
                         );
-                        const res = await submitSinglePractice({
-                          mode: "DIAGRAM_LABEL",
-                          responses: [{ questionId: q.id, isCorrect: allCorrect }],
-                        });
-                        if (res.ok) {
+                        void (async () => {
+                          const res = await submitSinglePractice({
+                            mode: "DIAGRAM_LABEL",
+                            responses: [{ questionId: q.id, isCorrect: allCorrect }],
+                          });
+                          if (!res.ok) {
+                            setDiagramChecked((p) => ({ ...p, [q.id]: false }));
+                            toast.error(
+                              t("सहेजा नहीं जा सका", "Could not save labels"),
+                              t(res.error ?? "कृपया पुनः प्रयास करें।", res.errorEn ?? "Please try again.")
+                            );
+                            return;
+                          }
                           toast.success(
                             allCorrect
                               ? t("संपूर्ण चित्र नामांकन बिल्कुल सही!", "Every diagram point labeled accurately!")
                               : t("उत्तर जाँचे गए — नीचे सही नाम देखें", "Checked — review the correct labels below"),
                             t(`+${res.pointsAwarded ?? 0} अंक`, `+${res.pointsAwarded ?? 0} pts`)
                           );
-                        }
+                        })();
                       }}
                     >
                       {t("नामांकन जाँचें", "Verify Labels")}
@@ -2314,7 +2567,7 @@ export function PracticeHubClient({
                                 aria-label={`Q${idx + 1} Option ${bubble}`}
                                 aria-pressed={filled}
                                 className={cn(
-                                  "h-10 w-10 rounded-full border-2 text-xs font-bold transition-all flex items-center justify-center",
+                                  "h-10 w-10 rounded-full border-2 text-xs font-bold transition-all duration-150 flex items-center justify-center active:scale-95 disabled:active:scale-100",
                                   isCorrectAns && omrSubmitted
                                     ? "bg-emerald-mastery border-emerald-mastery text-white"
                                     : isWrongChosen

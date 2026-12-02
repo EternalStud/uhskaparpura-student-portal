@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -118,6 +118,8 @@ interface DashboardResponse {
 
 export function StudentHomeClient() {
   const { t } = useLanguage();
+  const tRef = useRef(t);
+  tRef.current = t;
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<DashboardResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -133,7 +135,7 @@ export function StudentHomeClient() {
       } catch {
         if (active) {
           setError(
-            t(
+            tRef.current(
               "डैशबोर्ड लोड नहीं हो सका। कृपया पुनः प्रयास करें।",
               "Could not load your dashboard. Please retry."
             )
@@ -147,7 +149,7 @@ export function StudentHomeClient() {
     return () => {
       active = false;
     };
-  }, [t]);
+  }, []);
 
   if (loading) {
     return (
@@ -479,7 +481,11 @@ export function StudentHomeClient() {
             {universalSkills.map((lab) => {
               const isIct = lab.id === "skill-ict-lab";
               return (
-                <Link key={lab.id} href={`/student/subject/${lab.id}`} className="group block">
+                <Link
+                  key={lab.id}
+                  href={`/student/subject/${lab.id}`}
+                  className="group block transition-transform duration-150 active:scale-[0.98]"
+                >
                   <Card
                     variant="interactive"
                     padding="lg"
@@ -647,7 +653,11 @@ export function StudentHomeClient() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {subjects.map((sub) => (
-            <Link key={sub.id} href={`/student/subject/${sub.id}`} className="group block">
+            <Link
+              key={sub.id}
+              href={`/student/subject/${sub.id}`}
+              className="group block transition-transform duration-150 active:scale-[0.98]"
+            >
               <Card
                 variant="interactive"
                 className="h-full flex flex-col justify-between gap-4"

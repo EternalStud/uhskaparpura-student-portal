@@ -2,18 +2,19 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { Square, Volume2 } from "lucide-react";
+import { hasUrduScript } from "@/lib/i18n/script";
 import { useLanguage } from "../providers/LanguageProvider";
 import { cn } from "./cn";
 
 export interface ReadAloudButtonProps {
   /** Direct text to speak (if provided, overrides textHi/textEn). */
   text?: string;
-  /** Hindi text for automatic language-aware narration. */
+  /** Hindi/Urdu primary text for automatic language-aware narration. */
   textHi?: string;
   /** English text for automatic language-aware narration. */
   textEn?: string;
-  /** Force a specific speech locale; defaults to active app language. */
-  locale?: "hi-IN" | "en-IN";
+  /** Force a specific speech locale; defaults to active app language / detected script. */
+  locale?: "hi-IN" | "en-IN" | "ur-PK";
   /** Calm default speech rate suited for school learners. */
   rate?: number;
   size?: "sm" | "md";
@@ -83,9 +84,6 @@ export function ReadAloudButton({
       return;
     }
 
-    const effectiveLocale: "hi-IN" | "en-IN" =
-      locale ?? (lang === "EN" ? "en-IN" : "hi-IN");
-
     const sourceText =
       text ??
       (lang === "EN"
@@ -97,21 +95,34 @@ export function ReadAloudButton({
     const clean = sanitizeTextForSpeech(sourceText);
     if (!clean) return;
 
+    const detectedUrdu = hasUrduScript(clean);
+    const effectiveLocale: "hi-IN" | "en-IN" | "ur-PK" =
+      locale ?? (detectedUrdu ? "ur-PK" : lang === "EN" ? "en-IN" : "hi-IN");
+
     const synth = window.speechSynthesis;
     synth.cancel();
 
     const utterance = new SpeechSynthesisUtterance(clean);
-    utterance.lang = effectiveLocale;
     utterance.rate = rate;
     utterance.pitch = 1.0;
 
     const voices = synth.getVoices();
     const targetPrefix = effectiveLocale.split("-")[0].toLowerCase();
-    const preferredVoice =
+    let preferredVoice =
       voices.find(
         (v) => v.lang.toLowerCase() === effectiveLocale.toLowerCase()
       ) ??
       voices.find((v) => v.lang.toLowerCase().startsWith(targetPrefix));
+
+    // Graceful fallback: if device lacks an Urdu voice, fall back cleanly to Hindi (hi-IN)
+    if (!preferredVoice && effectiveLocale === "ur-PK") {
+      preferredVoice =
+        voices.find((v) => v.lang.toLowerCase() === "hi-in") ??
+        voices.find((v) => v.lang.toLowerCase().startsWith("hi"));
+      utterance.lang = preferredVoice ? preferredVoice.lang : "ur-PK";
+    } else {
+      utterance.lang = effectiveLocale;
+    }
 
     if (preferredVoice) {
       utterance.voice = preferredVoice;
@@ -142,7 +153,7 @@ export function ReadAloudButton({
           : t("बोलकर सुनाएं", "Read aloud")
       }
       className={cn(
-        "inline-flex items-center justify-center gap-1.5 rounded-lg border font-semibold transition-all duration-150 no-print select-none",
+        "inline-flex items-center justify-center gap-1.5 rounded-lg border font-semibold transition-all duration-150 no-print select-none active:scale-[0.98]",
         size === "sm" ? "min-h-[38px] px-3 text-xs" : "min-h-[44px] px-3.5 text-sm",
         speaking
           ? "bg-amber-soft border-amber-warm/40 text-amber-ink"

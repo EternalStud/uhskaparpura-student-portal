@@ -73,8 +73,8 @@ function normalizeSentence(raw: string): string {
   return raw
     .trim()
     .replace(/\s+/g, " ")
-    .replace(/\s+([.,!?;:])/g, "$1")
-    .replace(/[.!?]+$/g, "")
+    .replace(/\s+([.,!?;:।۔؟،])/g, "$1")
+    .replace(/[.!?।۔؟]+$/g, "")
     .toLowerCase();
 }
 
@@ -103,20 +103,7 @@ export async function POST(request: Request) {
   const { session } = auth;
   const studentInfo = session.student!;
 
-  // Anti-cheat lock during active LIVE_PIN exam
-  const lock = await checkActiveLivePinExamLock(session.principalId);
-  if (lock.locked) {
-    return jsonNoStore(
-      {
-        locked: true,
-        examId: lock.examId,
-        error: "लाइव परीक्षा चल रही है — अभ्यास अभी लॉक है।",
-        errorEn: "Live exam in progress — practice submission locked.",
-      },
-      { status: 423 }
-    );
-  }
-
+  // Parse & validate request body upfront before any DB reads so we can batch all reads in ONE Promise.all
   let body: unknown;
   try {
     body = await request.json();
@@ -141,14 +128,87 @@ export async function POST(request: Request) {
   }
 
   const supabase = getSupabaseAdmin();
+  const allQuestionIds = Array.from(
+    new Set([...responses.map((r) => r.questionId), ...selfChecks.map((s) => s.questionId)])
+  );
+
+  // Batch 1: Execute lock check, idempotency check, chapter/access check, question fetch,
+  // mastery/revision/progress reads, chapter question metadata, and student reward profile in ONE parallel roundtrip!
+  const [
+    lock,
+    existingSessionRes,
+    chapterRes,
+    accessibleIds,
+    questionRowsRes,
+    existingMasteryRes,
+    existingRevisionRes,
+    existingChapterProgRes,
+    chapterQuestionsMetaRes,
+    studentProfileRes,
+  ] = await Promise.all([
+    checkActiveLivePinExamLock(session.principalId),
+    supabase
+      .from("practice_sessions")
+      .select("student_id, total_questions, correct_count, points_awarded")
+      .eq("attempt_id", attemptId)
+      .maybeSingle(),
+    supabase
+      .from("chapters")
+      .select("id, subject_id")
+      .eq("id", chapterId)
+      .eq("is_published", true)
+      .maybeSingle(),
+    getStudentAccessibleSubjectIds(session.principalId, studentInfo.academicYear),
+    supabase
+      .from("questions")
+      .select("*")
+      .in("id", allQuestionIds)
+      .eq("bank_pool", "PRACTICE")
+      .eq("is_published", true),
+    supabase
+      .from("student_question_mastery")
+      .select("*")
+      .eq("student_id", session.principalId)
+      .in("question_id", allQuestionIds),
+    supabase
+      .from("student_revision_queue")
+      .select("*")
+      .eq("student_id", session.principalId)
+      .in("question_id", allQuestionIds),
+    supabase
+      .from("student_chapter_progress")
+      .select("*")
+      .eq("student_id", session.principalId)
+      .eq("chapter_id", chapterId)
+      .maybeSingle(),
+    supabase
+      .from("questions")
+      .select("id, question_type")
+      .eq("chapter_id", chapterId)
+      .eq("bank_pool", "PRACTICE")
+      .eq("is_published", true),
+    supabase
+      .from("students")
+      .select("mastery_points, weekly_points, streak_days, last_active_ist, week_start_ist, badges")
+      .eq("id", session.principalId)
+      .maybeSingle(),
+  ]);
+
+  // Anti-cheat lock during active LIVE_PIN exam
+  if (lock.locked) {
+    return jsonNoStore(
+      {
+        locked: true,
+        examId: lock.examId,
+        error: "लाइव परीक्षा चल रही है — अभ्यास अभी लॉक है।",
+        errorEn: "Live exam in progress — practice submission locked.",
+      },
+      { status: 423 }
+    );
+  }
 
   // 1. Idempotency check (prevents double-submit XP farming on flaky mobile networks)
-  const { data: existingSession } = await supabase
-    .from("practice_sessions")
-    .select("*")
-    .eq("attempt_id", attemptId)
-    .maybeSingle();
-
+  const existingSession = existingSessionRes.data;
   if (existingSession) {
     if (existingSession.student_id !== session.principalId) {
       return jsonNoStore({ error: "अमान्य प्रयास आईडी।", errorEn: "Invalid attempt ID." }, { status: 409 });
@@ -165,16 +225,6 @@ export async function POST(request: Request) {
   }
 
   // 2. Verify chapter & accessible subjects (enrolled + aliases + universal skill labs)
-  const [chapterRes, accessibleIds] = await Promise.all([
-    supabase
-      .from("chapters")
-      .select("id, subject_id")
-      .eq("id", chapterId)
-      .eq("is_published", true)
-      .maybeSingle(),
-    getStudentAccessibleSubjectIds(session.principalId, studentInfo.academicYear),
-  ]);
-
   if (!chapterRes.data) {
     return jsonNoStore({ error: "अध्याय नहीं मिला।", errorEn: "Chapter not found." }, { status: 404 });
   }
@@ -183,18 +233,8 @@ export async function POST(request: Request) {
     return jsonNoStore({ error: "अनुमति नहीं है।", errorEn: "Not enrolled in this subject." }, { status: 403 });
   }
 
-  // 3. Load ONLY published PRACTICE questions referenced in submission
-  const allQuestionIds = Array.from(
-    new Set([...responses.map((r) => r.questionId), ...selfChecks.map((s) => s.questionId)])
-  );
-
-  const { data: questionRows } = await supabase
-    .from("questions")
-    .select("*")
-    .in("id", allQuestionIds)
-    .eq("bank_pool", "PRACTICE")
-    .eq("is_published", true);
-
+  // 3. Map ONLY published PRACTICE questions referenced in submission
+  const questionRows = questionRowsRes.data;
   const accessibleSet = new Set(accessibleIds);
   const questionById = new Map<string, QuestionRow>(
     ((questionRows ?? []) as QuestionRow[])
@@ -215,49 +255,15 @@ export async function POST(request: Request) {
       .map((q) => [q.id, q])
   );
 
-  // Load existing mastery, revision rows, chapter progress & chapter question counts
-  const [
-    existingMasteryRes,
-    existingRevisionRes,
-    existingChapterProgRes,
-    chapterSubjCheckRes,
-    chapterMcqIdsRes,
-  ] = await Promise.all([
-    supabase
-      .from("student_question_mastery")
-      .select("*")
-      .eq("student_id", session.principalId)
-      .in("question_id", allQuestionIds),
-    supabase
-      .from("student_revision_queue")
-      .select("*")
-      .eq("student_id", session.principalId)
-      .in("question_id", allQuestionIds),
-    supabase
-      .from("student_chapter_progress")
-      .select("*")
-      .eq("student_id", session.principalId)
-      .eq("chapter_id", chapter.id)
-      .maybeSingle(),
-    supabase
-      .from("questions")
-      .select("id")
-      .eq("chapter_id", chapter.id)
-      .eq("bank_pool", "PRACTICE")
-      .eq("is_published", true)
-      .in("question_type", ["SHORT_2M", "LONG_5M"])
-      .limit(1),
-    supabase
-      .from("questions")
-      .select("id")
-      .eq("chapter_id", chapter.id)
-      .eq("bank_pool", "PRACTICE")
-      .eq("question_type", "MCQ")
-      .eq("is_published", true),
-  ]);
-
   const masteryMap = new Map((existingMasteryRes.data ?? []).map((m) => [m.question_id, m]));
   const revisionMap = new Map((existingRevisionRes.data ?? []).map((r) => [r.question_id, r]));
+  const chapterQuestionsMeta = chapterQuestionsMetaRes.data ?? [];
+  const chapterMcqIds = chapterQuestionsMeta
+    .filter((q) => q.question_type === "MCQ")
+    .map((q) => q.id);
+  const hasSubjective = chapterQuestionsMeta.some(
+    (q) => q.question_type === "SHORT_2M" || q.question_type === "LONG_5M"
+  );
 
   const todayIst = getTodayIst();
   const nowIso = new Date().toISOString();
@@ -506,20 +512,30 @@ export async function POST(request: Request) {
   const rawPoints = correctCount * 10 + (totalEvaluated - correctCount) * 2;
   const pointsAwarded = Math.min(120, Math.max(2, rawPoints));
 
-  // 6. Insert idempotent practice_sessions row FIRST (PK guard against concurrent double-clicks!)
-  const { error: sessionInsertErr } = await supabase.from("practice_sessions").insert({
-    attempt_id: attemptId,
-    student_id: session.principalId,
-    school_udise: session.schoolUdise!,
-    subject_id: chapter.subject_id,
-    chapter_id: chapter.id,
-    mode: mode as PracticeMode,
-    total_questions: totalEvaluated,
-    correct_count: correctCount,
-    points_awarded: pointsAwarded,
-    time_spent_seconds: timeSpentSeconds,
-  });
+  // 6. Batch 2: Insert idempotent practice_sessions row AND fetch chapter MCQ mastery in parallel!
+  const [sessionInsertRes, allMcqMasteryRes] = await Promise.all([
+    supabase.from("practice_sessions").insert({
+      attempt_id: attemptId,
+      student_id: session.principalId,
+      school_udise: session.schoolUdise!,
+      subject_id: chapter.subject_id,
+      chapter_id: chapter.id,
+      mode: mode as PracticeMode,
+      total_questions: totalEvaluated,
+      correct_count: correctCount,
+      points_awarded: pointsAwarded,
+      time_spent_seconds: timeSpentSeconds,
+    }),
+    chapterMcqIds.length > 0
+      ? supabase
+          .from("student_question_mastery")
+          .select("question_id, correct_count")
+          .eq("student_id", session.principalId)
+          .in("question_id", chapterMcqIds)
+      : Promise.resolve({ data: [] as Array<{ question_id: string; correct_count: number }> }),
+  ]);
 
+  const sessionInsertErr = sessionInsertRes.error;
   if (sessionInsertErr) {
     if (sessionInsertErr.code === "23505") {
       return jsonNoStore({
@@ -538,7 +554,7 @@ export async function POST(request: Request) {
     );
   }
 
-  // 7. Persist mastery, revision queue, 4-stage chapter progress, and student points/streak
+  // 7. Batch 3: Persist mastery, revision queue, 4-stage chapter progress, AND student points/streak in ONE parallel roundtrip
   const writes: Array<PromiseLike<unknown>> = [];
   if (masteryUpserts.length > 0) {
     writes.push(
@@ -570,20 +586,16 @@ export async function POST(request: Request) {
 
   // Compute unique chapter MCQs mastered (including newly answered ones) so retrying
   // missed questions lets the student reach 100% cleanly.
-  const chapterMcqIds = (chapterMcqIdsRes.data ?? []).map((r) => r.id);
+  const chapterMcqIdSet = new Set(chapterMcqIds);
   let masteredMcqCount = 0;
   if (chapterMcqIds.length > 0) {
-    const { data: allMcqMastery } = await supabase
-      .from("student_question_mastery")
-      .select("question_id, correct_count")
-      .eq("student_id", session.principalId)
-      .in("question_id", chapterMcqIds);
-
     const masteredSet = new Set<string>(
-      (allMcqMastery ?? []).filter((m) => m.correct_count > 0).map((m) => m.question_id)
+      (allMcqMasteryRes.data ?? [])
+        .filter((m) => m.correct_count > 0)
+        .map((m) => m.question_id)
     );
     for (const u of masteryUpserts) {
-      if (u.correct_count > 0 && chapterMcqIds.includes(u.question_id)) {
+      if (u.correct_count > 0 && chapterMcqIdSet.has(u.question_id)) {
         masteredSet.add(u.question_id);
       }
     }
@@ -602,7 +614,6 @@ export async function POST(request: Request) {
         )
       : lifetimeQuizPct;
 
-  const hasSubjective = (chapterSubjCheckRes.data ?? []).length > 0;
   const fourStage = computeFourStageProgress({
     notesCompleted: Boolean(prevProg?.notes_completed),
     notesProgressPct: notesPct,
@@ -630,12 +641,13 @@ export async function POST(request: Request) {
     })
   );
 
-  await Promise.all(writes);
-
-  const reward = await awardStudentStudyProgress({
+  const rewardPromise = awardStudentStudyProgress({
     studentId: session.principalId,
     pointsDelta: pointsAwarded,
+    preloadedStudent: studentProfileRes.data,
   });
+
+  const [reward] = await Promise.all([rewardPromise, Promise.all(writes)]);
 
   return jsonNoStore({
     ok: true,

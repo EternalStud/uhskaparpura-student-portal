@@ -52,9 +52,9 @@ export function Tabs<T extends string = string>({
             disabled={item.disabled}
             onClick={() => onChange(item.id)}
             className={cn(
-              "inline-flex items-center justify-center gap-2 whitespace-nowrap font-semibold transition-all duration-150 shrink-0",
+              "inline-flex items-center justify-center gap-2 whitespace-nowrap font-semibold transition-all duration-150 shrink-0 active:scale-[0.98]",
               "min-h-[44px] px-3.5 sm:px-4 text-sm",
-              "disabled:opacity-45 disabled:cursor-not-allowed",
+              "disabled:opacity-45 disabled:cursor-not-allowed disabled:active:scale-100",
               variant === "underline"
                 ? cn(
                     "border-b-2 -mb-px rounded-t-md",

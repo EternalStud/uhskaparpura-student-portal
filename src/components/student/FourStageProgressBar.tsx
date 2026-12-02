@@ -112,7 +112,8 @@ export function FourStageProgressBar({
           const content = (
             <div
               className={cn(
-                "flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition-all",
+                "flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs font-semibold transition-all duration-150",
+                (onStageClick || chapterId) && "active:scale-[0.98]",
                 st.completed
                   ? "border-emerald-mastery/40 bg-emerald-soft text-emerald-ink"
                   : isCurrent

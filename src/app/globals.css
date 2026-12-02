@@ -114,10 +114,19 @@
   body {
     background-color: var(--bg-canvas);
     color: var(--text-ink);
-    font-family: var(--font-plus-jakarta), var(--font-noto-devanagari), system-ui, -apple-system, sans-serif;
+    font-family: var(--font-plus-jakarta), var(--font-noto-devanagari), var(--font-noto-urdu), system-ui, -apple-system, sans-serif;
     line-height: 1.65;
     min-height: 100dvh;
     overflow-x: hidden;
+  }
+
+  /* Eliminate 300ms mobile double-tap delay on interactive elements */
+  a,
+  button,
+  [role="button"],
+  [role="tab"] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   /* Accessible focus styling for keyboard & ICT Lab PC users */
@@ -313,6 +322,46 @@
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* ============================================================================
+   Urdu Nastaliq & Bidirectional RTL Typography
+   ============================================================================ */
+.urdu-text {
+  font-family: var(--font-noto-urdu), "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Noto Naskh Arabic", "Geeza Pro", Tahoma, serif;
+  line-height: 2.15;
+  letter-spacing: 0;
+  word-spacing: 0.06em;
+}
+
+.urdu-prose {
+  font-family: var(--font-plus-jakarta), var(--font-noto-devanagari), var(--font-noto-urdu), "Noto Nastaliq Urdu", "Noto Naskh Arabic", Tahoma, sans-serif;
+  line-height: 2.1;
+}
+
+.urdu-prose p[dir="auto"],
+.urdu-prose li[dir="auto"],
+.urdu-prose h1[dir="auto"],
+.urdu-prose h2[dir="auto"],
+.urdu-prose h3[dir="auto"],
+.urdu-prose h4[dir="auto"],
+.urdu-prose blockquote[dir="auto"],
+.urdu-prose th[dir="auto"],
+.urdu-prose td[dir="auto"] {
+  line-height: 2.1;
+}
+
+.prose-textbook [dir="rtl"] blockquote,
+.prose-textbook blockquote[dir="rtl"] {
+  border-left: none;
+  border-right: 3px solid var(--accent-amber);
+  border-radius: 0.5rem 0 0 0.5rem;
+}
+
+.prose-textbook [dir="rtl"] ul,
+.prose-textbook [dir="rtl"] ol {
+  padding-left: 0;
+  padding-right: 1.45rem;
 }
 
 /* ============================================================================

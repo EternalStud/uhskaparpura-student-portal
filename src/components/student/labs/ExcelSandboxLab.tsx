@@ -103,6 +103,8 @@ export function ExcelSandboxLab({
           submittedFormula: formula.trim(),
           isCorrect: true,
         });
+      } catch {
+        setSolved(false);
       } finally {
         setSubmitting(false);
       }

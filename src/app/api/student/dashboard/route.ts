@@ -154,6 +154,10 @@ export async function GET(request: Request) {
   const chapterMcqTotalMap = new Map<string, number>();
   const chapterMcqMasteredMap = new Map<string, number>();
 
+  const masteredQuestionRows = questionMasteryRes.data ?? [];
+  const masteredQIds = new Set(masteredQuestionRows.map((m) => m.question_id));
+  const loadedQuestionTypeById = new Map<string, QuestionType>();
+
   if (canonicalIdList.length > 0) {
     const { data: chData } = await supabase
       .from("chapters")
@@ -168,7 +172,7 @@ export async function GET(request: Request) {
     const chIds = chaptersData.map((c) => c.id);
 
     if (chIds.length > 0) {
-      const [noteRowsRes, qRowsRes, qMasteryRes] = await Promise.all([
+      const [noteRowsRes, qRowsRes] = await Promise.all([
         supabase
           .from("chapter_notes")
           .select("chapter_id")
@@ -180,19 +184,12 @@ export async function GET(request: Request) {
           .in("chapter_id", chIds)
           .eq("bank_pool", "PRACTICE")
           .eq("is_published", true),
-        supabase
-          .from("student_question_mastery")
-          .select("question_id, correct_count")
-          .eq("student_id", session.principalId)
-          .gt("correct_count", 0),
       ]);
 
-      const masteredQIds = new Set(
-        (qMasteryRes.data ?? []).map((m) => m.question_id)
-      );
       publishedNoteChapterIds = new Set((noteRowsRes.data ?? []).map((n) => n.chapter_id));
       for (const q of qRowsRes.data ?? []) {
         const qType = q.question_type as QuestionType;
+        loadedQuestionTypeById.set(q.id, qType);
         if (qType === "MCQ") {
           chapterHasMcqs.add(q.chapter_id);
           chapterMcqTotalMap.set(q.chapter_id, (chapterMcqTotalMap.get(q.chapter_id) ?? 0) + 1);
@@ -469,7 +466,6 @@ export async function GET(request: Request) {
   }
 
   // Concrete, genuine skill progress milestones ("मेरी वास्तविक प्रगति")
-  const masteredQuestionRows = questionMasteryRes.data ?? [];
   const questionsMastered = masteredQuestionRows.length;
   let chaptersMastered = 0;
   let playLabsCompleted = 0;
@@ -487,19 +483,27 @@ export async function GET(request: Request) {
     flashcardsMasteredTotal += prog.flashcards_mastered ?? 0;
   }
 
-  // Count distinct play-lab/vocabulary items mastered alongside notes & flashcards
-  let labItemsMastered = flashcardsMasteredTotal;
-  if (masteredQuestionRows.length > 0) {
-    const qIds = masteredQuestionRows.map((m) => m.question_id).slice(0, 500);
-    const { data: masteredQTypes } = await supabase
+  // Count distinct play-lab/vocabulary items mastered using already-loaded question types first
+  let distinctPlayMastered = 0;
+  const unresolvedMasteredIds: string[] = [];
+  for (const m of masteredQuestionRows.slice(0, 500)) {
+    const knownType = loadedQuestionTypeById.get(m.question_id);
+    if (knownType) {
+      if (PLAY_LAB_QUESTION_TYPES.has(knownType)) distinctPlayMastered += 1;
+    } else {
+      unresolvedMasteredIds.push(m.question_id);
+    }
+  }
+  if (unresolvedMasteredIds.length > 0) {
+    const { data: extraMasteredQTypes } = await supabase
       .from("questions")
       .select("id, question_type")
-      .in("id", qIds);
-    const distinctPlayMastered = (masteredQTypes ?? []).filter((q) =>
+      .in("id", unresolvedMasteredIds);
+    distinctPlayMastered += (extraMasteredQTypes ?? []).filter((q) =>
       PLAY_LAB_QUESTION_TYPES.has(q.question_type as QuestionType)
     ).length;
-    labItemsMastered = Math.max(distinctPlayMastered, flashcardsMasteredTotal);
   }
+  const labItemsMastered = Math.max(distinctPlayMastered, flashcardsMasteredTotal);
   const wordsAndConceptsLearned = labItemsMastered + notesCompletedCount * 3;
 
   const todaySessions = todayPracticeRes.data ?? [];

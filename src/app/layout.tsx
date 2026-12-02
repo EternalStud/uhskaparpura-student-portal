@@ -1,11 +1,17 @@
+import React, { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans, Noto_Sans_Devanagari } from "next/font/google";
+import {
+  Plus_Jakarta_Sans,
+  Noto_Sans_Devanagari,
+  Noto_Nastaliq_Urdu,
+} from "next/font/google";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
 import { LanguageProvider } from "@/components/providers/LanguageProvider";
 import { SessionSyncListener } from "@/components/providers/SessionSyncListener";
 import { ToastProvider } from "@/components/ui/Toast";
+import { NavigationProgressBar } from "@/components/ui/NavigationProgressBar";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -19,6 +25,14 @@ const notoSansDevanagari = Noto_Sans_Devanagari({
   weight: ["400", "500", "600", "700"],
   variable: "--font-noto-devanagari",
   display: "swap",
+});
+
+const notoNastaliqUrdu = Noto_Nastaliq_Urdu({
+  subsets: ["arabic"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-noto-urdu",
+  display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -56,7 +70,7 @@ export default function RootLayout({
     <html
       lang="hi"
       suppressHydrationWarning
-      className={`${plusJakartaSans.variable} ${notoSansDevanagari.variable}`}
+      className={`${plusJakartaSans.variable} ${notoSansDevanagari.variable} ${notoNastaliqUrdu.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
@@ -65,6 +79,9 @@ export default function RootLayout({
         <ThemeProvider>
           <LanguageProvider defaultLang="HI">
             <ToastProvider>
+              <Suspense fallback={null}>
+                <NavigationProgressBar />
+              </Suspense>
               <SessionSyncListener />
               {/* Subtle repeating watermark on every printed / Save-as-PDF sheet */}
               <div className="hidden print-watermark" aria-hidden="true">

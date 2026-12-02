@@ -4,6 +4,7 @@ import React, { useMemo } from "react";
 import katex from "katex";
 import { marked } from "marked";
 import sanitizeHtml from "sanitize-html";
+import { hasUrduScript, isPredominantlyUrdu } from "@/lib/i18n/script";
 import { cn } from "./cn";
 
 const SENTINEL_START = "\uE000";
@@ -61,8 +62,15 @@ const SANITIZE_CONFIG: sanitizeHtml.IOptions = {
   ],
   allowedAttributes: {
     a: ["href", "target", "rel"],
-    th: ["align"],
-    td: ["align"],
+    th: ["align", "dir"],
+    td: ["align", "dir"],
+    p: ["dir"],
+    li: ["dir"],
+    h1: ["dir"],
+    h2: ["dir"],
+    h3: ["dir"],
+    h4: ["dir"],
+    blockquote: ["dir"],
   },
   allowedSchemes: ["http", "https", "mailto"],
   disallowedTagsMode: "discard",
@@ -75,6 +83,34 @@ const SANITIZE_CONFIG: sanitizeHtml.IOptions = {
         rel: "noopener noreferrer",
       },
     }),
+  },
+};
+
+const RTL_AWARE_BLOCK_TAGS = [
+  "p",
+  "li",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "blockquote",
+  "th",
+  "td",
+] as const;
+
+const SANITIZE_CONFIG_BIDI: sanitizeHtml.IOptions = {
+  ...SANITIZE_CONFIG,
+  transformTags: {
+    ...SANITIZE_CONFIG.transformTags,
+    ...Object.fromEntries(
+      RTL_AWARE_BLOCK_TAGS.map((tag) => [
+        tag,
+        (tagName: string, attribs: sanitizeHtml.Attributes) => ({
+          tagName,
+          attribs: { ...attribs, dir: "auto" },
+        }),
+      ])
+    ),
   },
 };
 
@@ -147,12 +183,15 @@ export function renderSafeMathMarkdown(
     (_m, idxStr: string) => codeSegments[Number(idxStr)] ?? ""
   );
 
-  // 4. Parse Markdown & sanitize strictly
+  // 4. Parse Markdown & sanitize strictly (apply per-block dir="auto" when Urdu/Arabic script is present)
   const parsed = inline
     ? (marked.parseInline(text, { async: false, gfm: true, breaks: true }) as string)
     : (marked.parse(text, { async: false, gfm: true, breaks: true }) as string);
 
-  const safeHtml = sanitizeHtml(parsed, SANITIZE_CONFIG);
+  const safeHtml = sanitizeHtml(
+    parsed,
+    hasUrduScript(rawInput) ? SANITIZE_CONFIG_BIDI : SANITIZE_CONFIG
+  );
 
   if (mathItems.length === 0) {
     return safeHtml;
@@ -223,11 +262,21 @@ export function MathMarkdown({
     () => renderSafeMathMarkdown(content, inline),
     [content, inline]
   );
+  const containsUrdu = useMemo(() => hasUrduScript(content), [content]);
+  const mostlyUrdu = useMemo(
+    () => (containsUrdu ? isPredominantlyUrdu(content) : false),
+    [containsUrdu, content]
+  );
 
   if (inline) {
     return (
       <span
-        className={cn("break-words", className)}
+        dir="auto"
+        className={cn(
+          "break-words",
+          mostlyUrdu && "urdu-text",
+          className
+        )}
         dangerouslySetInnerHTML={{ __html: html }}
       />
     );
@@ -235,7 +284,13 @@ export function MathMarkdown({
 
   return (
     <div
-      className={cn("prose-textbook break-words", className)}
+      dir="auto"
+      className={cn(
+        "prose-textbook break-words",
+        containsUrdu && "urdu-prose",
+        mostlyUrdu && "urdu-text",
+        className
+      )}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );

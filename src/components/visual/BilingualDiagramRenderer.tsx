@@ -10,6 +10,7 @@ import type {
 import { BiText, useLanguage } from "@/components/providers/LanguageProvider";
 import { MathMarkdown } from "@/components/ui/MathMarkdown";
 import { cn } from "@/components/ui/cn";
+import { hasUrduScript } from "@/lib/i18n/script";
 
 export interface InteractiveDiagramHotspot {
   id: string;
@@ -201,6 +202,7 @@ function SvgVisual({
                 Boolean(el.text_en) &&
                 el.text_en.trim() !== el.text_hi.trim();
               const fontSize = el.fontSize ?? 13;
+              const primaryIsUrdu = hasUrduScript(primaryText);
 
               return (
                 <text
@@ -211,7 +213,9 @@ function SvgVisual({
                   fontSize={fontSize}
                   fontWeight={el.bold ? 700 : 500}
                   textAnchor={el.anchor ?? "start"}
-                  className="font-sans"
+                  direction={primaryIsUrdu ? "rtl" : undefined}
+                  unicodeBidi={primaryIsUrdu ? "plaintext" : undefined}
+                  className={primaryIsUrdu ? "font-urdu" : "font-sans"}
                 >
                   <tspan x={el.x}>{primaryText}</tspan>
                   {showSecondary && (
@@ -336,7 +340,7 @@ export function BilingualDiagramRenderer({
           {iconForType()}
         </span>
         <div className="min-w-0">
-          <h4 className="text-sm sm:text-base font-bold text-ink leading-snug">
+          <h4 dir="auto" className="text-sm sm:text-base font-bold text-ink leading-snug">
             <BiText hi={spec.title_hi} en={spec.title_en} />
           </h4>
         </div>
@@ -353,14 +357,22 @@ export function BilingualDiagramRenderer({
           <table className="w-full text-left border-collapse text-sm">
             <thead>
               <tr className="bg-surface-subtle border-b border-hairline">
-                {spec.headers_hi.map((hHi, idx) => (
-                  <th
-                    key={idx}
-                    className="px-3.5 py-2.5 font-bold text-ink text-xs sm:text-sm align-top"
-                  >
-                    <BiText hi={hHi} en={spec.headers_en[idx] ?? hHi} />
-                  </th>
-                ))}
+                {spec.headers_hi.map((hHi, idx) => {
+                  const hEn = spec.headers_en[idx] ?? hHi;
+                  const cellUrdu = hasUrduScript(hHi) || hasUrduScript(hEn);
+                  return (
+                    <th
+                      key={idx}
+                      dir="auto"
+                      className={cn(
+                        "px-3.5 py-2.5 font-bold text-ink text-xs sm:text-sm align-top",
+                        cellUrdu && "urdu-text"
+                      )}
+                    >
+                      <BiText hi={hHi} en={hEn} />
+                    </th>
+                  );
+                })}
               </tr>
             </thead>
             <tbody className="divide-y divide-hairline">
@@ -372,17 +384,23 @@ export function BilingualDiagramRenderer({
                     rIdx % 2 === 1 && "bg-canvas/50"
                   )}
                 >
-                  {row.cells_hi.map((cHi, cIdx) => (
-                    <td
-                      key={cIdx}
-                      className={cn(
-                        "px-3.5 py-2.5 align-top leading-relaxed text-ink-secondary",
-                        cIdx === 0 && "font-semibold text-ink"
-                      )}
-                    >
-                      <BiText hi={cHi} en={row.cells_en[cIdx] ?? cHi} />
-                    </td>
-                  ))}
+                  {row.cells_hi.map((cHi, cIdx) => {
+                    const cEn = row.cells_en[cIdx] ?? cHi;
+                    const cellUrdu = hasUrduScript(cHi) || hasUrduScript(cEn);
+                    return (
+                      <td
+                        key={cIdx}
+                        dir="auto"
+                        className={cn(
+                          "px-3.5 py-2.5 align-top leading-relaxed text-ink-secondary",
+                          cIdx === 0 && "font-semibold text-ink",
+                          cellUrdu && "urdu-text"
+                        )}
+                      >
+                        <BiText hi={cHi} en={cEn} />
+                      </td>
+                    );
+                  })}
                 </tr>
               ))}
             </tbody>
@@ -429,11 +447,11 @@ export function BilingualDiagramRenderer({
                       />
                     </span>
                   )}
-                  <div className="font-bold text-sm leading-snug">
+                  <div dir="auto" className="font-bold text-sm leading-snug">
                     <BiText hi={step.label_hi} en={step.label_en} />
                   </div>
                   {(step.detail_hi || step.detail_en) && (
-                    <div className="mt-1 text-xs opacity-90 leading-relaxed">
+                    <div dir="auto" className="mt-1 text-xs opacity-90 leading-relaxed">
                       <BiText hi={step.detail_hi ?? ""} en={step.detail_en ?? ""} />
                     </div>
                   )}
@@ -490,11 +508,11 @@ export function BilingualDiagramRenderer({
                   <span className="inline-flex items-center rounded-md bg-indigo-academic text-white px-2 py-0.5 text-xs font-bold tracking-wide">
                     {ev.year}
                   </span>
-                  <span className="font-bold text-sm text-ink">
+                  <span dir="auto" className="font-bold text-sm text-ink">
                     <BiText hi={ev.title_hi} en={ev.title_en} inline />
                   </span>
                 </div>
-                <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
+                <p dir="auto" className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
                   <BiText hi={ev.detail_hi} en={ev.detail_en} />
                 </p>
               </div>
@@ -537,7 +555,13 @@ export function BilingualDiagramRenderer({
 
       {/* Bilingual Caption */}
       {"caption_hi" in spec && (spec.caption_hi || spec.caption_en) && (
-        <figcaption className="mt-3 pt-2.5 border-t border-hairline text-xs sm:text-sm text-ink-secondary leading-relaxed">
+        <figcaption
+          dir="auto"
+          className={cn(
+            "mt-3 pt-2.5 border-t border-hairline text-xs sm:text-sm text-ink-secondary leading-relaxed",
+            (hasUrduScript(spec.caption_hi) || hasUrduScript(spec.caption_en)) && "urdu-text"
+          )}
+        >
           {lang === "EN"
             ? spec.caption_en || spec.caption_hi
             : lang === "HI"

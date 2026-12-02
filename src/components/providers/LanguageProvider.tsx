@@ -8,6 +8,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
+import { hasUrduScript } from "@/lib/i18n/script";
 
 export type AppLanguage = "HI" | "EN" | "BOTH";
 
@@ -126,50 +127,82 @@ export function BiText({
   const { lang } = useLanguage();
   const Tag = as;
 
+  const hiText = hi || en;
+  const enText = en || hi;
+  const hiIsUrdu = hasUrduScript(hiText);
+  const enIsUrdu = hasUrduScript(enText);
+
   if (lang === "HI") {
+    const merged = [className, hiClassName, hiIsUrdu ? "urdu-text" : ""]
+      .filter(Boolean)
+      .join(" ");
     return (
-      <Tag className={className ? `${className} ${hiClassName ?? ""}`.trim() : hiClassName}>
-        {hi || en}
+      <Tag dir={hiIsUrdu ? "auto" : undefined} className={merged || undefined}>
+        {hiText}
       </Tag>
     );
   }
 
   if (lang === "EN") {
+    const merged = [className, enClassName, enIsUrdu ? "urdu-text" : ""]
+      .filter(Boolean)
+      .join(" ");
     return (
-      <Tag className={className ? `${className} ${enClassName ?? ""}`.trim() : enClassName}>
-        {en || hi}
+      <Tag dir={enIsUrdu ? "auto" : undefined} className={merged || undefined}>
+        {enText}
       </Tag>
     );
   }
 
   // Dual (BOTH) mode
   if (!hi || !en || hi.trim() === en.trim()) {
-    return <Tag className={className}>{hi || en}</Tag>;
+    const single = hi || en;
+    const isUrdu = hasUrduScript(single);
+    const merged = [className, isUrdu ? "urdu-text" : ""].filter(Boolean).join(" ");
+    return (
+      <Tag dir={isUrdu ? "auto" : undefined} className={merged || undefined}>
+        {single}
+      </Tag>
+    );
   }
+
+  const hiMerged = [hiClassName, hiIsUrdu ? "urdu-text" : ""].filter(Boolean).join(" ");
+  const enMerged = [
+    enClassName ?? "text-ink-secondary font-normal",
+    enIsUrdu ? "urdu-text" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   if (inline) {
     return (
       <Tag className={className}>
-        <span className={hiClassName}>{hi}</span>
+        <span dir={hiIsUrdu ? "auto" : undefined} className={hiMerged || undefined}>
+          {hi}
+        </span>
         <span className="mx-1.5 text-ink-muted font-normal" aria-hidden="true">
           ·
         </span>
-        <span className={enClassName ?? "text-ink-secondary font-normal"}>
+        <span dir={enIsUrdu ? "auto" : undefined} className={enMerged || undefined}>
           {en}
         </span>
       </Tag>
     );
   }
 
+  const enStackMerged = [
+    enClassName ?? "text-[0.86em] font-normal text-ink-secondary leading-snug mt-0.5",
+    enIsUrdu ? "urdu-text" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
     <Tag className={className ? `inline-flex flex-col ${className}` : "inline-flex flex-col"}>
-      <span className={hiClassName}>{hi}</span>
-      <span
-        className={
-          enClassName ??
-          "text-[0.86em] font-normal text-ink-secondary leading-snug mt-0.5"
-        }
-      >
+      <span dir={hiIsUrdu ? "auto" : undefined} className={hiMerged || undefined}>
+        {hi}
+      </span>
+      <span dir={enIsUrdu ? "auto" : undefined} className={enStackMerged || undefined}>
         {en}
       </span>
     </Tag>

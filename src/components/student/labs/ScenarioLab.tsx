@@ -198,6 +198,9 @@ export function ScenarioLab({
           selectedChoiceId: choiceId,
           isCorrect: true,
         });
+      } catch {
+        setSolved(false);
+        setSelectedId(null);
       } finally {
         setSubmitting(false);
       }
@@ -250,7 +253,7 @@ export function ScenarioLab({
           {variantMeta.icon}
           <BiText hi={asset.scene_title_hi} en={asset.scene_title_en} inline />
         </div>
-        <div className="text-sm sm:text-base font-bold text-ink leading-relaxed">
+        <div dir="auto" className="text-sm sm:text-base font-bold text-ink leading-relaxed">
           <BiText hi={asset.prompt_hi} en={asset.prompt_en} />
         </div>
       </div>
@@ -280,7 +283,7 @@ export function ScenarioLab({
               disabled={solved || isWrongChoice}
               onClick={() => void handleChoose(choice.id)}
               className={cn(
-                "rounded-lg border transition-all text-left min-h-[52px]",
+                "rounded-lg border transition-all duration-150 text-left min-h-[52px] active:scale-[0.98] disabled:active:scale-100",
                 isRibbonLayout
                   ? "flex flex-col items-center justify-center gap-2 p-3 text-center"
                   : "flex items-start gap-3 px-3.5 py-3",
@@ -312,7 +315,7 @@ export function ScenarioLab({
                 </span>
               )}
 
-              <span className="text-xs sm:text-sm font-semibold leading-snug">
+              <span dir="auto" className="text-xs sm:text-sm font-semibold leading-snug flex-1 min-w-0">
                 <BiText hi={choice.label_hi} en={choice.label_en} />
               </span>
             </button>

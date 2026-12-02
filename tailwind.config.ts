@@ -45,6 +45,7 @@ const config: Config = {
         sans: [
           "var(--font-plus-jakarta)",
           "var(--font-noto-devanagari)",
+          "var(--font-noto-urdu)",
           "system-ui",
           "-apple-system",
           "sans-serif",
@@ -54,6 +55,15 @@ const config: Config = {
           "var(--font-plus-jakarta)",
           "system-ui",
           "sans-serif",
+        ],
+        urdu: [
+          "var(--font-noto-urdu)",
+          "Noto Nastaliq Urdu",
+          "Jameel Noori Nastaleeq",
+          "Noto Naskh Arabic",
+          "Geeza Pro",
+          "Tahoma",
+          "serif",
         ],
         mono: [
           "ui-monospace",

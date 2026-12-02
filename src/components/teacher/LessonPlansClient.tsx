@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -73,9 +73,42 @@ export function LessonPlansClient() {
   const [error, setError] = useState<string | null>(null);
   const [reloadTick, setReloadTick] = useState(0);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
+  const scopeCacheRef = useRef<
+    Partial<Record<"my" | "all", { subjects: LessonPlanSubject[]; totalPlansAvailable: number }>>
+  >({});
+  const lastReloadTickRef = useRef(0);
 
   useEffect(() => {
     let active = true;
+    const isManualReload = reloadTick !== lastReloadTickRef.current;
+    lastReloadTickRef.current = reloadTick;
+
+    const applyLoaded = (loaded: LessonPlanSubject[], totalPlans: number) => {
+      setSubjects(loaded);
+      setTotalPlansAvailable(totalPlans);
+
+      // Smart default collapse:
+      // - In "All BSEB Subjects", collapse every subject so teachers never scroll past walls of chapters.
+      // - In "My Subjects", expand only the primary ready subject (or single subject) cleanly.
+      if (scope === "all") {
+        setExpandedIds(new Set());
+      } else {
+        const withChapters = loaded.filter((s) => Array.isArray(s.chapters) && s.chapters.length > 0);
+        const firstReady = withChapters.find((s) => s.lessonPlansCount > 0);
+        const defaultOpen = firstReady?.id ?? (withChapters.length === 1 ? withChapters[0].id : null);
+        setExpandedIds(defaultOpen ? new Set([defaultOpen]) : new Set());
+      }
+    };
+
+    // 0ms instant switch when switching back to a scope already fetched in this session
+    const cached = !isManualReload ? scopeCacheRef.current[scope] : undefined;
+    if (cached) {
+      setError(null);
+      setLoading(false);
+      applyLoaded(cached.subjects, cached.totalPlansAvailable);
+      return;
+    }
+
     setLoading(true);
     setError(null);
     const params = new URLSearchParams({ scope });
@@ -98,22 +131,10 @@ export function LessonPlansClient() {
         }
         if (active) {
           const loaded = Array.isArray(json.subjects) ? json.subjects : [];
-          setSubjects(loaded);
-          setTotalPlansAvailable(
-            typeof json.totalPlansAvailable === "number" ? json.totalPlansAvailable : 0
-          );
-
-          // Smart default collapse:
-          // - In "All BSEB Subjects", collapse every subject so teachers never scroll past walls of chapters.
-          // - In "My Subjects", expand only the primary ready subject (or single subject) cleanly.
-          if (scope === "all") {
-            setExpandedIds(new Set());
-          } else {
-            const withChapters = loaded.filter((s) => Array.isArray(s.chapters) && s.chapters.length > 0);
-            const firstReady = withChapters.find((s) => s.lessonPlansCount > 0);
-            const defaultOpen = firstReady?.id ?? (withChapters.length === 1 ? withChapters[0].id : null);
-            setExpandedIds(defaultOpen ? new Set([defaultOpen]) : new Set());
-          }
+          const totalPlans =
+            typeof json.totalPlansAvailable === "number" ? json.totalPlansAvailable : 0;
+          scopeCacheRef.current[scope] = { subjects: loaded, totalPlansAvailable: totalPlans };
+          applyLoaded(loaded, totalPlans);
         }
       } catch (err) {
         if (active) {
@@ -338,7 +359,7 @@ export function LessonPlansClient() {
             type="button"
             onClick={() => setOnlyReady((v) => !v)}
             className={cn(
-              "min-h-[44px] rounded-lg border px-3.5 text-sm font-semibold whitespace-nowrap transition-colors",
+              "min-h-[44px] rounded-lg border px-3.5 text-sm font-semibold whitespace-nowrap transition-all duration-150 active:scale-[0.98]",
               onlyReady
                 ? "border-emerald-mastery bg-emerald-soft text-emerald-ink"
                 : "border-hairline-strong bg-surface text-ink-secondary hover:text-ink"
@@ -362,7 +383,7 @@ export function LessonPlansClient() {
             type="button"
             onClick={() => setClassNum("")}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
+              "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 active:scale-[0.98]",
               classNum === ""
                 ? "border-indigo-academic bg-indigo-academic text-white shadow-paper"
                 : "border-hairline-strong bg-surface text-ink-secondary hover:text-ink hover:bg-surface-subtle"
@@ -396,7 +417,7 @@ export function LessonPlansClient() {
                 type="button"
                 onClick={() => setClassNum(active ? "" : String(c))}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
+                  "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 active:scale-[0.98]",
                   active
                     ? "border-indigo-academic bg-indigo-academic text-white shadow-paper"
                     : "border-hairline-strong bg-surface text-ink-secondary hover:text-ink hover:bg-surface-subtle"
@@ -469,7 +490,10 @@ export function LessonPlansClient() {
               variant="primary"
               size="sm"
               leftIcon={<RefreshCw className="h-4 w-4" />}
-              onClick={() => setReloadTick((n) => n + 1)}
+              onClick={() => {
+                delete scopeCacheRef.current[scope];
+                setReloadTick((n) => n + 1);
+              }}
             >
               {t("पुनः प्रयास करें", "Retry")}
             </Button>
@@ -682,7 +706,7 @@ export function LessonPlansClient() {
                               <Link
                                 key={ch.id}
                                 href={`/teacher/lesson-plans/${ch.id}`}
-                                className="group flex flex-col justify-between rounded-lg border border-hairline bg-surface p-4 hover:border-indigo-academic/45 hover:bg-indigo-soft transition-colors shadow-paper"
+                                className="group flex flex-col justify-between rounded-lg border border-hairline bg-surface p-4 hover:border-indigo-academic/45 hover:bg-indigo-soft transition-all duration-150 shadow-paper active:scale-[0.98]"
                               >
                                 <div className="space-y-2">
                                   <div className="flex items-center justify-between gap-2">

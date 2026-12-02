@@ -27,7 +27,7 @@ export interface ButtonProps
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "bg-indigo-academic text-white border border-transparent hover:bg-indigo-academic-hover shadow-paper active:scale-[0.99]",
+    "bg-indigo-academic text-white border border-transparent hover:bg-indigo-academic-hover shadow-paper",
   secondary:
     "bg-surface text-ink border border-hairline hover:bg-surface-subtle hover:border-hairline-strong shadow-paper",
   outline:
@@ -75,8 +75,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={isDisabled}
         aria-busy={loading || undefined}
         className={cn(
-          "inline-flex items-center justify-center font-semibold transition-all duration-150 select-none whitespace-nowrap",
-          "disabled:opacity-55 disabled:cursor-not-allowed disabled:pointer-events-none",
+          "inline-flex items-center justify-center font-semibold transition-all duration-150 select-none whitespace-nowrap active:scale-[0.98]",
+          "disabled:opacity-55 disabled:cursor-not-allowed disabled:pointer-events-none disabled:active:scale-100",
           variantClasses[variant],
           sizeClasses[size],
           fullWidth && "w-full",

@@ -32,13 +32,18 @@ export default async function StudentSubjectJourneyPage({
   const { subjectId } = await params;
   const supabase = getSupabaseAdmin();
 
-  const [subjectRes, accessibleIds, progressRes] = await Promise.all([
+  const [subjectRes, accessibleIds, progressRes, qMasteryRes] = await Promise.all([
     supabase.from("subjects").select("*").eq("id", subjectId).maybeSingle(),
     getStudentAccessibleSubjectIds(session.principalId, session.student.academicYear),
     supabase
       .from("student_chapter_progress")
       .select("*")
       .eq("student_id", session.principalId),
+    supabase
+      .from("student_question_mastery")
+      .select("question_id, correct_count")
+      .eq("student_id", session.principalId)
+      .gt("correct_count", 0),
   ]);
 
   const subject = subjectRes.data
@@ -83,7 +88,7 @@ export default async function StudentSubjectJourneyPage({
   const mcqMasteredByChapter = new Map<string, number>();
 
   if (chapterIds.length > 0) {
-    const [notesRes, qRes, qMasteryRes] = await Promise.all([
+    const [notesRes, qRes] = await Promise.all([
       supabase
         .from("chapter_notes")
         .select("chapter_id")
@@ -95,11 +100,6 @@ export default async function StudentSubjectJourneyPage({
         .in("chapter_id", chapterIds)
         .eq("bank_pool", "PRACTICE")
         .eq("is_published", true),
-      supabase
-        .from("student_question_mastery")
-        .select("question_id, correct_count")
-        .eq("student_id", session.principalId)
-        .gt("correct_count", 0),
     ]);
     const masteredSet = new Set((qMasteryRes.data ?? []).map((m) => m.question_id));
     publishedNoteSet = new Set((notesRes.data ?? []).map((n) => n.chapter_id));

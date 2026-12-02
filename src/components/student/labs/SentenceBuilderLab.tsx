@@ -12,6 +12,7 @@ import type { QuestionRow, SentenceBuilderAsset } from "@/types/database";
 import { BiText, useLanguage } from "@/components/providers/LanguageProvider";
 import { Badge, Button, Card, ReadAloudButton } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
+import { hasDevanagariScript, hasUrduScript } from "@/lib/i18n/script";
 
 interface WordTile {
   id: string;
@@ -23,8 +24,8 @@ function normalizeSentenceForCheck(raw: string): string {
   return raw
     .trim()
     .replace(/\s+/g, " ")
-    .replace(/\s+([.,!?;:।])/g, "$1")
-    .replace(/[.!?।]+$/g, "")
+    .replace(/\s+([.,!?;:।۔؟،])/g, "$1")
+    .replace(/[.!?।۔؟]+$/g, "")
     .toLowerCase();
 }
 
@@ -58,7 +59,7 @@ function deriveOrderedExpectedWords(
   correctSentence: string,
   tokens: string[]
 ): string[] {
-  const remaining = correctSentence.trim().replace(/[.!?।]+$/g, "").trim();
+  const remaining = correctSentence.trim().replace(/[.!?।۔؟]+$/g, "").trim();
   if (!remaining) return [...tokens];
 
   // Greedily match available tokens left-to-right against correct_sentence so both
@@ -76,13 +77,13 @@ function deriveOrderedExpectedWords(
     let bestIdx = -1;
     let bestLen = 0;
     for (let i = 0; i < pool.length; i++) {
-      const candidate = pool[i].trim().replace(/[.!?।]+$/g, "");
+      const candidate = pool[i].trim().replace(/[.!?।۔؟]+$/g, "");
       if (!candidate) continue;
       const candLower = candidate.toLowerCase();
       if (cursorLower.startsWith(candLower)) {
         const nextChar = cursor[candLower.length];
         const atBoundary =
-          nextChar === undefined || /[\s.,!?;:।]/.test(nextChar);
+          nextChar === undefined || /[\s.,!?;:।۔؟،]/.test(nextChar);
         if (atBoundary && candLower.length > bestLen) {
           bestIdx = i;
           bestLen = candLower.length;
@@ -96,7 +97,7 @@ function deriveOrderedExpectedWords(
 
     matched.push(pool[bestIdx]);
     pool.splice(bestIdx, 1);
-    cursor = cursor.slice(bestLen).replace(/^[\s.,!?;:।]+/, "");
+    cursor = cursor.slice(bestLen).replace(/^[\s.,!?;:।۔؟،]+/, "");
   }
 
   if (matched.length === tokens.length && cursor.length === 0) {
@@ -126,9 +127,17 @@ export function SentenceBuilderLab({
   onComplete,
 }: SentenceBuilderLabProps) {
   const { lang, t } = useLanguage();
-  const isDevanagariTarget = useMemo(
-    () => /[\u0900-\u097F]/.test(asset.correct_sentence),
+  const isUrduTarget = useMemo(
+    () => hasUrduScript(asset.correct_sentence),
     [asset.correct_sentence]
+  );
+  const isDevanagariTarget = useMemo(
+    () => !isUrduTarget && hasDevanagariScript(asset.correct_sentence),
+    [asset.correct_sentence, isUrduTarget]
+  );
+  const promptHasUrdu = useMemo(
+    () => hasUrduScript(asset.prompt_hi) || hasUrduScript(asset.prompt_en),
+    [asset.prompt_hi, asset.prompt_en]
   );
 
   // Assign unique index-based IDs so duplicate words (e.g. two "a" or "the" tiles) work cleanly!
@@ -227,6 +236,9 @@ export function SentenceBuilderLab({
           submittedSentence: assembledSentence,
           isCorrect: true,
         });
+      } catch {
+        // Roll back gracefully if network/exam-lock rejected submission
+        setSolved(false);
       } finally {
         setSubmitting(false);
       }
@@ -268,12 +280,16 @@ export function SentenceBuilderLab({
       hi:
         prefixCorrect > 0
           ? `अच्छी कोशिश! पहले ${prefixCorrect} शब्द बिल्कुल सही जगह पर हैं। उसके बाद के शब्दों का क्रम बदलकर देखें।`
+          : isUrduTarget
+          ? "शब्दों का क्रम थोड़ा बदला हुआ है। उर्दू वाक्य में दाएँ से बाएँ पहले फ़ाइल (कर्ता), फिर मफ़ऊल (कर्म), और अंत में फ़ेल (क्रिया) का सही क्रम जाँचें।"
           : isDevanagariTarget
           ? "शब्दों का क्रम थोड़ा बदला हुआ है। संस्कृत वाक्य में पहले कर्ता (प्रथमा), फिर कर्म/अन्य कारक, और अंत में क्रिया (लकार) का सही क्रम जाँचें।"
           : "शब्दों का क्रम थोड़ा बदला हुआ है। अंग्रेज़ी में पहले कर्ता (Subject), फिर क्रिया (Verb), फिर कर्म (Object) रखें।",
       en:
         prefixCorrect > 0
           ? `Good try! The first ${prefixCorrect} word(s) are in the exact right spot. Reorder the next word(s).`
+          : isUrduTarget
+          ? "Word order needs a quick tweak. Remember Urdu reads right-to-left (Subject + Object + Verb / فاعل + مفعول + فعل)."
           : isDevanagariTarget
           ? "Word order needs a quick tweak. Check the Sanskrit subject (Karta), case/object (Karaka), and verb (Kriya) order."
           : "Word order needs a quick tweak. Remember English follows Subject + Verb + Object.",
@@ -333,15 +349,25 @@ export function SentenceBuilderLab({
       {/* Bilingual Prompt Box */}
       <div className="rounded-paper border border-amber-warm/30 bg-surface-warm px-4 py-3.5 space-y-1">
         <div className="text-xs font-bold uppercase tracking-wider text-amber-ink">
-          {isDevanagariTarget
+          {isUrduTarget
+            ? t("सही उर्दू वाक्य / शेर बनाएँ", "Build this Urdu sentence / verse line")
+            : isDevanagariTarget
             ? t("सही संस्कृत वाक्य / श्लोकांश बनाएँ", "Build this Sanskrit sentence / verse line")
             : t("इस वाक्य को अंग्रेज़ी में बनाएँ", "Build this sentence in English")}
         </div>
-        <div className="text-base sm:text-lg font-bold text-ink leading-snug">
+        <div
+          dir="auto"
+          className={cn(
+            "text-base sm:text-lg font-bold text-ink leading-snug",
+            promptHasUrdu && "urdu-text"
+          )}
+        >
           {asset.prompt_hi}
         </div>
         {asset.prompt_en && (
-          <p className="text-xs sm:text-sm text-ink-secondary">{asset.prompt_en}</p>
+          <p dir="auto" className="text-xs sm:text-sm text-ink-secondary">
+            {asset.prompt_en}
+          </p>
         )}
       </div>
 
@@ -354,6 +380,7 @@ export function SentenceBuilderLab({
           )}
         </div>
         <div
+          dir={isUrduTarget ? "rtl" : "auto"}
           className={cn(
             "min-h-[64px] rounded-paper border-2 border-dashed p-3 flex flex-wrap items-center gap-2 transition-colors",
             solved
@@ -364,12 +391,20 @@ export function SentenceBuilderLab({
           )}
         >
           {solved ? (
-            <span className="text-base sm:text-lg font-bold text-emerald-ink px-1">
+            <span
+              dir={isUrduTarget ? "rtl" : "auto"}
+              className={cn(
+                "text-base sm:text-lg font-bold text-emerald-ink px-1",
+                isUrduTarget && "urdu-text text-lg sm:text-xl"
+              )}
+            >
               {asset.correct_sentence}
             </span>
           ) : selectedIds.length === 0 ? (
             <span className="text-sm text-ink-muted italic px-1">
-              {isDevanagariTarget
+              {isUrduTarget
+                ? t("आपका उर्दू वाक्य यहाँ बनेगा...", "Your Urdu sentence will appear here...")
+                : isDevanagariTarget
                 ? t("आपका संस्कृत वाक्य यहाँ बनेगा...", "Your Sanskrit sentence will appear here...")
                 : t("आपका अंग्रेज़ी वाक्य यहाँ बनेगा...", "Your English sentence will appear here...")}
             </span>
@@ -382,7 +417,10 @@ export function SentenceBuilderLab({
                   key={tileId}
                   type="button"
                   onClick={() => handleRemoveTrayTile(tileId)}
-                  className="min-h-[42px] rounded-lg border border-indigo-academic bg-indigo-academic text-white px-3.5 py-2 text-sm font-bold shadow-paper hover:bg-indigo-academic-hover transition-all active:scale-95"
+                  className={cn(
+                    "min-h-[42px] rounded-lg border border-indigo-academic bg-indigo-academic text-white px-3.5 py-2 text-sm font-bold shadow-paper hover:bg-indigo-academic-hover transition-all duration-150 active:scale-[0.98]",
+                    isUrduTarget && "urdu-text text-base py-1"
+                  )}
                 >
                   {tile.word}
                 </button>
@@ -394,7 +432,7 @@ export function SentenceBuilderLab({
 
       {/* Word Tile Bank */}
       {!solved && (
-        <div className="flex flex-wrap gap-2 pt-1">
+        <div dir={isUrduTarget ? "rtl" : "auto"} className="flex flex-wrap gap-2 pt-1">
           {allTiles.map((tile) => {
             const isUsed = selectedSet.has(tile.id);
             return (
@@ -404,10 +442,11 @@ export function SentenceBuilderLab({
                 disabled={isUsed}
                 onClick={() => handleTapBankTile(tile.id)}
                 className={cn(
-                  "min-h-[44px] rounded-lg border px-3.5 py-2 text-sm font-semibold transition-all",
+                  "min-h-[44px] rounded-lg border px-3.5 py-2 text-sm font-semibold transition-all duration-150",
+                  isUrduTarget && "urdu-text text-base py-1",
                   isUsed
                     ? "border-hairline bg-surface-subtle text-ink-muted opacity-35 cursor-not-allowed"
-                    : "border-hairline-strong border-b-2 bg-surface text-ink hover:border-indigo-academic hover:bg-indigo-soft active:translate-y-0.5 shadow-paper"
+                    : "border-hairline-strong border-b-2 bg-surface text-ink hover:border-indigo-academic hover:bg-indigo-soft active:scale-[0.98] active:translate-y-0.5 shadow-paper"
                 )}
               >
                 {tile.word}
@@ -454,18 +493,22 @@ export function SentenceBuilderLab({
             <div className="flex items-center gap-2 font-bold text-sm text-emerald-ink">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               <span>
-                {isDevanagariTarget
+                {isUrduTarget
+                  ? t("शाबाश! बिल्कुल सही उर्दू वाक्य बना!", "Well done! Perfect Urdu sentence!")
+                  : isDevanagariTarget
                   ? t("शाबाश! बिल्कुल सही संस्कृत वाक्य बना!", "Well done! Perfect Sanskrit sentence!")
                   : t("शाबाश! बिल्कुल सही अंग्रेज़ी वाक्य बना!", "Well done! Perfect English sentence!")}
               </span>
             </div>
             <ReadAloudButton
               text={asset.correct_sentence}
-              locale={isDevanagariTarget ? "hi-IN" : "en-IN"}
+              locale={isUrduTarget ? "ur-PK" : isDevanagariTarget ? "hi-IN" : "en-IN"}
               rate={0.88}
               size="sm"
               label={
-                isDevanagariTarget
+                isUrduTarget
+                  ? t("उर्दू उच्चारण सुनें", "Listen (ur-PK)")
+                  : isDevanagariTarget
                   ? t("संस्कृत उच्चारण सुनें", "Listen (hi-IN)")
                   : t("उच्चारण सुनें", "Listen (en-IN)")
               }

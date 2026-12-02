@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -66,6 +66,8 @@ interface LessonPlanDetailResponse {
 
 export function LessonPlanDetailClient({ chapterId }: { chapterId: string }) {
   const { lang, t } = useLanguage();
+  const tRef = useRef(t);
+  tRef.current = t;
   const [data, setData] = useState<LessonPlanDetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -131,7 +133,7 @@ export function LessonPlanDetailClient({ chapterId }: { chapterId: string }) {
           setError(
             err instanceof Error
               ? err.message
-              : t("पाठ योजना लोड नहीं हो सकी।", "Could not load lesson plan.")
+              : tRef.current("पाठ योजना लोड नहीं हो सकी।", "Could not load lesson plan.")
           );
         }
       } finally {
@@ -141,7 +143,7 @@ export function LessonPlanDetailClient({ chapterId }: { chapterId: string }) {
     return () => {
       active = false;
     };
-  }, [chapterId, reloadTick, t]);
+  }, [chapterId, reloadTick]);
 
   if (loading) {
     return (
@@ -275,7 +277,7 @@ export function LessonPlanDetailClient({ chapterId }: { chapterId: string }) {
             type="button"
             onClick={() => setActiveTab("lesson-plan")}
             className={cn(
-              "inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors",
+              "inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-150 active:scale-[0.98]",
               activeTab === "lesson-plan"
                 ? "bg-indigo-academic text-white"
                 : "text-ink-secondary hover:bg-surface-subtle hover:text-ink"
@@ -289,7 +291,7 @@ export function LessonPlanDetailClient({ chapterId }: { chapterId: string }) {
             type="button"
             onClick={() => setActiveTab("chapter-reference")}
             className={cn(
-              "inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors",
+              "inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-150 active:scale-[0.98]",
               activeTab === "chapter-reference"
                 ? "bg-indigo-academic text-white"
                 : "text-ink-secondary hover:bg-surface-subtle hover:text-ink"

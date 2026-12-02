@@ -101,7 +101,21 @@ export async function POST(request: Request) {
     examQuery = examQuery.eq("id", parsed.data.examId);
   }
 
-  const { data: exam } = await examQuery.maybeSingle();
+  // Parallelize exam lookup with student's accessible subjects (and existing attempt when examId is known)
+  const [examRes, accessibleSubjectIds, preloadedAttemptRes] = await Promise.all([
+    examQuery.maybeSingle(),
+    getStudentAccessibleSubjectIds(session.principalId, session.student.academicYear),
+    parsed.data.examId
+      ? supabase
+          .from("exam_attempts")
+          .select("*")
+          .eq("exam_id", parsed.data.examId)
+          .eq("student_id", session.principalId)
+          .maybeSingle()
+      : Promise.resolve({ data: null }),
+  ]);
+
+  const exam = examRes.data;
 
   if (!exam || exam.status === "DRAFT") {
     return jsonNoStore(
@@ -117,10 +131,22 @@ export async function POST(request: Request) {
     );
   }
 
-  // Verify Class, Stream, and Accessible Subject eligibility (including Universal Labs & Aliases)
-  const [accessibleSubjectIds, examCanonicalSubjectId] = await Promise.all([
-    getStudentAccessibleSubjectIds(session.principalId, session.student.academicYear),
+  // Resolve canonical subject ID + fetch subject metadata & existing attempt (if joined via roomPin) in ONE parallel batch
+  const [examCanonicalSubjectId, subjectRes, pinAttemptRes] = await Promise.all([
     resolveCanonicalSubjectId(exam.subject_id),
+    supabase
+      .from("subjects")
+      .select("id, class_num, name_hi, name_en, accent_color")
+      .eq("id", exam.subject_id)
+      .maybeSingle(),
+    parsed.data.examId
+      ? Promise.resolve(preloadedAttemptRes)
+      : supabase
+          .from("exam_attempts")
+          .select("*")
+          .eq("exam_id", exam.id)
+          .eq("student_id", session.principalId)
+          .maybeSingle(),
   ]);
 
   const streamMatches =
@@ -146,20 +172,8 @@ export async function POST(request: Request) {
     );
   }
 
-  // Fetch existing attempt first (allows viewing submitted result even if exam ended)
-  const [{ data: existingAttempt }, { data: subject }] = await Promise.all([
-    supabase
-      .from("exam_attempts")
-      .select("*")
-      .eq("exam_id", exam.id)
-      .eq("student_id", session.principalId)
-      .maybeSingle(),
-    supabase
-      .from("subjects")
-      .select("id, class_num, name_hi, name_en, accent_color")
-      .eq("id", exam.subject_id)
-      .maybeSingle(),
-  ]);
+  const existingAttempt = pinAttemptRes.data;
+  const subject = subjectRes.data;
 
   const snapshot = Array.isArray(exam.questions_snapshot) ? exam.questions_snapshot : [];
   if (snapshot.length === 0) {

@@ -37,3 +37,7 @@ export {
   renderSafeMathMarkdown,
   type MathMarkdownProps,
 } from "./MathMarkdown";
+export {
+  NavigationProgressBar,
+  startNavigationProgress,
+} from "./NavigationProgressBar";

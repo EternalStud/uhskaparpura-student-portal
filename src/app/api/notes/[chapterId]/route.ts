@@ -29,8 +29,40 @@ export async function GET(
   const studentInfo = session.student!;
   const { chapterId } = await context.params;
 
+  const supabase = getSupabaseAdmin();
+
+  // Batch 1: Run lock check, chapter, access check, note, progress, and practice counts ALL in parallel!
+  const [lock, chapterRes, accessibleIds, noteRes, progressRes, practiceCountRes] =
+    await Promise.all([
+      checkActiveLivePinExamLock(session.principalId),
+      supabase
+        .from("chapters")
+        .select("*")
+        .eq("id", chapterId)
+        .eq("is_published", true)
+        .maybeSingle(),
+      getStudentAccessibleSubjectIds(session.principalId, studentInfo.academicYear),
+      supabase
+        .from("chapter_notes")
+        .select("*")
+        .eq("chapter_id", chapterId)
+        .eq("status", "PUBLISHED")
+        .maybeSingle(),
+      supabase
+        .from("student_chapter_progress")
+        .select("*")
+        .eq("student_id", session.principalId)
+        .eq("chapter_id", chapterId)
+        .maybeSingle(),
+      supabase
+        .from("questions")
+        .select("question_type")
+        .eq("chapter_id", chapterId)
+        .eq("bank_pool", "PRACTICE")
+        .eq("is_published", true),
+    ]);
+
   // Anti-cheat lock during active LIVE_PIN classroom exam
-  const lock = await checkActiveLivePinExamLock(session.principalId);
   if (lock.locked) {
     return jsonNoStore(
       {
@@ -43,17 +75,6 @@ export async function GET(
       { status: 423 }
     );
   }
-
-  const supabase = getSupabaseAdmin();
-  const [chapterRes, accessibleIds] = await Promise.all([
-    supabase
-      .from("chapters")
-      .select("*")
-      .eq("id", chapterId)
-      .eq("is_published", true)
-      .maybeSingle(),
-    getStudentAccessibleSubjectIds(session.principalId, studentInfo.academicYear),
-  ]);
 
   if (chapterRes.error || !chapterRes.data) {
     return jsonNoStore(
@@ -73,34 +94,16 @@ export async function GET(
     );
   }
 
-  const [subjectRes, noteRes, progressRes, practiceCountRes, siblingChaptersRes] =
-    await Promise.all([
-      supabase.from("subjects").select("*").eq("id", chapter.subject_id).single(),
-      supabase
-        .from("chapter_notes")
-        .select("*")
-        .eq("chapter_id", chapter.id)
-        .eq("status", "PUBLISHED")
-        .maybeSingle(),
-      supabase
-        .from("student_chapter_progress")
-        .select("*")
-        .eq("student_id", session.principalId)
-        .eq("chapter_id", chapter.id)
-        .maybeSingle(),
-      supabase
-        .from("questions")
-        .select("question_type")
-        .eq("chapter_id", chapter.id)
-        .eq("bank_pool", "PRACTICE")
-        .eq("is_published", true),
-      supabase
-        .from("chapters")
-        .select("id, chapter_no, title_hi, title_en")
-        .eq("subject_id", chapter.subject_id)
-        .eq("is_published", true)
-        .order("chapter_no", { ascending: true }),
-    ]);
+  // Batch 2: Fetch subject & sibling chapters (depend on chapter.subject_id)
+  const [subjectRes, siblingChaptersRes] = await Promise.all([
+    supabase.from("subjects").select("*").eq("id", chapter.subject_id).single(),
+    supabase
+      .from("chapters")
+      .select("id, chapter_no, title_hi, title_en")
+      .eq("subject_id", chapter.subject_id)
+      .eq("is_published", true)
+      .order("chapter_no", { ascending: true }),
+  ]);
 
   const practiceTypes = practiceCountRes.data ?? [];
   const practiceCounts = {
@@ -180,19 +183,6 @@ export async function POST(
   const studentInfo = session.student!;
   const { chapterId } = await context.params;
 
-  const lock = await checkActiveLivePinExamLock(session.principalId);
-  if (lock.locked) {
-    return jsonNoStore(
-      {
-        locked: true,
-        examId: lock.examId,
-        error: "लाइव परीक्षा चल रही है।",
-        errorEn: "Live exam is in progress.",
-      },
-      { status: 423 }
-    );
-  }
-
   let body: unknown = {};
   try {
     body = await request.json();
@@ -206,29 +196,48 @@ export async function POST(
   }
 
   const supabase = getSupabaseAdmin();
-  const [chapterRes, accessibleIds, existingProgRes, subjCountRes] = await Promise.all([
-    supabase
-      .from("chapters")
-      .select("id, subject_id")
-      .eq("id", chapterId)
-      .eq("is_published", true)
-      .maybeSingle(),
-    getStudentAccessibleSubjectIds(session.principalId, studentInfo.academicYear),
-    supabase
-      .from("student_chapter_progress")
-      .select("*")
-      .eq("student_id", session.principalId)
-      .eq("chapter_id", chapterId)
-      .maybeSingle(),
-    supabase
-      .from("questions")
-      .select("id")
-      .eq("chapter_id", chapterId)
-      .eq("bank_pool", "PRACTICE")
-      .eq("is_published", true)
-      .in("question_type", ["SHORT_2M", "LONG_5M"])
-      .limit(1),
-  ]);
+  const [lock, chapterRes, accessibleIds, existingProgRes, subjCountRes, studentProfileRes] =
+    await Promise.all([
+      checkActiveLivePinExamLock(session.principalId),
+      supabase
+        .from("chapters")
+        .select("id, subject_id")
+        .eq("id", chapterId)
+        .eq("is_published", true)
+        .maybeSingle(),
+      getStudentAccessibleSubjectIds(session.principalId, studentInfo.academicYear),
+      supabase
+        .from("student_chapter_progress")
+        .select("*")
+        .eq("student_id", session.principalId)
+        .eq("chapter_id", chapterId)
+        .maybeSingle(),
+      supabase
+        .from("questions")
+        .select("id")
+        .eq("chapter_id", chapterId)
+        .eq("bank_pool", "PRACTICE")
+        .eq("is_published", true)
+        .in("question_type", ["SHORT_2M", "LONG_5M"])
+        .limit(1),
+      supabase
+        .from("students")
+        .select("mastery_points, weekly_points, streak_days, last_active_ist, week_start_ist, badges")
+        .eq("id", session.principalId)
+        .maybeSingle(),
+    ]);
+
+  if (lock.locked) {
+    return jsonNoStore(
+      {
+        locked: true,
+        examId: lock.examId,
+        error: "लाइव परीक्षा चल रही है।",
+        errorEn: "Live exam is in progress.",
+      },
+      { status: 423 }
+    );
+  }
 
   if (!chapterRes.data) {
     return jsonNoStore({ error: "अध्याय नहीं मिला।", errorEn: "Chapter not found." }, { status: 404 });
@@ -260,29 +269,32 @@ export async function POST(
 
   const finalMasteryPct = Math.max(existing?.mastery_pct ?? 0, fourStage.totalPct);
 
-  await upsertChapterProgressCompat(supabase, {
-    student_id: session.principalId,
-    chapter_id: chapterId,
-    notes_completed: nextCompleted,
-    notes_progress_pct: nextNotesPct,
-    play_completed: Boolean(existing?.play_completed),
-    subjective_completed: Boolean(existing?.subjective_completed),
-    flashcards_mastered: existing?.flashcards_mastered ?? 0,
-    practice_attempted: practiceAttempted,
-    practice_correct: practiceCorrect,
-    mastery_pct: finalMasteryPct,
-    last_studied_at: new Date().toISOString(),
-  });
-
   // Award one-time +20 mastery points when notes are completed for the very first time
-  let reward: Awaited<ReturnType<typeof awardStudentStudyProgress>> | null = null;
   const pointsAwarded = !wasCompleted && nextCompleted ? 20 : 0;
-  if (pointsAwarded > 0) {
-    reward = await awardStudentStudyProgress({
-      studentId: session.principalId,
-      pointsDelta: pointsAwarded,
-    });
-  }
+
+  // Persist chapter progress AND points/streak update in ONE parallel roundtrip!
+  const [, reward] = await Promise.all([
+    upsertChapterProgressCompat(supabase, {
+      student_id: session.principalId,
+      chapter_id: chapterId,
+      notes_completed: nextCompleted,
+      notes_progress_pct: nextNotesPct,
+      play_completed: Boolean(existing?.play_completed),
+      subjective_completed: Boolean(existing?.subjective_completed),
+      flashcards_mastered: existing?.flashcards_mastered ?? 0,
+      practice_attempted: practiceAttempted,
+      practice_correct: practiceCorrect,
+      mastery_pct: finalMasteryPct,
+      last_studied_at: new Date().toISOString(),
+    }),
+    pointsAwarded > 0
+      ? awardStudentStudyProgress({
+          studentId: session.principalId,
+          pointsDelta: pointsAwarded,
+          preloadedStudent: studentProfileRes.data,
+        })
+      : Promise.resolve(null),
+  ]);
 
   return jsonNoStore({
     ok: true,

@@ -25,39 +25,36 @@ export async function GET(
   const tierParam = (url.searchParams.get("tier") ?? "").toUpperCase();
   const pyqOnly = url.searchParams.get("pyqOnly") === "true";
 
-  // Anti-cheat lock during active LIVE_PIN classroom exam
-  const lock = await checkActiveLivePinExamLock(session.principalId);
-  if (lock.locked) {
-    return jsonNoStore(
-      {
-        locked: true,
-        examId: lock.examId,
-        examTitle: lock.examTitle,
-        error: "लाइव परीक्षा चल रही है — परीक्षा पूरी होने तक अभ्यास अस्थायी रूप से लॉक है।",
-        errorEn: "A live classroom exam is active — Practice is temporarily locked until you submit.",
-      },
-      { status: 423 }
-    );
-  }
-
   const supabase = getSupabaseAdmin();
-  const accessibleIds = await getStudentAccessibleSubjectIds(
-    session.principalId,
-    studentInfo.academicYear
-  );
   const todayIst = getTodayIst();
 
   // Special cross-chapter Revision Queue feed (when chapterId === 'revision-all')
   if (mode === "revision" && chapterId === "revision-all") {
-    const { data: revRows } = await supabase
-      .from("student_revision_queue")
-      .select("question_id, chapter_id, wrong_count, next_review_ist, resolved")
-      .eq("student_id", session.principalId)
-      .eq("resolved", false)
-      .order("next_review_ist", { ascending: true })
-      .limit(50);
+    const [lock, revRowsRes] = await Promise.all([
+      checkActiveLivePinExamLock(session.principalId),
+      supabase
+        .from("student_revision_queue")
+        .select("question_id, chapter_id, wrong_count, next_review_ist, resolved")
+        .eq("student_id", session.principalId)
+        .eq("resolved", false)
+        .order("next_review_ist", { ascending: true })
+        .limit(50),
+    ]);
 
-    const revList = revRows ?? [];
+    if (lock.locked) {
+      return jsonNoStore(
+        {
+          locked: true,
+          examId: lock.examId,
+          examTitle: lock.examTitle,
+          error: "लाइव परीक्षा चल रही है — परीक्षा पूरी होने तक अभ्यास अस्थायी रूप से लॉक है।",
+          errorEn: "A live classroom exam is active — Practice is temporarily locked until you submit.",
+        },
+        { status: 423 }
+      );
+    }
+
+    const revList = revRowsRes.data ?? [];
     const qIds = revList.map((r) => r.question_id);
     let questions: QuestionRow[] = [];
 
@@ -82,15 +79,75 @@ export async function GET(
     });
   }
 
-  // Standard chapter-scoped Practice Hub
-  const { data: chapter, error: chErr } = await supabase
-    .from("chapters")
+  // STRICTLY bank_pool = 'PRACTICE' — NEVER exposes EXAM_ONLY questions!
+  let query = supabase
+    .from("questions")
     .select("*")
-    .eq("id", chapterId)
+    .eq("chapter_id", chapterId)
+    .eq("bank_pool", "PRACTICE")
     .eq("is_published", true)
-    .maybeSingle();
+    .order("created_at", { ascending: true });
 
-  if (chErr || !chapter) {
+  if (tierParam && VALID_TIERS.has(tierParam as DifficultyTier)) {
+    query = query.eq("difficulty_tier", tierParam as DifficultyTier);
+  }
+  if (pyqOnly) {
+    query = query.not("exam_year_tag", "is", null);
+  }
+
+  // Batch 1: Run lock check, access check, chapter, questions, mastery, revision, and progress ALL in parallel!
+  const [
+    lock,
+    accessibleIds,
+    chapterRes,
+    questionsRes,
+    masteryRes,
+    revisionRes,
+    progressRes,
+  ] = await Promise.all([
+    checkActiveLivePinExamLock(session.principalId),
+    getStudentAccessibleSubjectIds(session.principalId, studentInfo.academicYear),
+    supabase
+      .from("chapters")
+      .select("*")
+      .eq("id", chapterId)
+      .eq("is_published", true)
+      .maybeSingle(),
+    query,
+    supabase
+      .from("student_question_mastery")
+      .select("question_id, attempts_count, correct_count, streak_correct, is_bookmarked")
+      .eq("student_id", session.principalId),
+    supabase
+      .from("student_revision_queue")
+      .select("question_id, wrong_count, next_review_ist, resolved")
+      .eq("student_id", session.principalId)
+      .eq("chapter_id", chapterId)
+      .eq("resolved", false),
+    supabase
+      .from("student_chapter_progress")
+      .select("*")
+      .eq("student_id", session.principalId)
+      .eq("chapter_id", chapterId)
+      .maybeSingle(),
+  ]);
+
+  // Anti-cheat lock during active LIVE_PIN classroom exam
+  if (lock.locked) {
+    return jsonNoStore(
+      {
+        locked: true,
+        examId: lock.examId,
+        examTitle: lock.examTitle,
+        error: "लाइव परीक्षा चल रही है — परीक्षा पूरी होने तक अभ्यास अस्थायी रूप से लॉक है।",
+        errorEn: "A live classroom exam is active — Practice is temporarily locked until you submit.",
+      },
+      { status: 423 }
+    );
+  }
+
+  const chapter = chapterRes.data;
+  if (chapterRes.error || !chapter) {
     return jsonNoStore(
       { error: "यह अध्याय उपलब्ध नहीं है।", errorEn: "Chapter not found." },
       { status: 404 }
@@ -107,54 +164,36 @@ export async function GET(
     );
   }
 
-  // STRICTLY bank_pool = 'PRACTICE' — NEVER exposes EXAM_ONLY questions!
-  let query = supabase
-    .from("questions")
-    .select("*")
-    .eq("chapter_id", chapter.id)
-    .eq("bank_pool", "PRACTICE")
-    .eq("is_published", true)
-    .order("created_at", { ascending: true });
-
-  if (tierParam && VALID_TIERS.has(tierParam as DifficultyTier)) {
-    query = query.eq("difficulty_tier", tierParam as DifficultyTier);
-  }
-  if (pyqOnly) {
-    query = query.not("exam_year_tag", "is", null);
-  }
-
-  const [subjectRes, questionsRes, masteryRes, revisionRes, progressRes, nextChapterRes] =
-    await Promise.all([
-      supabase.from("subjects").select("*").eq("id", chapter.subject_id).single(),
-      query,
-      supabase
-        .from("student_question_mastery")
-        .select("question_id, attempts_count, correct_count, streak_correct, is_bookmarked")
-        .eq("student_id", session.principalId),
-      supabase
-        .from("student_revision_queue")
-        .select("question_id, wrong_count, next_review_ist, resolved")
-        .eq("student_id", session.principalId)
-        .eq("chapter_id", chapter.id)
-        .eq("resolved", false),
-      supabase
-        .from("student_chapter_progress")
-        .select("*")
-        .eq("student_id", session.principalId)
-        .eq("chapter_id", chapter.id)
-        .maybeSingle(),
-      supabase
-        .from("chapters")
-        .select("id, chapter_no, title_hi, title_en")
-        .eq("subject_id", chapter.subject_id)
-        .eq("is_published", true)
-        .gt("chapter_no", chapter.chapter_no)
-        .order("chapter_no", { ascending: true })
-        .limit(1)
-        .maybeSingle(),
-    ]);
-
+  // Batch 2: Fetch subject + next chapter (and OMR subject padding if needed) in parallel
   const rawQuestions = (questionsRes.data ?? []) as QuestionRow[];
+  const needsOmrPadding =
+    mode === "omr" && rawQuestions.filter((q) => q.question_type === "MCQ").length < 6;
+
+  const [subjectRes, nextChapterRes, subjectMcqsRes] = await Promise.all([
+    supabase.from("subjects").select("*").eq("id", chapter.subject_id).single(),
+    mode === "all"
+      ? supabase
+          .from("chapters")
+          .select("id, chapter_no, title_hi, title_en")
+          .eq("subject_id", chapter.subject_id)
+          .eq("is_published", true)
+          .gt("chapter_no", chapter.chapter_no)
+          .order("chapter_no", { ascending: true })
+          .limit(1)
+          .maybeSingle()
+      : Promise.resolve({ data: null }),
+    needsOmrPadding
+      ? supabase
+          .from("questions")
+          .select("*")
+          .eq("subject_id", chapter.subject_id)
+          .eq("bank_pool", "PRACTICE")
+          .eq("question_type", "MCQ")
+          .eq("is_published", true)
+          .limit(20)
+      : Promise.resolve({ data: null }),
+  ]);
+
   const masteryMap = new Map((masteryRes.data ?? []).map((m) => [m.question_id, m]));
   const revisionMap = new Map((revisionRes.data ?? []).map((r) => [r.question_id, r]));
 
@@ -169,17 +208,9 @@ export async function GET(
   // and pads with same-subject practice MCQs if chapter has < 6 MCQs for an authentic 50% choice sheet)
   if (mode === "omr") {
     const omrPool = enriched.filter((q) => q.question_type === "MCQ");
-    if (omrPool.length < 6) {
-      const { data: subjectMcqs } = await supabase
-        .from("questions")
-        .select("*")
-        .eq("subject_id", chapter.subject_id)
-        .eq("bank_pool", "PRACTICE")
-        .eq("question_type", "MCQ")
-        .eq("is_published", true)
-        .limit(20);
+    if (needsOmrPadding && subjectMcqsRes.data) {
       const seen = new Set(omrPool.map((q) => q.id));
-      for (const extra of (subjectMcqs ?? []) as QuestionRow[]) {
+      for (const extra of subjectMcqsRes.data as QuestionRow[]) {
         if (!seen.has(extra.id)) {
           seen.add(extra.id);
           omrPool.push({

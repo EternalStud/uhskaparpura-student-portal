@@ -142,43 +142,83 @@ export function VisualNotesReader({ chapterId }: { chapterId: string }) {
     };
   }, [pdfTitle]);
 
-  const handleMarkCompleted = async () => {
+  const handleMarkCompleted = () => {
+    if (markingDone || notesCompleted) return;
+    const prevCompleted = notesCompleted;
+    const prevFourStage = data?.fourStage;
+
+    // 0ms INSTANT optimistic completion + stage 1 progress bump
     setMarkingDone(true);
-    try {
-      const res = await fetch(`/api/notes/${encodeURIComponent(chapterId)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ notesCompleted: true, notesProgressPct: 100 }),
-      });
-      const json = (await res.json()) as {
-        ok?: boolean;
-        pointsAwarded?: number;
-        fourStage?: FourStageProgressResult;
-        error?: string;
-      };
-      if (!res.ok || !json.ok) {
-        toast.error(
-          t("सहेजा नहीं जा सका", "Could not save progress"),
-          json.error
-        );
-        return;
-      }
-      setNotesCompleted(true);
-      if (json.fourStage) {
-        setData((prev) => (prev ? { ...prev, fourStage: json.fourStage } : prev));
-      }
-      toast.success(
-        t("अध्याय नोट्स पूरे हुए!", "Chapter Notes Completed!"),
-        json.pointsAwarded && json.pointsAwarded > 0
-          ? t(
-              `शाबाश! आपको +${json.pointsAwarded} अध्ययन अंक मिले। अब अभ्यास करें!`,
-              `Well done! You earned +${json.pointsAwarded} mastery points. Ready for practice!`
-            )
-          : t("आपका पुनरावृत्ति रिकॉर्ड सहेजा गया है।", "Your revision record is saved.")
+    setNotesCompleted(true);
+    setData((prev) => {
+      if (!prev?.fourStage) return prev;
+      const nextStages = prev.fourStage.stages.map((s) =>
+        s.key === "understand" ? { ...s, points: 25, stagePct: 100, completed: true } : s
       );
-    } finally {
-      setMarkingDone(false);
-    }
+      const nextTotalPct = Math.min(
+        100,
+        nextStages.reduce((acc, s) => acc + s.points, 0)
+      );
+      const nextCompletedStages = nextStages.filter((s) => s.completed).length;
+      return {
+        ...prev,
+        fourStage: {
+          ...prev.fourStage,
+          stages: nextStages,
+          totalPct: Math.max(prev.fourStage.totalPct, nextTotalPct),
+          completedStages: Math.max(prev.fourStage.completedStages, nextCompletedStages),
+        },
+      };
+    });
+
+    void (async () => {
+      try {
+        const res = await fetch(`/api/notes/${encodeURIComponent(chapterId)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ notesCompleted: true, notesProgressPct: 100 }),
+        });
+        const json = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          pointsAwarded?: number;
+          fourStage?: FourStageProgressResult;
+          error?: string;
+          errorEn?: string;
+        };
+        if (!res.ok || !json.ok) {
+          // Graceful rollback
+          setNotesCompleted(prevCompleted);
+          setData((prev) => (prev ? { ...prev, fourStage: prevFourStage } : prev));
+          toast.error(
+            t("सहेजा नहीं जा सका", "Could not save progress"),
+            t(json.error ?? "कृपया पुनः प्रयास करें।", json.errorEn ?? "Please try again.")
+          );
+          return;
+        }
+        if (json.fourStage) {
+          setData((prev) => (prev ? { ...prev, fourStage: json.fourStage } : prev));
+        }
+        toast.success(
+          t("अध्याय नोट्स पूरे हुए!", "Chapter Notes Completed!"),
+          json.pointsAwarded && json.pointsAwarded > 0
+            ? t(
+                `शाबाश! आपको +${json.pointsAwarded} अध्ययन अंक मिले। अब अभ्यास करें!`,
+                `Well done! You earned +${json.pointsAwarded} mastery points. Ready for practice!`
+              )
+            : t("आपका पुनरावृत्ति रिकॉर्ड सहेजा गया है।", "Your revision record is saved.")
+        );
+      } catch {
+        // Graceful rollback on network error
+        setNotesCompleted(prevCompleted);
+        setData((prev) => (prev ? { ...prev, fourStage: prevFourStage } : prev));
+        toast.error(
+          t("नेटवर्क त्रुटि", "Network error"),
+          t("प्रगति सहेजी नहीं जा सकी। कृपया पुनः टैप करें।", "Could not save progress. Please tap again.")
+        );
+      } finally {
+        setMarkingDone(false);
+      }
+    })();
   };
 
   if (loading) {
@@ -378,7 +418,7 @@ export function VisualNotesReader({ chapterId }: { chapterId: string }) {
                           ?.scrollIntoView({ behavior: "smooth", block: "start" })
                       }
                       className={cn(
-                        "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
+                        "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all duration-150 active:scale-[0.98]",
                         isTranslation
                           ? "border-emerald-mastery/35 bg-emerald-soft text-emerald-ink hover:border-emerald-mastery"
                           : isExercises
@@ -491,7 +531,7 @@ export function VisualNotesReader({ chapterId }: { chapterId: string }) {
                               type="button"
                               onClick={() => setActiveGlossary(isOpen ? null : term)}
                               className={cn(
-                                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all",
+                                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all duration-150 active:scale-[0.98]",
                                 isOpen
                                   ? "bg-indigo-academic text-white border-indigo-academic"
                                   : "bg-indigo-soft text-indigo-ink border-indigo-academic/25 hover:border-indigo-academic"

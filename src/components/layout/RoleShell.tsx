@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -75,8 +75,17 @@ export function RoleShell({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [switchingWorkspace, setSwitchingWorkspace] = useState(false);
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+
+  // Clear optimistic nav highlight as soon as the new route renders
+  useEffect(() => {
+    setPendingHref(null);
+  }, [pathname]);
 
   const isNavActive = (item: RoleNavItem): boolean => {
+    if (pendingHref) {
+      return pendingHref === item.href;
+    }
     if (item.exact) return pathname === item.href;
     return pathname === item.href || pathname.startsWith(`${item.href}/`);
   };
@@ -244,9 +253,12 @@ export function RoleShell({
                 <Link
                   key={item.href}
                   href={item.href}
+                  onClick={() => {
+                    if (pathname !== item.href) setPendingHref(item.href);
+                  }}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex items-center justify-between gap-2.5 rounded-lg px-3.5 py-2.5 text-sm font-semibold transition-colors min-h-[44px]",
+                    "flex items-center justify-between gap-2.5 rounded-lg px-3.5 py-2.5 text-sm font-semibold transition-all duration-150 min-h-[44px] active:scale-[0.98]",
                     active
                       ? "bg-indigo-soft text-indigo-ink border border-indigo-academic/20"
                       : "text-ink-secondary hover:bg-surface-subtle hover:text-ink border border-transparent"
@@ -344,9 +356,12 @@ export function RoleShell({
                   <Link
                     key={item.href}
                     href={item.href}
-                    onClick={() => setMobileMenuOpen(false)}
+                    onClick={() => {
+                      if (pathname !== item.href) setPendingHref(item.href);
+                      setMobileMenuOpen(false);
+                    }}
                     className={cn(
-                      "flex items-center justify-between gap-2.5 rounded-lg px-3.5 py-2.5 text-sm font-semibold min-h-[44px]",
+                      "flex items-center justify-between gap-2.5 rounded-lg px-3.5 py-2.5 text-sm font-semibold min-h-[44px] transition-all active:scale-[0.98]",
                       active
                         ? "bg-indigo-soft text-indigo-ink"
                         : "text-ink-secondary hover:bg-surface-subtle hover:text-ink"
@@ -412,9 +427,12 @@ export function RoleShell({
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={() => {
+                  if (pathname !== item.href) setPendingHref(item.href);
+                }}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex-1 flex flex-col items-center justify-center gap-1 py-2 px-1 min-h-[56px] text-[11px] font-semibold transition-colors",
+                  "flex-1 flex flex-col items-center justify-center gap-1 py-2 px-1 min-h-[56px] text-[11px] font-semibold transition-all active:scale-[0.96]",
                   active ? "text-indigo-ink" : "text-ink-muted hover:text-ink"
                 )}
               >

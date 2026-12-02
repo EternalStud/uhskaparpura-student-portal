@@ -120,11 +120,15 @@ export function ShortcutStudioLab({
         setWrongMsg(null);
         setKeyboardCapture(false);
         setLatchedKeys([]);
-        await onComplete({
-          questionId: question.id,
-          submittedKeys: submittedNorm.map(prettyKeyLabel),
-          isCorrect: true,
-        });
+        try {
+          await onComplete({
+            questionId: question.id,
+            submittedKeys: submittedNorm.map(prettyKeyLabel),
+            isCorrect: true,
+          });
+        } catch {
+          setSolved(false);
+        }
       } else {
         setWrongMsg({
           hi: `आपने ${submittedNorm.map(prettyKeyLabel).join(" + ")} दबाया — यह कार्य के लिए सही शॉर्टकट नहीं है। दुबारा प्रयास करें!`,
@@ -441,7 +445,7 @@ export function ShortcutStudioLab({
                   onClick={() => handleTouchKeyPress(rawKey)}
                   aria-pressed={isLatched}
                   className={cn(
-                    "min-h-[46px] min-w-[54px] rounded-lg border px-3.5 py-2 text-sm font-bold transition-all select-none",
+                    "min-h-[46px] min-w-[54px] rounded-lg border px-3.5 py-2 text-sm font-bold transition-all duration-150 select-none active:scale-[0.98]",
                     isLatched
                       ? "bg-indigo-academic text-white border-indigo-academic border-b-2 translate-y-0.5 shadow-inner"
                       : isModifier

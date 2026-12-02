@@ -122,10 +122,22 @@ export function StudentExamRunnerClient({ examId }: { examId: string }) {
   const answersRef = useRef<Record<string, string>>({});
   const tabSwitchesRef = useRef<number>(0);
   const autoSubmitTriggeredRef = useRef(false);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const tRef = useRef(t);
+  tRef.current = t;
 
   useEffect(() => {
     answersRef.current = answers;
   }, [answers]);
+
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+        debounceRef.current = null;
+      }
+    };
+  }, []);
 
   const joinOrResume = useCallback(async () => {
     try {
@@ -137,7 +149,9 @@ export function StudentExamRunnerClient({ examId }: { examId: string }) {
       const json = (await res.json()) as JoinExamResponse;
 
       if (!res.ok || !json.ok || !json.exam) {
-        setFatalError(t(json.errorHi ?? "परीक्षा नहीं खुल सकी।", json.error ?? "Unable to open exam."));
+        setFatalError(
+          tRef.current(json.errorHi ?? "परीक्षा नहीं खुल सकी।", json.error ?? "Unable to open exam.")
+        );
         return;
       }
 
@@ -166,11 +180,13 @@ export function StudentExamRunnerClient({ examId }: { examId: string }) {
         setRemainingSeconds(json.remainingSeconds);
       }
     } catch {
-      setFatalError(t("नेटवर्क त्रुटि। कृपया पृष्ठ रीफ्रेश करें।", "Network error. Please refresh."));
+      setFatalError(
+        tRef.current("नेटवर्क त्रुटि। कृपया पृष्ठ रीफ्रेश करें।", "Network error. Please refresh.")
+      );
     } finally {
       setLoading(false);
     }
-  }, [examId, t]);
+  }, [examId]);
 
   useEffect(() => {
     joinOrResume();
@@ -202,6 +218,10 @@ export function StudentExamRunnerClient({ examId }: { examId: string }) {
     async (submit = false) => {
       if (!exam || exam.status !== "ACTIVE" || result) return;
       if (submit) {
+        if (debounceRef.current) {
+          clearTimeout(debounceRef.current);
+          debounceRef.current = null;
+        }
         setSubmitting(true);
       } else {
         setSaveState("saving");
@@ -311,19 +331,19 @@ export function StudentExamRunnerClient({ examId }: { examId: string }) {
     return () => clearInterval(periodic);
   }, [exam, result, syncAttempt]);
 
-  // Debounced auto-save when student selects an option
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Debounced auto-save when student selects an option (0ms instant local highlight)
   const handleSelectOption = (questionId: string, optionKey: string) => {
     setAnswers((prev) => {
       const next = { ...prev, [questionId]: optionKey };
       answersRef.current = next;
       return next;
     });
-    setSaveState("idle");
+    setSaveState("saving");
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
-      syncAttempt(false);
-    }, 1200);
+      debounceRef.current = null;
+      void syncAttempt(false);
+    }, 900);
   };
 
   if (loading) {
@@ -512,6 +532,11 @@ export function StudentExamRunnerClient({ examId }: { examId: string }) {
             <span>
               {t(`${answeredCount}/${questions.length} उत्तरित`, `${answeredCount}/${questions.length} Answered`)}
             </span>
+            {saveState === "saving" && (
+              <span className="inline-flex items-center gap-1 text-indigo-ink font-semibold">
+                <Loader2 className="h-3 w-3 animate-spin" /> {t("सहेजा जा रहा है...", "Saving...")}
+              </span>
+            )}
             {saveState === "saved" && (
               <span className="inline-flex items-center gap-1 text-emerald-ink font-semibold">
                 <Cloud className="h-3.5 w-3.5" /> {t("सहेजा गया", "Saved")}
@@ -577,7 +602,7 @@ export function StudentExamRunnerClient({ examId }: { examId: string }) {
                   type="button"
                   onClick={() => handleSelectOption(activeQ.questionId, opt.key)}
                   className={cn(
-                    "w-full flex items-start gap-3 rounded-paper border px-4 py-3.5 text-left transition-all min-h-[54px]",
+                    "w-full flex items-start gap-3 rounded-paper border px-4 py-3.5 text-left transition-all duration-150 min-h-[54px] active:scale-[0.98]",
                     selected
                       ? "border-indigo-academic bg-indigo-soft ring-2 ring-indigo-academic/25 text-ink font-semibold"
                       : "border-hairline bg-surface hover:bg-surface-subtle text-ink"
@@ -593,7 +618,7 @@ export function StudentExamRunnerClient({ examId }: { examId: string }) {
                   >
                     {opt.key}
                   </span>
-                  <span className="text-sm sm:text-[15px] leading-snug">
+                  <span dir="auto" className="text-sm sm:text-[15px] leading-snug flex-1 min-w-0">
                     <BiText hi={opt.text_hi} en={opt.text_en} />
                   </span>
                 </button>
@@ -647,7 +672,7 @@ export function StudentExamRunnerClient({ examId }: { examId: string }) {
                 type="button"
                 onClick={() => setCurrentIdx(idx)}
                 className={cn(
-                  "h-10 w-10 rounded-lg border text-xs font-bold transition-all",
+                  "h-10 w-10 rounded-lg border text-xs font-bold transition-all duration-150 active:scale-95",
                   isCurrent && "ring-2 ring-indigo-academic border-indigo-academic",
                   isAnswered
                     ? "bg-emerald-mastery border-emerald-mastery text-white"

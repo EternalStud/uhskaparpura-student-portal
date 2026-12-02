@@ -96,6 +96,37 @@ export async function checkActiveLivePinExamLock(
   };
 }
 
+// Short-TTL in-process cache for static curriculum subject alias mapping (`subjects.syllabus_alias_of`).
+// Public catalog metadata only (zero user/tenant PII); cache misses always fall back to DB.
+const SUBJECT_ALIAS_CACHE_TTL_MS = 60_000;
+let subjectAliasCache: { map: Map<string, string>; expiresAt: number } | null = null;
+
+async function getSubjectAliasCache(): Promise<Map<string, string> | null> {
+  if (subjectAliasCache && subjectAliasCache.expiresAt > Date.now()) {
+    return subjectAliasCache.map;
+  }
+  const supabase = getSupabaseAdmin();
+  const { data, error } = await supabase
+    .from("subjects")
+    .select("id, syllabus_alias_of");
+
+  if (error) {
+    if (isMissingColumnError(error)) {
+      const emptyMap = new Map<string, string>();
+      subjectAliasCache = { map: emptyMap, expiresAt: Date.now() + SUBJECT_ALIAS_CACHE_TTL_MS };
+      return emptyMap;
+    }
+    return null;
+  }
+
+  const nextMap = new Map<string, string>();
+  for (const row of data ?? []) {
+    nextMap.set(row.id, row.syllabus_alias_of ?? row.id);
+  }
+  subjectAliasCache = { map: nextMap, expiresAt: Date.now() + SUBJECT_ALIAS_CACHE_TTL_MS };
+  return nextMap;
+}
+
 /**
  * Resolves a single subject ID through `subjects.syllabus_alias_of` to its canonical
  * syllabus subject ID (e.g. `bseb-12-lang2-eng` -> `bseb-12-lang1-eng`,
@@ -103,6 +134,11 @@ export async function checkActiveLivePinExamLock(
  * Gracefully falls back to `subjectId` if migration `004` (`syllabus_alias_of`) is not yet applied.
  */
 export async function resolveCanonicalSubjectId(subjectId: string): Promise<string> {
+  const cached = await getSubjectAliasCache();
+  if (cached && cached.has(subjectId)) {
+    return cached.get(subjectId) ?? subjectId;
+  }
+
   const supabase = getSupabaseAdmin();
   const { data, error } = await supabase
     .from("subjects")
@@ -115,7 +151,11 @@ export async function resolveCanonicalSubjectId(subjectId: string): Promise<stri
     return subjectId;
   }
 
-  return data?.syllabus_alias_of ?? subjectId;
+  const resolved = data?.syllabus_alias_of ?? subjectId;
+  if (cached && data) {
+    cached.set(subjectId, resolved);
+  }
+  return resolved;
 }
 
 /**
@@ -133,6 +173,21 @@ export async function resolveSubjectAliasMap(
     map.set(id, id);
   }
 
+  const cached = await getSubjectAliasCache();
+  if (cached && cached.size > 0) {
+    const missing: string[] = [];
+    for (const id of unique) {
+      if (cached.has(id)) {
+        map.set(id, cached.get(id) ?? id);
+      } else {
+        missing.push(id);
+      }
+    }
+    if (missing.length === 0) {
+      return map;
+    }
+  }
+
   const supabase = getSupabaseAdmin();
   const { data, error } = await supabase
     .from("subjects")
@@ -145,7 +200,9 @@ export async function resolveSubjectAliasMap(
   }
 
   for (const row of data ?? []) {
-    map.set(row.id, row.syllabus_alias_of ?? row.id);
+    const resolved = row.syllabus_alias_of ?? row.id;
+    map.set(row.id, resolved);
+    if (cached) cached.set(row.id, resolved);
   }
   return map;
 }
@@ -287,13 +344,24 @@ export function getScholarlyRank(masteryPoints: number): ScholarlyRank {
   };
 }
 
+export interface StudentRewardProfileRow {
+  mastery_points: number | null;
+  weekly_points: number | null;
+  streak_days: number | null;
+  last_active_ist: string | null;
+  week_start_ist: string | null;
+  badges: unknown;
+}
+
 /**
  * Adds mastery & weekly points and updates IST daily streak & scholarly badges
- * cleanly for a student.
+ * cleanly for a student. Accepts an optional preloaded student row to avoid
+ * an extra sequential SELECT roundtrip on hot write endpoints.
  */
 export async function awardStudentStudyProgress(params: {
   studentId: string;
   pointsDelta: number;
+  preloadedStudent?: StudentRewardProfileRow | null;
 }): Promise<{
   masteryPoints: number;
   weeklyPoints: number;
@@ -305,16 +373,20 @@ export async function awardStudentStudyProgress(params: {
   const todayIst = getTodayIst();
   const weekStartIst = getIstWeekStart();
 
-  const { data: student, error } = await supabase
-    .from("students")
-    .select(
-      "mastery_points, weekly_points, streak_days, last_active_ist, week_start_ist, badges"
-    )
-    .eq("id", params.studentId)
-    .single();
+  let student: StudentRewardProfileRow | null = params.preloadedStudent ?? null;
+  if (!student) {
+    const { data, error } = await supabase
+      .from("students")
+      .select(
+        "mastery_points, weekly_points, streak_days, last_active_ist, week_start_ist, badges"
+      )
+      .eq("id", params.studentId)
+      .single();
 
-  if (error || !student) {
-    throw new Error("Unable to load student profile for progress update.");
+    if (error || !data) {
+      throw new Error("Unable to load student profile for progress update.");
+    }
+    student = data;
   }
 
   const prevStreak = student.streak_days ?? 0;
