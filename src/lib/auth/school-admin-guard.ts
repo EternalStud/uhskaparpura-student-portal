@@ -21,6 +21,7 @@ export async function requireSchoolAdmin(
   }
 
   const isAuthorized =
+    !session.isGuest &&
     (session.role === 'school_admin' ||
       (session.role === 'teacher' && session.teacher?.isSchoolAdmin === true)) &&
     Boolean(session.schoolUdise);

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { requireRole, jsonNoStore } from "@/lib/auth/session";
+import { requireRole, jsonNoStore, guestReadOnlyResponse } from "@/lib/auth/session";
 import { validateCsrf } from "@/lib/auth/csrf";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 import {
@@ -106,6 +106,9 @@ export async function POST(request: Request) {
   if (!auth.ok) return auth.response;
 
   const { session } = auth;
+  if (session.isGuest) {
+    return guestReadOnlyResponse();
+  }
   const studentInfo = session.student!;
 
   let body: unknown;

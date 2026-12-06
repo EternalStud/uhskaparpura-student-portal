@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  BarChart3,
   BookMarked,
   ClipboardCheck,
   FilePlus2,
@@ -19,6 +20,7 @@ export interface TeacherShellProps {
   userName: string;
   userSubtitle?: string;
   schoolName?: string | null;
+  isGuest?: boolean;
   canSwitchWorkspace: boolean;
   subjectsConfigured: boolean;
   openDoubtsBadge?: number;
@@ -30,6 +32,7 @@ export function TeacherShell({
   userName,
   userSubtitle,
   schoolName,
+  isGuest = false,
   canSwitchWorkspace,
   subjectsConfigured,
   openDoubtsBadge,
@@ -59,6 +62,12 @@ export function TeacherShell({
         labelHi: "पाठ योजना",
         labelEn: "Lesson Plans",
         icon: <BookMarked className="h-4 w-4" aria-hidden="true" />,
+      },
+      {
+        href: "/teacher/students",
+        labelHi: "छात्र प्रगति",
+        labelEn: "Student Progress",
+        icon: <BarChart3 className="h-4 w-4" aria-hidden="true" />,
       },
       {
         href: "/teacher/materials",
@@ -102,7 +111,8 @@ export function TeacherShell({
       userSubtitle={userSubtitle}
       schoolName={schoolName}
       navItems={navItems}
-      canSwitchWorkspace={canSwitchWorkspace}
+      isGuest={isGuest}
+      canSwitchWorkspace={canSwitchWorkspace && !isGuest}
       activeWorkspace="TEACHER"
     >
       {children}

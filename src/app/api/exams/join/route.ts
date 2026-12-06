@@ -3,6 +3,7 @@ import { getSupabaseAdmin } from "@/lib/supabase/server";
 import {
   consumePrincipalRateLimit,
   generateShuffleSeed,
+  guestReadOnlyResponse,
   jsonNoStore,
   requireRole,
   validateCsrf,
@@ -47,6 +48,9 @@ export async function POST(request: Request) {
 
   if (!session.schoolUdise || !session.student) {
     return jsonNoStore({ error: "Student session required." }, { status: 403 });
+  }
+  if (session.isGuest) {
+    return guestReadOnlyResponse();
   }
 
   let body: unknown;

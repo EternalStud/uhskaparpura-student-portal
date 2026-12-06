@@ -15,7 +15,12 @@ import {
 } from "@/lib/auth";
 
 const teacherLoginSchema = z.object({
-  schoolUdise: z.string().trim().regex(/^\d{11}$/),
+  schoolUdise: z
+    .string()
+    .trim()
+    .refine((v) => v === "" || /^\d{11}$/.test(v), "School UDISE must be 11 digits.")
+    .optional()
+    .default(""),
   teacherCode: z.string().trim().min(4).max(32),
   password: z.string().min(1).max(72),
   turnstileToken: z.string().trim().max(2048).optional(),
@@ -49,9 +54,21 @@ export async function POST(request: Request) {
     );
   }
 
-  const { schoolUdise, teacherCode, password, turnstileToken } = parsed.data;
+  const { schoolUdise: rawSchoolUdise, teacherCode, password, turnstileToken } = parsed.data;
+  const isGuestCode = teacherCode.trim().toUpperCase() === "GUEST-TEACHER";
+
+  if (!isGuestCode && !/^\d{11}$/.test(rawSchoolUdise)) {
+    return jsonNoStore(
+      {
+        error: "Please enter a valid 11-digit School UDISE, Teacher ID, and Password.",
+        errorHi: "कृपया सही 11-अंकीय UDISE कोड, शिक्षक ID और पासवर्ड दर्ज करें।",
+      },
+      { status: 400 }
+    );
+  }
+
   const clientIp = extractClientIp(request);
-  const accountKey = `${schoolUdise}:${teacherCode}`;
+  const accountKey = `${rawSchoolUdise || "guest"}:${teacherCode}`;
 
   const rl = await checkAuthRateLimit({
     scope: "teacher-login",
@@ -86,20 +103,33 @@ export async function POST(request: Request) {
 
   const supabase = getSupabaseAdmin();
 
-  const [{ data: school }, { data: teacher }] = await Promise.all([
-    supabase
-      .from("schools")
-      .select("udise_code, school_name, status")
-      .eq("udise_code", schoolUdise)
-      .maybeSingle(),
-    supabase
-      .from("teachers")
-      .select(
-        "id, teacher_code, full_name, teacher_title, mobile_last4, password_hash, must_change_password, activation_code_hash, reset_code_hash, reset_code_expires_at, token_version"
-      )
-      .eq("teacher_code", teacherCode)
-      .maybeSingle(),
-  ]);
+  const { data: teacher } = await supabase
+    .from("teachers")
+    .select(
+      "id, teacher_code, full_name, teacher_title, mobile_last4, password_hash, must_change_password, activation_code_hash, reset_code_hash, reset_code_expires_at, token_version"
+    )
+    .eq("teacher_code", isGuestCode ? "GUEST-TEACHER" : teacherCode)
+    .maybeSingle();
+
+  let effectiveUdise = rawSchoolUdise;
+  if (!effectiveUdise && isGuestCode && teacher) {
+    const { data: guestPosting } = await supabase
+      .from("school_teachers")
+      .select("school_udise")
+      .eq("teacher_id", teacher.id)
+      .eq("is_active", true)
+      .limit(1)
+      .maybeSingle();
+    effectiveUdise = guestPosting?.school_udise ?? "";
+  }
+
+  const { data: school } = effectiveUdise
+    ? await supabase
+        .from("schools")
+        .select("udise_code, school_name, status")
+        .eq("udise_code", effectiveUdise)
+        .maybeSingle()
+    : { data: null };
 
   if (!school || school.status !== "ACTIVE" || !teacher) {
     const fail = await recordAuthFailure({
@@ -222,7 +252,8 @@ export async function POST(request: Request) {
       teacherCode: teacher.teacher_code,
       fullName: teacher.full_name,
       teacherTitle: teacher.teacher_title,
-      isSchoolAdmin: posting.is_school_admin,
+      isSchoolAdmin: isGuestCode ? false : posting.is_school_admin,
+      isGuest: isGuestCode,
       subjectsConfigured: posting.subjects_configured,
       schoolUdise: school.udise_code,
       schoolName: school.school_name,

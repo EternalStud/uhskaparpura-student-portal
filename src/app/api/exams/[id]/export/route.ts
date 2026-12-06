@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
-import { jsonNoStore, noStoreHeaders, requireRole } from "@/lib/auth";
+import { isMissingColumnError } from "@/lib/supabase/schema-compat";
+import { guestReadOnlyResponse, jsonNoStore, noStoreHeaders, requireRole } from "@/lib/auth";
 import { exportSafeMarksheetXlsx } from "@/lib/excel/eshikshakosh";
 import { formatIstDateTime } from "@/lib/time/ist";
 
@@ -27,6 +28,9 @@ export async function GET(
 
   if (!session.schoolUdise) {
     return jsonNoStore({ error: "School context required." }, { status: 403 });
+  }
+  if (session.isGuest) {
+    return guestReadOnlyResponse();
   }
 
   const { id } = await context.params;
@@ -78,18 +82,37 @@ export async function GET(
       .order("time_taken_seconds", { ascending: true }),
   ]);
 
-  const attemptRows = attempts ?? [];
-  const studentIds = attemptRows.map((a) => a.student_id);
+  const rawAttemptRows = attempts ?? [];
+  const studentIds = rawAttemptRows.map((a) => a.student_id);
 
-  const { data: students } =
-    studentIds.length > 0
-      ? await supabase
-          .from("students")
-          .select("id, student_name, roll_no, section, class_num, stream")
-          .in("id", studentIds)
-      : { data: [] };
+  let students: Array<{
+    id: string;
+    student_name: string;
+    roll_no: number;
+    section: string;
+    class_num: number;
+    stream: string;
+  }> = [];
 
-  const studentMap = new Map((students ?? []).map((s) => [s.id, s]));
+  if (studentIds.length > 0) {
+    const firstStuRes = await supabase
+      .from("students")
+      .select("id, student_name, roll_no, section, class_num, stream")
+      .in("id", studentIds)
+      .eq("is_guest", false);
+    if (firstStuRes.error && isMissingColumnError(firstStuRes.error)) {
+      const fallbackRes = await supabase
+        .from("students")
+        .select("id, student_name, roll_no, section, class_num, stream")
+        .in("id", studentIds);
+      students = fallbackRes.data ?? [];
+    } else {
+      students = firstStuRes.data ?? [];
+    }
+  }
+
+  const studentMap = new Map(students.map((s) => [s.id, s]));
+  const attemptRows = rawAttemptRows.filter((a) => studentMap.has(a.student_id));
   const snapshot = Array.isArray(exam.questions_snapshot) ? exam.questions_snapshot : [];
   const maxMarks = snapshot.reduce(
     (sum, q) => sum + (Number.isFinite(q.marks) && q.marks > 0 ? Math.floor(q.marks) : 1),

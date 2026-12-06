@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
-import { jsonNoStore, requireRole, validateCsrf } from "@/lib/auth";
+import { guestReadOnlyResponse, jsonNoStore, requireRole, validateCsrf } from "@/lib/auth";
 import {
   areSolutionsUnlockedForStudent,
   computeExamTiming,
@@ -39,6 +39,9 @@ export async function POST(
 
   if (!session.schoolUdise || !session.student) {
     return jsonNoStore({ error: "Student session required." }, { status: 403 });
+  }
+  if (session.isGuest) {
+    return guestReadOnlyResponse();
   }
 
   const { id } = await context.params;

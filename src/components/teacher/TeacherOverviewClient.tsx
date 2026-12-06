@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
+  BarChart3,
   BookMarked,
   ClipboardCheck,
   Clock,
@@ -140,13 +141,22 @@ export function TeacherOverviewClient() {
       accent: "text-indigo-ink bg-indigo-soft",
     },
     {
+      href: "/teacher/students",
+      icon: BarChart3,
+      titleHi: "छात्र प्रगति डैशबोर्ड",
+      titleEn: "Student Progress Dashboard",
+      descHi: "कमज़ोर अध्याय, अभ्यास सटीकता, परीक्षा स्कोर और व्यक्तिगत मार्गदर्शन रिपोर्ट देखें",
+      descEn: "Track mastery, weak chapters, exam scores & printable guidance reports",
+      accent: "text-emerald-ink bg-emerald-soft",
+    },
+    {
       href: "/teacher/materials",
       icon: FolderUp,
       titleHi: "अध्ययन सामग्री साझा करें",
       titleEn: "Publish Study Material",
       descHi: "कक्षा नोट्स, पीडीएफ, चित्र या वीडियो विद्यार्थियों तक पहुँचाएँ",
       descEn: "Share notes, PDFs, diagrams, or lesson videos with students",
-      accent: "text-emerald-ink bg-emerald-soft",
+      accent: "text-indigo-ink bg-surface-subtle",
     },
     {
       href: "/teacher/exams/new",
@@ -164,7 +174,7 @@ export function TeacherOverviewClient() {
       titleEn: "Submit Question Paper",
       descHi: "विद्यालय के प्रश्न पत्र संपादकीय समीक्षा के लिए भेजें",
       descEn: "Submit school question papers for editorial review",
-      accent: "text-indigo-ink bg-surface-subtle",
+      accent: "text-indigo-ink bg-indigo-soft",
     },
   ];
 
@@ -298,7 +308,7 @@ export function TeacherOverviewClient() {
         >
           {t("त्वरित कार्य", "Quick Actions")}
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {quickActions.map((item) => {
             const Icon = item.icon;
             return (

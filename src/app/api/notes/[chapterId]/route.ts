@@ -272,6 +272,21 @@ export async function POST(
   // Award one-time +20 mastery points when notes are completed for the very first time
   const pointsAwarded = !wasCompleted && nextCompleted ? 20 : 0;
 
+  // Guest Student Preview: return computed progress without mutating database
+  if (session.isGuest) {
+    return jsonNoStore({
+      ok: true,
+      isGuestPreview: true,
+      notesCompleted: nextCompleted,
+      notesProgressPct: nextNotesPct,
+      masteryPct: finalMasteryPct,
+      fourStage,
+      medal: computeChapterMedal(finalMasteryPct),
+      pointsAwarded: 0,
+      reward: null,
+    });
+  }
+
   // Persist chapter progress AND points/streak update in ONE parallel roundtrip!
   const [, reward] = await Promise.all([
     upsertChapterProgressCompat(supabase, {

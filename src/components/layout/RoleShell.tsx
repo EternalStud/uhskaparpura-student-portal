@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowLeftRight,
+  Eye,
   LogOut,
   Menu,
   X,
@@ -37,6 +38,7 @@ export interface RoleShellProps {
   userSubtitle?: string;
   schoolName?: string | null;
   navItems: RoleNavItem[];
+  isGuest?: boolean;
   canSwitchWorkspace?: boolean;
   activeWorkspace?: "TEACHER" | "SCHOOL_ADMIN";
   headerActions?: React.ReactNode;
@@ -62,6 +64,7 @@ export function RoleShell({
   userSubtitle,
   schoolName,
   navItems,
+  isGuest = false,
   canSwitchWorkspace = false,
   activeWorkspace,
   headerActions,
@@ -75,6 +78,7 @@ export function RoleShell({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [switchingWorkspace, setSwitchingWorkspace] = useState(false);
+  const [switchingGuestRole, setSwitchingGuestRole] = useState(false);
   const [pendingHref, setPendingHref] = useState<string | null>(null);
 
   // Clear optimistic nav highlight as soon as the new route renders
@@ -148,6 +152,44 @@ export function RoleShell({
     }
   };
 
+  const handleSwitchGuestRole = async () => {
+    if (!isGuest || switchingGuestRole) return;
+    const targetRole: "teacher" | "student" = role === "student" ? "teacher" : "student";
+    setSwitchingGuestRole(true);
+    try {
+      const res = await fetch("/api/auth/guest", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Requested-With": "XMLHttpRequest",
+        },
+        body: JSON.stringify({ role: targetRole }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        redirectTo?: string;
+        error?: string;
+        errorHi?: string;
+      };
+      if (!res.ok || !data.ok) {
+        toast.error(
+          t("अतिथि दृश्य बदला नहीं जा सका", "Unable to switch guest preview view"),
+          data.errorHi || data.error
+        );
+        return;
+      }
+      clearUserScopedBrowserState();
+      broadcastAuthEvent("USER_SWITCH", targetRole === "teacher" ? "/login/teacher" : "/login/student");
+      window.location.assign(data.redirectTo || (targetRole === "teacher" ? "/teacher" : "/student"));
+    } catch {
+      toast.error(t("नेटवर्क त्रुटि हुई", "Network error occurred"));
+    } finally {
+      setSwitchingGuestRole(false);
+    }
+  };
+
+  const effectiveCanSwitchWorkspace = canSwitchWorkspace && !isGuest;
+
   const roleBadgeLabel =
     role === "student"
       ? t("विद्यार्थी", "Student")
@@ -192,7 +234,7 @@ export function RoleShell({
           <div className="flex items-center gap-2 shrink-0">
             {headerActions}
 
-            {canSwitchWorkspace && (
+            {effectiveCanSwitchWorkspace && (
               <Button
                 variant="outline"
                 size="sm"
@@ -226,6 +268,39 @@ export function RoleShell({
         </div>
       </header>
 
+      {/* Crisp Guest Review Banner with 1-Click Teacher <-> Student Preview Switch */}
+      {isGuest && (role === "teacher" || role === "student") && (
+        <div
+          data-app-chrome="true"
+          role="status"
+          className="border-b border-amber-warm/35 bg-amber-soft text-amber-ink no-print"
+        >
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-4 py-2 sm:px-6">
+            <div className="flex items-center gap-2 min-w-0 text-xs sm:text-sm font-semibold">
+              <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="leading-snug">
+                {t(
+                  "अतिथि समीक्षा मोड — केवल सामग्री जाँच व सुझाव हेतु (मूल्यांकन में शामिल नहीं)",
+                  "Guest Review Mode — For content verification & feedback only (excluded from evaluations)"
+                )}
+              </span>
+            </div>
+            <Button
+              variant="amber"
+              size="sm"
+              loading={switchingGuestRole}
+              onClick={handleSwitchGuestRole}
+              leftIcon={<ArrowLeftRight className="h-3.5 w-3.5" />}
+              className="shrink-0"
+            >
+              {role === "teacher"
+                ? t("विद्यार्थी रूप में देखें", "Switch to Student View")
+                : t("शिक्षक रूप में देखें", "Switch to Teacher View")}
+            </Button>
+          </div>
+        </div>
+      )}
+
       <div className="mx-auto flex w-full max-w-7xl flex-1">
         {/* Desktop Editorial Sidebar */}
         <aside
@@ -233,8 +308,11 @@ export function RoleShell({
           className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col border-r border-hairline bg-surface/60 px-4 py-6 no-print"
         >
           <div className="mb-5 rounded-paper border border-hairline bg-surface p-3.5 shadow-paper">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
               <Badge variant="indigo">{roleBadgeLabel}</Badge>
+              {isGuest && (
+                <Badge variant="amber">{t("अतिथि", "Guest")}</Badge>
+              )}
             </div>
             <p className="mt-2 text-sm font-bold text-ink leading-snug truncate">
               {userName}
@@ -279,7 +357,7 @@ export function RoleShell({
           </nav>
 
           <div className="mt-6 pt-4 border-t border-hairline space-y-2">
-            {canSwitchWorkspace && (
+            {effectiveCanSwitchWorkspace && (
               <Button
                 variant="outline"
                 size="sm"
@@ -384,7 +462,7 @@ export function RoleShell({
             </nav>
 
             <div className="pt-4 border-t border-hairline space-y-2">
-              {canSwitchWorkspace && (
+              {effectiveCanSwitchWorkspace && (
                 <Button
                   variant="outline"
                   size="sm"

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { getSupabaseAdmin } from '@/lib/supabase/server';
+import { isMissingColumnError } from '@/lib/supabase/schema-compat';
 import { jsonNoStore, validateCsrf } from '@/lib/auth';
 import { requireSchoolAdmin } from '@/lib/auth/school-admin-guard';
 import { getCurrentAcademicYear } from '@/lib/time/ist';
@@ -44,49 +45,60 @@ export async function GET(request: Request) {
   const offset = (page - 1) * limit;
 
   const supabase = getSupabaseAdmin();
-  let query = supabase
-    .from('students')
-    .select(
-      'id, student_code, student_name, father_name, dob, gender, class_num, stream, section, roll_no, academic_year, is_active, subjects_configured, mastery_points, weekly_points, streak_days, pin_hash, created_at',
-      { count: 'exact' }
-    )
-    .eq('school_udise', udise);
+  const buildQuery = (excludeGuests: boolean) => {
+    let query = supabase
+      .from('students')
+      .select(
+        'id, student_code, student_name, father_name, dob, gender, class_num, stream, section, roll_no, academic_year, is_active, subjects_configured, mastery_points, weekly_points, streak_days, pin_hash, created_at',
+        { count: 'exact' }
+      )
+      .eq('school_udise', udise);
 
-  if (classParam && ['9', '10', '11', '12'].includes(classParam)) {
-    query = query.eq('class_num', Number(classParam) as ClassNum);
-  }
-  if (
-    streamParam &&
-    ['UNSET', 'NA', 'Arts', 'Science', 'Commerce'].includes(streamParam)
-  ) {
-    query = query.eq('stream', streamParam as StudentStream);
-  }
-  if (activeParam === 'true') {
-    query = query.eq('is_active', true);
-  } else if (activeParam === 'false') {
-    query = query.eq('is_active', false);
-  }
+    if (excludeGuests) {
+      query = query.eq('is_guest', false);
+    }
 
-  if (q) {
-    // Strip PostgREST filter syntax chars to avoid filter injection
-    const safeQ = q.replace(/[%(),.*]/g, '').trim();
-    if (safeQ) {
-      if (/^\d+$/.test(safeQ)) {
-        query = query.or(
-          `student_code.ilike.%${safeQ}%,roll_no.eq.${Number.parseInt(safeQ, 10)}`
-        );
-      } else {
-        query = query.or(
-          `student_name.ilike.%${safeQ}%,father_name.ilike.%${safeQ}%`
-        );
+    if (classParam && ['9', '10', '11', '12'].includes(classParam)) {
+      query = query.eq('class_num', Number(classParam) as ClassNum);
+    }
+    if (
+      streamParam &&
+      ['UNSET', 'NA', 'Arts', 'Science', 'Commerce'].includes(streamParam)
+    ) {
+      query = query.eq('stream', streamParam as StudentStream);
+    }
+    if (activeParam === 'true') {
+      query = query.eq('is_active', true);
+    } else if (activeParam === 'false') {
+      query = query.eq('is_active', false);
+    }
+
+    if (q) {
+      // Strip PostgREST filter syntax chars to avoid filter injection
+      const safeQ = q.replace(/[%(),.*]/g, '').trim();
+      if (safeQ) {
+        if (/^\d+$/.test(safeQ)) {
+          query = query.or(
+            `student_code.ilike.%${safeQ}%,roll_no.eq.${Number.parseInt(safeQ, 10)}`
+          );
+        } else {
+          query = query.or(
+            `student_name.ilike.%${safeQ}%,father_name.ilike.%${safeQ}%`
+          );
+        }
       }
     }
-  }
 
-  const { data, count, error } = await query
-    .order('class_num', { ascending: true })
-    .order('roll_no', { ascending: true })
-    .range(offset, offset + limit - 1);
+    return query
+      .order('class_num', { ascending: true })
+      .order('roll_no', { ascending: true })
+      .range(offset, offset + limit - 1);
+  };
+
+  let { data, count, error } = await buildQuery(true);
+  if (error && isMissingColumnError(error)) {
+    ({ data, count, error } = await buildQuery(false));
+  }
 
   if (error) {
     return jsonNoStore({ error: 'Failed to load student list.' }, { status: 500 });

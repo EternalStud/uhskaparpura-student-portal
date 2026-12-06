@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
-import { jsonNoStore, requireRole, validateCsrf } from "@/lib/auth";
+import { guestReadOnlyResponse, jsonNoStore, requireRole, validateCsrf } from "@/lib/auth";
 import { sanitizePlainText } from "@/lib/sanitize/content";
 import { resolveCanonicalSubjectId } from "@/app/api/student/_helpers";
 import type { SubmissionSourceType, SubmissionStatus } from "@/types/database";
@@ -201,6 +201,9 @@ export async function POST(request: Request) {
 
   if (!session.schoolUdise) {
     return jsonNoStore({ error: "School context required." }, { status: 403 });
+  }
+  if (session.isGuest) {
+    return guestReadOnlyResponse();
   }
 
   let body: unknown;

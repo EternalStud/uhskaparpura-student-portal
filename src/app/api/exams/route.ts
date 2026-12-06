@@ -3,6 +3,7 @@ import { getSupabaseAdmin } from "@/lib/supabase/server";
 import { fetchSubjectWithAlias } from "@/lib/supabase/schema-compat";
 import {
   generateExamRoomPin,
+  guestReadOnlyResponse,
   jsonNoStore,
   requireRole,
   validateCsrf,
@@ -67,6 +68,14 @@ export async function GET(request: Request) {
 
   if (!session.schoolUdise) {
     return jsonNoStore({ error: "School context required." }, { status: 403 });
+  }
+  if (session.isGuest) {
+    return jsonNoStore({
+      ok: true,
+      isGuestPreview: true,
+      serverNowIso: new Date().toISOString(),
+      exams: [],
+    });
   }
 
   const supabase = getSupabaseAdmin();
@@ -343,6 +352,9 @@ export async function POST(request: Request) {
 
   if (!session.schoolUdise) {
     return jsonNoStore({ error: "School context required." }, { status: 403 });
+  }
+  if (session.isGuest) {
+    return guestReadOnlyResponse();
   }
 
   let body: unknown;

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { BookOpen, ClipboardCheck, UserCircle2, Users } from "lucide-react";
+import { BookOpen, ClipboardCheck, FileCheck2, UserCircle2, Users } from "lucide-react";
 import { RoleShell, type RoleNavItem } from "@/components/layout/RoleShell";
 
 export interface StudentShellProps {
@@ -10,6 +10,7 @@ export interface StudentShellProps {
   rollNo: number;
   stream?: string;
   schoolName?: string | null;
+  isGuest?: boolean;
   children: React.ReactNode;
 }
 
@@ -19,6 +20,7 @@ export function StudentShell({
   rollNo,
   stream,
   schoolName,
+  isGuest = false,
   children,
 }: StudentShellProps) {
   const navItems: RoleNavItem[] = [
@@ -28,6 +30,12 @@ export function StudentShell({
       labelEn: "Study",
       icon: <BookOpen className="h-5 w-5" aria-hidden="true" />,
       exact: true,
+    },
+    {
+      href: "/student/model-papers",
+      labelHi: "मॉडल पेपर",
+      labelEn: "Model Papers",
+      icon: <FileCheck2 className="h-5 w-5" aria-hidden="true" />,
     },
     {
       href: "/student/classroom",
@@ -59,6 +67,7 @@ export function StudentShell({
       userSubtitle={`Class ${classNum}${streamLabel} · Roll ${rollNo}`}
       schoolName={schoolName}
       navItems={navItems}
+      isGuest={isGuest}
     >
       {children}
     </RoleShell>

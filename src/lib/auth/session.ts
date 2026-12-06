@@ -2,6 +2,7 @@ import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase/server';
+import { isMissingColumnError } from '@/lib/supabase/schema-compat';
 import { generateSessionToken, hmacSha256Hex, sha256Hex } from '@/lib/auth/password';
 import type {
   ClassNum,
@@ -95,10 +96,13 @@ export interface SessionContext {
   activeWorkspace: string | null;
   tokenVersion: number;
   expiresAt: string;
+  isGuest?: boolean;
   student?: StudentPrincipalInfo;
   teacher?: TeacherPrincipalInfo;
   superAdmin?: SuperAdminPrincipalInfo;
 }
+
+export type SessionUser = SessionContext;
 
 export type RequireRoleResult =
   | { ok: true; session: SessionContext }
@@ -143,6 +147,21 @@ export function jsonNoStore<T>(data: T, init?: ResponseInit): NextResponse<T> {
     ...init,
     headers,
   });
+}
+
+/**
+ * Standard 403 response for write/mutation attempts by read-only Guest Preview accounts.
+ */
+export function guestReadOnlyResponse(): NextResponse {
+  return jsonNoStore(
+    {
+      error: 'Guest preview account is read-only for content review.',
+      errorHi:
+        'अतिथि समीक्षा खाता केवल सामग्री जाँच व सुझाव के लिए है (बदलाव या सबमिशन की अनुमति नहीं है)।',
+      isGuestPreview: true,
+    },
+    { status: 403 }
+  );
 }
 
 /**
@@ -371,17 +390,36 @@ async function resolveSessionUncached(request?: Request): Promise<SessionContext
 
   // Student validation — fetch school and student in ONE parallel roundtrip
   if (sessionRow.role === 'student') {
-    const [{ data: school, error: schoolErr }, { data: student, error: studentErr }] =
-      await Promise.all([
-        schoolQuery,
-        supabase
-          .from('students')
-          .select(
-            'id, school_udise, student_code, student_name, class_num, stream, section, roll_no, academic_year, preferred_lang, is_active, subjects_configured, pin_hash, token_version'
-          )
-          .eq('id', sessionRow.principal_id)
-          .maybeSingle(),
-      ]);
+    const studentSelectFull =
+      'id, school_udise, student_code, student_name, class_num, stream, section, roll_no, academic_year, preferred_lang, is_active, subjects_configured, pin_hash, token_version, is_guest';
+    const studentSelectLegacy =
+      'id, school_udise, student_code, student_name, class_num, stream, section, roll_no, academic_year, preferred_lang, is_active, subjects_configured, pin_hash, token_version';
+
+    const [{ data: school, error: schoolErr }, firstStudentRes] = await Promise.all([
+      schoolQuery,
+      supabase
+        .from('students')
+        .select(studentSelectFull)
+        .eq('id', sessionRow.principal_id)
+        .maybeSingle(),
+    ]);
+
+    let student = firstStudentRes.data as
+      | (NonNullable<typeof firstStudentRes.data> & { is_guest?: boolean })
+      | null;
+    let studentErr = firstStudentRes.error;
+
+    if (studentErr && isMissingColumnError(studentErr)) {
+      const fallbackRes = await supabase
+        .from('students')
+        .select(studentSelectLegacy)
+        .eq('id', sessionRow.principal_id)
+        .maybeSingle();
+      student = fallbackRes.data
+        ? { ...fallbackRes.data, is_guest: fallbackRes.data.student_code === 'GUEST-STUDENT-10' }
+        : null;
+      studentErr = fallbackRes.error;
+    }
 
     if (
       schoolErr ||
@@ -396,6 +434,8 @@ async function resolveSessionUncached(request?: Request): Promise<SessionContext
       return null;
     }
 
+    const isGuest = Boolean(student.is_guest);
+
     return {
       sessionId: sessionRow.id,
       role: 'student',
@@ -406,6 +446,7 @@ async function resolveSessionUncached(request?: Request): Promise<SessionContext
       activeWorkspace: 'STUDENT',
       tokenVersion: student.token_version,
       expiresAt: sessionRow.expires_at,
+      isGuest,
       student: {
         studentName: student.student_name,
         studentCode: student.student_code,
@@ -422,15 +463,20 @@ async function resolveSessionUncached(request?: Request): Promise<SessionContext
   }
 
   // Teacher & School Admin validation — fetch school, teacher, and posting in ONE parallel roundtrip
+  const teacherSelectFull =
+    'id, teacher_code, full_name, teacher_title, must_change_password, token_version, is_guest';
+  const teacherSelectLegacy =
+    'id, teacher_code, full_name, teacher_title, must_change_password, token_version';
+
   const [
     { data: school, error: schoolErr },
-    { data: teacher, error: teacherErr },
+    firstTeacherRes,
     { data: posting, error: postingErr },
   ] = await Promise.all([
     schoolQuery,
     supabase
       .from('teachers')
-      .select('id, teacher_code, full_name, teacher_title, must_change_password, token_version')
+      .select(teacherSelectFull)
       .eq('id', sessionRow.principal_id)
       .maybeSingle(),
     supabase
@@ -442,6 +488,23 @@ async function resolveSessionUncached(request?: Request): Promise<SessionContext
       .eq('teacher_id', sessionRow.principal_id)
       .maybeSingle(),
   ]);
+
+  let teacher = firstTeacherRes.data as
+    | (NonNullable<typeof firstTeacherRes.data> & { is_guest?: boolean })
+    | null;
+  let teacherErr = firstTeacherRes.error;
+
+  if (teacherErr && isMissingColumnError(teacherErr)) {
+    const fallbackRes = await supabase
+      .from('teachers')
+      .select(teacherSelectLegacy)
+      .eq('id', sessionRow.principal_id)
+      .maybeSingle();
+    teacher = fallbackRes.data
+      ? { ...fallbackRes.data, is_guest: fallbackRes.data.teacher_code === 'GUEST-TEACHER' }
+      : null;
+    teacherErr = fallbackRes.error;
+  }
 
   if (
     schoolErr ||
@@ -457,7 +520,11 @@ async function resolveSessionUncached(request?: Request): Promise<SessionContext
     return null;
   }
 
-  if (sessionRow.role === 'school_admin' && !posting.is_school_admin) {
+  const isGuest = Boolean(teacher.is_guest);
+  // Guest teachers NEVER receive School Admin privileges under any circumstances
+  const effectiveIsSchoolAdmin = isGuest ? false : Boolean(posting.is_school_admin);
+
+  if (sessionRow.role === 'school_admin' && !effectiveIsSchoolAdmin) {
     return null;
   }
 
@@ -468,17 +535,19 @@ async function resolveSessionUncached(request?: Request): Promise<SessionContext
     schoolUdise: school.udise_code,
     schoolName: school.school_name,
     schoolStatus: school.status,
-    activeWorkspace:
-      sessionRow.active_workspace ??
-      (sessionRow.role === 'school_admin' ? 'SCHOOL_ADMIN' : 'TEACHER'),
+    activeWorkspace: isGuest
+      ? 'TEACHER'
+      : sessionRow.active_workspace ??
+        (sessionRow.role === 'school_admin' ? 'SCHOOL_ADMIN' : 'TEACHER'),
     tokenVersion: teacher.token_version,
     expiresAt: sessionRow.expires_at,
+    isGuest,
     teacher: {
       teacherCode: teacher.teacher_code,
       fullName: teacher.full_name,
       teacherTitle: teacher.teacher_title,
-      mustChangePassword: teacher.must_change_password,
-      isSchoolAdmin: posting.is_school_admin,
+      mustChangePassword: isGuest ? false : teacher.must_change_password,
+      isSchoolAdmin: effectiveIsSchoolAdmin,
       subjectsConfigured: posting.subjects_configured,
       assignedClasses: posting.assigned_classes ?? [],
       assignedSubjectIds: posting.assigned_subject_ids ?? [],
@@ -609,6 +678,9 @@ export async function updateSessionWorkspace(
   session: SessionContext,
   targetWorkspace: 'TEACHER' | 'SCHOOL_ADMIN'
 ): Promise<boolean> {
+  if (session.isGuest) {
+    return false;
+  }
   if (session.role !== 'teacher' && session.role !== 'school_admin') {
     return false;
   }

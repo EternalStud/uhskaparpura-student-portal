@@ -13,23 +13,25 @@ export default async function TeacherLayout({
   const session = await requireTeacherSession();
 
   let openDoubtsBadge = 0;
-  try {
-    const supabase = getSupabaseAdmin();
-    let query = supabase
-      .from("open_doubts")
-      .select("id", { count: "exact", head: true })
-      .eq("school_udise", session.schoolUdise)
-      .eq("is_hidden", false)
-      .eq("status", "OPEN");
+  if (!session.isGuest) {
+    try {
+      const supabase = getSupabaseAdmin();
+      let query = supabase
+        .from("open_doubts")
+        .select("id", { count: "exact", head: true })
+        .eq("school_udise", session.schoolUdise)
+        .eq("is_hidden", false)
+        .eq("status", "OPEN");
 
-    if (session.teacher.assignedSubjectIds.length > 0) {
-      query = query.in("subject_id", session.teacher.assignedSubjectIds);
+      if (session.teacher.assignedSubjectIds.length > 0) {
+        query = query.in("subject_id", session.teacher.assignedSubjectIds);
+      }
+
+      const { count } = await query;
+      openDoubtsBadge = count ?? 0;
+    } catch {
+      openDoubtsBadge = 0;
     }
-
-    const { count } = await query;
-    openDoubtsBadge = count ?? 0;
-  } catch {
-    openDoubtsBadge = 0;
   }
 
   return (
@@ -38,7 +40,8 @@ export default async function TeacherLayout({
       userName={session.teacher.fullName}
       userSubtitle={session.teacher.teacherTitle ?? session.teacher.teacherCode}
       schoolName={session.schoolName}
-      canSwitchWorkspace={session.teacher.isSchoolAdmin}
+      isGuest={Boolean(session.isGuest)}
+      canSwitchWorkspace={session.teacher.isSchoolAdmin && !session.isGuest}
       subjectsConfigured={session.teacher.subjectsConfigured}
       openDoubtsBadge={openDoubtsBadge}
     >

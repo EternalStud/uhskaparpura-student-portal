@@ -1,5 +1,5 @@
 import { getSupabaseAdmin } from "@/lib/supabase/server";
-import { jsonNoStore, requireRole, validateCsrf } from "@/lib/auth";
+import { guestReadOnlyResponse, jsonNoStore, requireRole, validateCsrf } from "@/lib/auth";
 import { getStudentEnrolledSubjectIds } from "@/app/api/collab/_helpers";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -21,6 +21,9 @@ export async function POST(
 
   if (!session.schoolUdise || !session.student) {
     return jsonNoStore({ error: "Student session required." }, { status: 403 });
+  }
+  if (session.isGuest) {
+    return guestReadOnlyResponse();
   }
 
   const { id } = await context.params;

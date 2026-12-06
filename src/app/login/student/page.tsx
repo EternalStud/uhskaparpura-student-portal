@@ -6,6 +6,7 @@ import {
   AlertCircle,
   ArrowLeft,
   Calendar,
+  Eye,
   GraduationCap,
   Hash,
   KeyRound,
@@ -66,7 +67,44 @@ export default function StudentLoginPage() {
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
   const [submitting, setSubmitting] = useState(false);
+  const [guestLoading, setGuestLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const handleGuestPreview = async () => {
+    setErrorMessage(null);
+    setGuestLoading(true);
+    try {
+      const res = await fetch("/api/auth/guest", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Requested-With": "XMLHttpRequest",
+        },
+        body: JSON.stringify({ role: "student" }),
+      });
+      const data = (await res.json()) as StudentAuthResponse;
+      if (!res.ok || !data.ok) {
+        setErrorMessage(
+          lang === "EN"
+            ? data.error || "Guest preview is currently unavailable."
+            : data.errorHi || data.error || "अतिथि समीक्षा मोड अभी उपलब्ध नहीं है।"
+        );
+        return;
+      }
+      clearUserScopedBrowserState();
+      broadcastAuthEvent("USER_SWITCH", "/login/student");
+      window.location.assign(data.redirectTo || "/student");
+    } catch {
+      setErrorMessage(
+        t(
+          "नेटवर्क समस्या है। कृपया इंटरनेट जांचकर दोबारा प्रयास करें।",
+          "Network error. Please check your connection and try again."
+        )
+      );
+    } finally {
+      setGuestLoading(false);
+    }
+  };
 
   const classOptions = [
     { value: "9", label: t("कक्षा 9 (Class 9)", "Class 9") },
@@ -289,7 +327,7 @@ export default function StudentLoginPage() {
                   "Do not remember your code? Switch to the 'Forgot Code?' tab above."
                 )}
                 leftIcon={<KeyRound className="h-4 w-4" />}
-                inputMode="numeric"
+                inputMode="text"
                 autoComplete="username"
                 required
               />
@@ -458,6 +496,54 @@ export default function StudentLoginPage() {
             >
               {t("शिक्षक लॉगिन पर जाएं", "Go to Teacher Login")}
             </Link>
+          </div>
+        </Card>
+
+        {/* Guest Review / Feedback Preview Card */}
+        <Card variant="warm" padding="md" className="mt-4 space-y-3">
+          <div className="flex items-start gap-3">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-soft text-amber-ink border border-amber-warm/30">
+              <Eye className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-sm font-bold text-ink">
+                {t(
+                  "अतिथि समीक्षा व सुझाव मोड (Guest Review Preview)",
+                  "Guest Review / Feedback Preview"
+                )}
+              </h2>
+              <p className="mt-0.5 text-xs text-ink-secondary leading-relaxed">
+                {t(
+                  "कक्षा 10 के सभी विषयों के विज़ुअल नोट्स, अभ्यास और मॉडल पेपर की जाँच के लिए। यह खाता केवल समीक्षा हेतु है और किसी मूल्यांकन में शामिल नहीं होता।",
+                  "Explore all Class 10 visual notes, practice labs, and BSEB model papers. Strictly for content verification & feedback — excluded from evaluations."
+                )}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-warm/25 bg-surface px-3 py-2 text-xs">
+            <div className="space-y-0.5">
+              <span className="text-ink-muted block">
+                {t("सामान्य अतिथि विवरण (वैकल्पिक मैनुअल लॉगिन):", "Common Guest Credentials (optional manual sign-in):")}
+              </span>
+              <span className="font-mono font-bold text-ink">
+                GUEST-STUDENT-10
+              </span>
+              <span className="text-ink-muted mx-1.5">·</span>
+              <span className="font-mono font-bold text-ink">
+                PIN: 1234
+              </span>
+            </div>
+            <Button
+              type="button"
+              variant="amber"
+              size="sm"
+              loading={guestLoading}
+              onClick={handleGuestPreview}
+              leftIcon={<Eye className="h-3.5 w-3.5" />}
+            >
+              {t("1-क्लिक विद्यार्थी समीक्षा", "1-Click Student Preview")}
+            </Button>
           </div>
         </Card>
       </main>

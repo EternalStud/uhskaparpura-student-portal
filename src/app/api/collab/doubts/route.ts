@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
-import { jsonNoStore, requireRole, validateCsrf } from "@/lib/auth";
+import { guestReadOnlyResponse, jsonNoStore, requireRole, validateCsrf } from "@/lib/auth";
 import { sanitizePlainText } from "@/lib/sanitize/content";
 import { getIstDayBoundsUtc } from "@/lib/time/ist";
 import {
@@ -38,6 +38,17 @@ export async function GET(request: Request) {
 
   if (!session.schoolUdise) {
     return jsonNoStore({ error: "School context required." }, { status: 403 });
+  }
+  if (session.isGuest) {
+    return jsonNoStore({
+      ok: true,
+      isGuestPreview: true,
+      scope: session.role === "student" ? "student" : "my",
+      ...(session.role === "student"
+        ? { remainingToday: 0, dailyLimit: STUDENT_DAILY_DOUBT_LIMIT }
+        : { counts: { myUnansweredCount: 0, allUnansweredCount: 0 } }),
+      doubts: [],
+    });
   }
 
   const url = new URL(request.url);
@@ -353,6 +364,9 @@ export async function POST(request: Request) {
 
   if (!session.schoolUdise || !session.student) {
     return jsonNoStore({ error: "Student session required." }, { status: 403 });
+  }
+  if (session.isGuest) {
+    return guestReadOnlyResponse();
   }
 
   let body: unknown;

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
-import { jsonNoStore, requireRole, validateCsrf } from "@/lib/auth";
+import { guestReadOnlyResponse, jsonNoStore, requireRole, validateCsrf } from "@/lib/auth";
 import {
   extractYoutubeVideoId,
   sanitizeMarkdownSource,
@@ -132,6 +132,9 @@ export async function PATCH(
 
   if (!session.schoolUdise) {
     return jsonNoStore({ error: "School context required." }, { status: 403 });
+  }
+  if (session.isGuest) {
+    return guestReadOnlyResponse();
   }
 
   const { id } = await context.params;
@@ -272,6 +275,9 @@ export async function DELETE(
 
   if (!session.schoolUdise) {
     return jsonNoStore({ error: "School context required." }, { status: 403 });
+  }
+  if (session.isGuest) {
+    return guestReadOnlyResponse();
   }
 
   const { id } = await context.params;

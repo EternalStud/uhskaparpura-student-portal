@@ -100,7 +100,7 @@ export async function POST(request: Request) {
       .maybeSingle(),
   ]);
 
-  if (!school || school.status !== "ACTIVE" || !teacher) {
+  if (!school || school.status !== "ACTIVE" || !teacher || teacher.teacher_code === "GUEST-TEACHER") {
     await recordAuthFailure({
       scope: "school-admin-login",
       accountKey,

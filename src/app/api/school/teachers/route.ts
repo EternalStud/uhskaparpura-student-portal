@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { getSupabaseAdmin } from '@/lib/supabase/server';
+import { isMissingColumnError } from '@/lib/supabase/schema-compat';
 import {
   generateActivationCode,
   generateSessionToken,
@@ -76,10 +77,20 @@ export async function GET(request: Request) {
   >();
 
   if (teacherIds.length > 0) {
-    const { data: teacherRows } = await supabase
+    const firstTeachersRes = await supabase
       .from('teachers')
       .select('id, teacher_code, full_name, teacher_title, mobile_last4, must_change_password')
-      .in('id', teacherIds);
+      .in('id', teacherIds)
+      .eq('is_guest', false);
+
+    let teacherRows = firstTeachersRes.data;
+    if (firstTeachersRes.error && isMissingColumnError(firstTeachersRes.error)) {
+      const fallbackRes = await supabase
+        .from('teachers')
+        .select('id, teacher_code, full_name, teacher_title, mobile_last4, must_change_password')
+        .in('id', teacherIds);
+      teacherRows = (fallbackRes.data ?? []).filter((r) => r.teacher_code !== 'GUEST-TEACHER');
+    }
 
     for (const row of teacherRows ?? []) {
       teacherMap.set(row.id, row);

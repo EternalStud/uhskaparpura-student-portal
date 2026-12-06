@@ -2,6 +2,7 @@ import { z } from "zod";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 import {
   generateExamRoomPin,
+  guestReadOnlyResponse,
   jsonNoStore,
   requireRole,
   validateCsrf,
@@ -184,6 +185,9 @@ export async function PATCH(
 
   if (!session.schoolUdise) {
     return jsonNoStore({ error: "School context required." }, { status: 403 });
+  }
+  if (session.isGuest) {
+    return guestReadOnlyResponse();
   }
 
   const { id } = await context.params;

@@ -23,6 +23,7 @@ export default async function StudentLayout({
       rollNo={session.student.rollNo}
       stream={session.student.stream}
       schoolName={session.schoolName}
+      isGuest={Boolean(session.isGuest)}
     >
       {children}
     </StudentShell>

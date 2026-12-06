@@ -1,4 +1,5 @@
 import { getSupabaseAdmin } from "@/lib/supabase/server";
+import { isMissingColumnError } from "@/lib/supabase/schema-compat";
 import { jsonNoStore, requireRole } from "@/lib/auth";
 import { expandSubjectIdsWithAliases } from "@/app/api/student/_helpers";
 import type { ClassNum } from "@/types/database";
@@ -19,6 +20,43 @@ export async function GET(request: Request) {
   const supabase = getSupabaseAdmin();
   const schoolUdise = session.schoolUdise;
   const assignedSubjectIds = session.teacher.assignedSubjectIds;
+
+  // Guest Teacher Preview: zero real student PII (doubts/exams hidden), full Lesson Plan catalog count
+  if (session.isGuest) {
+    const [assignedSubjectsRes, lessonPlanCountRes] = await Promise.all([
+      assignedSubjectIds.length > 0
+        ? supabase
+            .from("subjects")
+            .select("id, class_num, name_hi, name_en, accent_color")
+            .in("id", assignedSubjectIds)
+            .order("class_num", { ascending: true })
+            .order("sort_order", { ascending: true })
+        : Promise.resolve({ data: [] }),
+      supabase.from("lesson_plans").select("id", { count: "exact", head: true }),
+    ]);
+
+    return jsonNoStore({
+      ok: true,
+      isGuestPreview: true,
+      teacher: {
+        fullName: session.teacher.fullName,
+        teacherTitle: session.teacher.teacherTitle,
+        schoolName: session.schoolName,
+        assignedClasses: [9, 10, 11, 12],
+        assignedSubjects: assignedSubjectsRes.data ?? [],
+      },
+      stats: {
+        myOpenDoubtsCount: 0,
+        allSchoolOpenDoubtsCount: 0,
+        activeExamsCount: 0,
+        publishedMaterialsCount: 0,
+        submittedPapersCount: 0,
+        availableLessonPlansCount: lessonPlanCountRes.count ?? 0,
+      },
+      priorityDoubts: [],
+      recentExams: [],
+    });
+  }
 
   const [
     allOpenDoubtsRes,
@@ -97,10 +135,20 @@ export async function GET(request: Request) {
 
   const [studentsRes, subjectsRes, lessonPlanCountRes] = await Promise.all([
     studentIds.length > 0
-      ? supabase
-          .from("students")
-          .select("id, student_name, roll_no, class_num")
-          .in("id", studentIds)
+      ? (async () => {
+          const first = await supabase
+            .from("students")
+            .select("id, student_name, roll_no, class_num")
+            .in("id", studentIds)
+            .eq("is_guest", false);
+          if (first.error && isMissingColumnError(first.error)) {
+            return supabase
+              .from("students")
+              .select("id, student_name, roll_no, class_num")
+              .in("id", studentIds);
+          }
+          return first;
+        })()
       : Promise.resolve({ data: [] }),
     subjectIdsToFetch.length > 0
       ? supabase
@@ -113,6 +161,7 @@ export async function GET(request: Request) {
 
   const studentMap = new Map((studentsRes.data ?? []).map((s) => [s.id, s]));
   const subjectMap = new Map((subjectsRes.data ?? []).map((s) => [s.id, s]));
+  const nonGuestPriorityDoubts = priorityDoubts.filter((d) => studentMap.has(d.student_id));
 
   return jsonNoStore({
     ok: true,
@@ -133,7 +182,7 @@ export async function GET(request: Request) {
       submittedPapersCount: submissionsCountRes.count ?? 0,
       availableLessonPlansCount: lessonPlanCountRes.count ?? 0,
     },
-    priorityDoubts: priorityDoubts.map((d) => {
+    priorityDoubts: nonGuestPriorityDoubts.map((d) => {
       const stu = studentMap.get(d.student_id);
       const subj = subjectMap.get(d.subject_id);
       return {

@@ -1,5 +1,6 @@
 import { getSupabaseAdmin } from "@/lib/supabase/server";
-import { jsonNoStore, requireRole } from "@/lib/auth";
+import { isMissingColumnError } from "@/lib/supabase/schema-compat";
+import { guestReadOnlyResponse, jsonNoStore, requireRole } from "@/lib/auth";
 import {
   isRealtimeJwtConfigured,
   mintRealtimeExamJwt,
@@ -26,6 +27,9 @@ export async function GET(
 
   if (!session.schoolUdise) {
     return jsonNoStore({ error: "School context required." }, { status: 403 });
+  }
+  if (session.isGuest) {
+    return guestReadOnlyResponse();
   }
 
   const { id } = await context.params;
@@ -81,8 +85,34 @@ export async function GET(
       .eq("school_udise", session.schoolUdise),
   ]);
 
-  const roster = rosterRows ?? [];
-  const allAttempts = attempts ?? [];
+  const rawRoster = rosterRows ?? [];
+  const rawAttempts = attempts ?? [];
+
+  // Strictly exclude any guest preview student from live exam analytics & roster
+  const participantStudentIds = Array.from(
+    new Set([
+      ...rawRoster.map((r) => r.student_id),
+      ...rawAttempts.map((a) => a.student_id),
+    ])
+  );
+  const guestStudentIdSet = new Set<string>();
+  if (participantStudentIds.length > 0) {
+    const guestStudentsRes = await supabase
+      .from("students")
+      .select("id")
+      .in("id", participantStudentIds)
+      .eq("is_guest", true);
+    if (!guestStudentsRes.error) {
+      for (const gs of guestStudentsRes.data ?? []) {
+        guestStudentIdSet.add(gs.id);
+      }
+    } else if (!isMissingColumnError(guestStudentsRes.error)) {
+      // Ignore transient error cleanly; non-guest invariant also enforced on /api/exams/join
+    }
+  }
+
+  const roster = rawRoster.filter((r) => !guestStudentIdSet.has(r.student_id));
+  const allAttempts = rawAttempts.filter((a) => !guestStudentIdSet.has(a.student_id));
   const snapshot = Array.isArray(exam.questions_snapshot) ? exam.questions_snapshot : [];
 
   const maxMarks = snapshot.reduce(

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
-import { jsonNoStore, requireRole, validateCsrf } from "@/lib/auth";
+import { guestReadOnlyResponse, jsonNoStore, requireRole, validateCsrf } from "@/lib/auth";
 import { sanitizeMarkdownSource } from "@/lib/sanitize/content";
 import { verifyOwnedSchoolMedia } from "@/app/api/collab/_helpers";
 
@@ -30,6 +30,9 @@ export async function POST(
 
   if (!session.schoolUdise || !session.teacher) {
     return jsonNoStore({ error: "Verified teacher session required." }, { status: 403 });
+  }
+  if (session.isGuest) {
+    return guestReadOnlyResponse();
   }
 
   const { id } = await context.params;

@@ -512,6 +512,47 @@ export async function POST(request: Request) {
   const rawPoints = correctCount * 10 + (totalEvaluated - correctCount) * 2;
   const pointsAwarded = Math.min(120, Math.max(2, rawPoints));
 
+  // Guest Student Preview: return exact grading & instant feedback with ZERO database writes
+  if (session.isGuest) {
+    const prevProg = existingChapterProgRes.data;
+    const nextAttempted = (prevProg?.practice_attempted ?? 0) + mcqAttemptedDelta;
+    const nextCorrect = (prevProg?.practice_correct ?? 0) + mcqCorrectDelta;
+    const nextPlayCompleted = Boolean(prevProg?.play_completed) || solvedAnyPlayLab;
+    const nextSubjectiveCompleted =
+      Boolean(prevProg?.subjective_completed) || solvedAnySubjective;
+    const notesPct = prevProg?.notes_completed ? 100 : prevProg?.notes_progress_pct ?? 0;
+    const quizMasteryPct =
+      nextAttempted > 0 ? Math.round((nextCorrect / nextAttempted) * 100) : 0;
+
+    const fourStage = computeFourStageProgress({
+      notesCompleted: Boolean(prevProg?.notes_completed),
+      notesProgressPct: notesPct,
+      playCompleted: nextPlayCompleted,
+      quizMasteryPct,
+      subjectiveCompleted: nextSubjectiveCompleted,
+      hasSubjective,
+    });
+    const finalMasteryPct = Math.max(prevProg?.mastery_pct ?? 0, fourStage.totalPct);
+
+    return jsonNoStore({
+      ok: true,
+      duplicate: false,
+      isGuestPreview: true,
+      attemptId,
+      totalQuestions: totalEvaluated,
+      correctCount,
+      accuracyPct: Math.round((correctCount / totalEvaluated) * 100),
+      pointsAwarded: 0,
+      playCompleted: nextPlayCompleted,
+      subjectiveCompleted: nextSubjectiveCompleted,
+      chapterMasteryPct: finalMasteryPct,
+      fourStage,
+      chapterMedal: computeChapterMedal(finalMasteryPct),
+      reward: null,
+      results: gradedResults,
+    });
+  }
+
   // 6. Batch 2: Insert idempotent practice_sessions row AND fetch chapter MCQ mastery in parallel!
   const [sessionInsertRes, allMcqMasteryRes] = await Promise.all([
     supabase.from("practice_sessions").insert({

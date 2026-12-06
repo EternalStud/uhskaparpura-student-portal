@@ -1,4 +1,5 @@
 import { getSupabaseAdmin } from '@/lib/supabase/server';
+import { isMissingColumnError } from '@/lib/supabase/schema-compat';
 import { jsonNoStore } from '@/lib/auth';
 import { requireSchoolAdmin } from '@/lib/auth/school-admin-guard';
 
@@ -19,7 +20,7 @@ export async function GET(request: Request) {
 
   const [
     { data: school },
-    { data: students },
+    studentsRes,
     { data: schoolTeachers },
     { data: doubts },
     { data: subjects },
@@ -36,7 +37,8 @@ export async function GET(request: Request) {
     supabase
       .from('students')
       .select('class_num, stream, is_active, subjects_configured')
-      .eq('school_udise', udise),
+      .eq('school_udise', udise)
+      .eq('is_guest', false),
     supabase
       .from('school_teachers')
       .select('teacher_id, is_school_admin, is_active, subjects_configured, assigned_classes, assigned_subject_ids')
@@ -60,6 +62,31 @@ export async function GET(request: Request) {
       .order('created_at', { ascending: false })
       .limit(15),
   ]);
+
+  let students = studentsRes.data;
+  if (studentsRes.error && isMissingColumnError(studentsRes.error)) {
+    const fallbackRes = await supabase
+      .from('students')
+      .select('class_num, stream, is_active, subjects_configured')
+      .eq('school_udise', udise);
+    students = fallbackRes.data;
+  }
+
+  // Exclude seeded guest teachers from institutional staff counts
+  const teacherIds = (schoolTeachers ?? []).map((t) => t.teacher_id);
+  const guestTeacherIdSet = new Set<string>();
+  if (teacherIds.length > 0) {
+    const guestTeachersRes = await supabase
+      .from('teachers')
+      .select('id')
+      .in('id', teacherIds)
+      .eq('is_guest', true);
+    if (!guestTeachersRes.error) {
+      for (const row of guestTeachersRes.data ?? []) {
+        guestTeacherIdSet.add(row.id);
+      }
+    }
+  }
 
   const classCounts: Record<number, number> = { 9: 0, 10: 0, 11: 0, 12: 0 };
   const streamCounts: Record<string, number> = {
@@ -85,7 +112,9 @@ export async function GET(request: Request) {
     }
   }
 
-  const activeTeachers = (schoolTeachers ?? []).filter((t) => t.is_active);
+  const activeTeachers = (schoolTeachers ?? []).filter(
+    (t) => t.is_active && !guestTeacherIdSet.has(t.teacher_id)
+  );
   const configuredTeachers = activeTeachers.filter(
     (t) => t.subjects_configured || (t.assigned_subject_ids?.length ?? 0) > 0
   );

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { getSupabaseAdmin } from '@/lib/supabase/server';
-import { jsonNoStore, requireRole, validateCsrf } from '@/lib/auth';
+import { guestReadOnlyResponse, jsonNoStore, requireRole, validateCsrf } from '@/lib/auth';
 import {
   getUploadPolicyForMime,
   resolveVaultFolderId,
@@ -29,6 +29,9 @@ export async function POST(request: Request) {
   );
   if (!auth.ok) return auth.response;
   const { session } = auth;
+  if (session.isGuest) {
+    return guestReadOnlyResponse();
+  }
 
   let body: unknown;
   try {

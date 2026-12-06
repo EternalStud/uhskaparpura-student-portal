@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { getSupabaseAdmin } from '@/lib/supabase/server';
 import {
+  guestReadOnlyResponse,
   jsonNoStore,
   requireRole,
   validateCsrf,
@@ -67,6 +68,9 @@ export async function POST(request: Request) {
   );
   if (!auth.ok) return auth.response;
   const { session } = auth;
+  if (session.isGuest) {
+    return guestReadOnlyResponse();
+  }
 
   // Anti-burst guard (max 30 session requests per 5 mins per principal)
   const burst = await consumePrincipalRateLimit(

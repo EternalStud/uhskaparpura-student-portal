@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   ClipboardCheck,
   Clock,
+  FileCheck2,
   Flame,
   Layers,
   Lock,
@@ -561,8 +562,36 @@ export function StudentHomeClient() {
         </section>
       )}
 
-      {/* Quick Action Strip: Revision Queue + Active Exams */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {/* Quick Action Strip: BSEB Model Papers + Revision Queue + Active Exams */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card
+          variant="interactive"
+          padding="sm"
+          className="flex items-center justify-between gap-3 border-emerald-mastery/30"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="inline-flex h-11 w-11 items-center justify-center rounded-lg bg-emerald-soft text-emerald-ink shrink-0">
+              <FileCheck2 className="h-5 w-5" />
+            </span>
+            <div className="min-w-0">
+              <div className="font-bold text-sm text-ink">
+                {t("बोर्ड मॉडल पेपर (Model Papers)", "BSEB Board Model Papers")}
+              </div>
+              <p className="text-xs text-ink-secondary truncate">
+                {t(
+                  "OMR + विषयनिष्ठ पूर्ण बोर्ड परीक्षा मॉक अभ्यास",
+                  "Full-length OMR & subjective board exam simulator"
+                )}
+              </p>
+            </div>
+          </div>
+          <Link href="/student/model-papers">
+            <Button size="sm" variant="emerald">
+              {t("अभ्यास", "Practice")}
+            </Button>
+          </Link>
+        </Card>
+
         <Card
           variant="interactive"
           padding="sm"

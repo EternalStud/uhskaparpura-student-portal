@@ -16,6 +16,7 @@ export default async function SchoolAdminLayout({
   }
 
   const isSchoolAdmin =
+    !session.isGuest &&
     (session.role === "school_admin" ||
       (session.role === "teacher" && session.teacher?.isSchoolAdmin)) &&
     Boolean(session.schoolUdise);

@@ -80,6 +80,7 @@ export type ExamSolutionPolicy =
   | 'IMMEDIATE_ON_SUBMIT'
   | 'TEACHER_ONLY';
 export type ExamAttemptStatus = 'JOINED' | 'IN_PROGRESS' | 'SUBMITTED';
+export type ModelPaperMode = 'FULL_BOARD' | 'MINI_MOCK';
 
 // =============================================================================
 // JSONB DOMAIN STRUCTURES — CURRICULUM, VISUALS, LESSON PLANS & EXAMS
@@ -618,6 +619,7 @@ export interface TeacherRow {
   reset_code_hash: string | null;
   reset_code_expires_at: string | null;
   token_version: number;
+  is_guest?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -660,6 +662,7 @@ export interface StudentRow {
   week_start_ist: string | null;
   badges: StudentBadge[];
   token_version: number;
+  is_guest?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -1012,6 +1015,37 @@ export interface LiveExamRosterRow {
   updated_at: string;
 }
 
+export interface ModelPaperWeakChapter {
+  chapterId: string;
+  chapterNo?: number;
+  titleHi?: string;
+  titleEn?: string;
+  subjectId?: string | null;
+  accuracyPct?: number;
+  correctCount?: number;
+  totalCount?: number;
+}
+
+export interface ModelPaperAttemptRow {
+  id: string;
+  student_id: string;
+  school_udise: string;
+  paper_key: string;
+  subject_id: string | null;
+  mode: ModelPaperMode;
+  total_marks: number;
+  omr_score: number;
+  omr_max: number;
+  subjective_score: number;
+  subjective_max: number;
+  total_score: number;
+  percentage: number;
+  predicted_bseb_band: string;
+  weak_chapters_json: ModelPaperWeakChapter[];
+  duration_seconds: number;
+  completed_at: string;
+}
+
 // =============================================================================
 // SUPABASE TYPED DATABASE SCHEMA HELPER
 // =============================================================================
@@ -1036,7 +1070,7 @@ export interface Database {
       >;
       teachers: TableDef<
         TeacherRow,
-        'id' | 'teacher_title' | 'mobile_hash' | 'mobile_last4' | 'must_change_password' | 'activation_code_hash' | 'reset_code_hash' | 'reset_code_expires_at' | 'token_version' | 'created_at' | 'updated_at'
+        'id' | 'teacher_title' | 'mobile_hash' | 'mobile_last4' | 'must_change_password' | 'activation_code_hash' | 'reset_code_hash' | 'reset_code_expires_at' | 'token_version' | 'is_guest' | 'created_at' | 'updated_at'
       >;
       school_teachers: TableDef<
         SchoolTeacherRow,
@@ -1044,7 +1078,7 @@ export interface Database {
       >;
       students: TableDef<
         StudentRow,
-        'id' | 'student_code' | 'father_name' | 'gender' | 'stream' | 'section' | 'academic_year' | 'preferred_lang' | 'is_active' | 'subjects_configured' | 'subject_changes_count' | 'pin_hash' | 'mastery_points' | 'weekly_points' | 'streak_days' | 'last_active_ist' | 'week_start_ist' | 'badges' | 'token_version' | 'created_at' | 'updated_at'
+        'id' | 'student_code' | 'father_name' | 'gender' | 'stream' | 'section' | 'academic_year' | 'preferred_lang' | 'is_active' | 'subjects_configured' | 'subject_changes_count' | 'pin_hash' | 'mastery_points' | 'weekly_points' | 'streak_days' | 'last_active_ist' | 'week_start_ist' | 'badges' | 'token_version' | 'is_guest' | 'created_at' | 'updated_at'
       >;
       user_sessions: TableDef<
         UserSessionRow,
@@ -1132,6 +1166,10 @@ export interface Database {
       live_exam_roster: TableDef<
         LiveExamRosterRow,
         'status' | 'answered_count' | 'total_questions' | 'score' | 'accuracy' | 'tab_switches' | 'updated_at'
+      >;
+      model_paper_attempts: TableDef<
+        ModelPaperAttemptRow,
+        'id' | 'subject_id' | 'weak_chapters_json' | 'duration_seconds' | 'completed_at'
       >;
     };
     Views: Record<string, never>;

@@ -1,6 +1,6 @@
 import { requireRole, jsonNoStore } from "@/lib/auth/session";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
-import { normalizeSubjectRow } from "@/lib/supabase/schema-compat";
+import { isMissingColumnError, normalizeSubjectRow } from "@/lib/supabase/schema-compat";
 import { getIstDayBoundsUtc, getIstWeekStart, getTodayIst } from "@/lib/time/ist";
 import {
   checkActiveLivePinExamLock,
@@ -67,16 +67,34 @@ export async function GET(request: Request) {
       .eq("student_id", session.principalId)
       .gte("created_at", todayStartUtc)
       .lte("created_at", todayEndUtc),
-    supabase
-      .from("students")
-      .select("id, student_name, roll_no, weekly_points, mastery_points, streak_days, week_start_ist")
-      .eq("school_udise", session.schoolUdise!)
-      .eq("class_num", studentInfo.classNum)
-      .eq("is_active", true)
-      .gt("weekly_points", 0)
-      .order("weekly_points", { ascending: false })
-      .order("mastery_points", { ascending: false })
-      .limit(5),
+    session.isGuest
+      ? Promise.resolve({ data: [] })
+      : (async () => {
+          const first = await supabase
+            .from("students")
+            .select("id, student_name, roll_no, weekly_points, mastery_points, streak_days, week_start_ist")
+            .eq("school_udise", session.schoolUdise!)
+            .eq("class_num", studentInfo.classNum)
+            .eq("is_active", true)
+            .eq("is_guest", false)
+            .gt("weekly_points", 0)
+            .order("weekly_points", { ascending: false })
+            .order("mastery_points", { ascending: false })
+            .limit(5);
+          if (first.error && isMissingColumnError(first.error)) {
+            return supabase
+              .from("students")
+              .select("id, student_name, roll_no, weekly_points, mastery_points, streak_days, week_start_ist")
+              .eq("school_udise", session.schoolUdise!)
+              .eq("class_num", studentInfo.classNum)
+              .eq("is_active", true)
+              .gt("weekly_points", 0)
+              .order("weekly_points", { ascending: false })
+              .order("mastery_points", { ascending: false })
+              .limit(5);
+          }
+          return first;
+        })(),
     supabase
       .from("exams")
       .select("id, title, exam_mode, subject_id, status, starts_at, ends_at, duration_mins")

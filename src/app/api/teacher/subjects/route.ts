@@ -6,7 +6,7 @@ import {
   SUBJECT_SELECT_FULL,
   SUBJECT_SELECT_LEGACY,
 } from "@/lib/supabase/schema-compat";
-import { jsonNoStore, requireRole, validateCsrf } from "@/lib/auth";
+import { guestReadOnlyResponse, jsonNoStore, requireRole, validateCsrf } from "@/lib/auth";
 import type { ClassNum, SubjectRow } from "@/types/database";
 
 const saveTeacherSubjectsSchema = z.object({
@@ -107,6 +107,9 @@ export async function POST(request: Request) {
 
   if (!session.schoolUdise || !session.teacher) {
     return jsonNoStore({ error: "School teacher profile not found." }, { status: 403 });
+  }
+  if (session.isGuest) {
+    return guestReadOnlyResponse();
   }
 
   let body: unknown;

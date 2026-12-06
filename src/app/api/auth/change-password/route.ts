@@ -3,6 +3,7 @@ import { getSupabaseAdmin } from "@/lib/supabase/server";
 import {
   applySessionCookie,
   createSession,
+  guestReadOnlyResponse,
   hashPassword,
   jsonNoStore,
   requireRole,
@@ -27,6 +28,9 @@ export async function POST(request: Request) {
   if (!auth.ok) return auth.response;
 
   const { session } = auth;
+  if (session.isGuest) {
+    return guestReadOnlyResponse();
+  }
 
   let body: unknown;
   try {

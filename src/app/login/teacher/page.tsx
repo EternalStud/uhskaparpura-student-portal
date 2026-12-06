@@ -75,14 +75,54 @@ export default function TeacherLoginPage() {
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
   const [submitting, setSubmitting] = useState(false);
+  const [guestLoading, setGuestLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const handleGuestPreview = async () => {
+    setErrorMessage(null);
+    setActivationNotice(null);
+    setGuestLoading(true);
+    try {
+      const res = await fetch("/api/auth/guest", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Requested-With": "XMLHttpRequest",
+        },
+        body: JSON.stringify({ role: "teacher" }),
+      });
+      const data = (await res.json()) as TeacherAuthResponse;
+      if (!res.ok || !data.ok) {
+        setErrorMessage(
+          lang === "EN"
+            ? data.error || "Guest teacher preview is currently unavailable."
+            : data.errorHi || data.error || "अतिथि शिक्षक समीक्षा मोड अभी उपलब्ध नहीं है।"
+        );
+        return;
+      }
+      clearUserScopedBrowserState();
+      broadcastAuthEvent("USER_SWITCH", "/login/teacher");
+      window.location.assign(data.redirectTo || "/teacher");
+    } catch {
+      setErrorMessage(
+        t(
+          "नेटवर्क त्रुटि। कृपया पुनः प्रयास करें।",
+          "Network error. Please try again."
+        )
+      );
+    } finally {
+      setGuestLoading(false);
+    }
+  };
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
     setActivationNotice(null);
 
-    if (!/^\d{11}$/.test(schoolUdise)) {
+    const isGuestCode = teacherCode.trim().toUpperCase() === "GUEST-TEACHER";
+
+    if (!isGuestCode && !/^\d{11}$/.test(schoolUdise)) {
       setErrorMessage(
         t(
           "कृपया अपना विद्यालय चुनें या सही 11-अंकीय UDISE कोड दर्ज करें।",
@@ -679,6 +719,54 @@ export default function TeacherLoginPage() {
             >
               {t("विद्यालय व्यवस्थापक लॉगिन", "School Admin Login")}
             </Link>
+          </div>
+        </Card>
+
+        {/* Guest Review / Feedback Preview Card */}
+        <Card variant="warm" padding="md" className="mt-4 space-y-3">
+          <div className="flex items-start gap-3">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-soft text-amber-ink border border-amber-warm/30">
+              <Eye className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-sm font-bold text-ink">
+                {t(
+                  "अतिथि शिक्षक समीक्षा व सुझाव मोड (Guest Review Preview)",
+                  "Guest Review / Feedback Preview"
+                )}
+              </h2>
+              <p className="mt-0.5 text-xs text-ink-secondary leading-relaxed">
+                {t(
+                  "सभी पाठ योजनाओं, पंक्ति-दर-पंक्ति अनुवाद, पाठ्यपुस्तक प्रश्नोत्तर व प्रश्न बैंक की समीक्षा के लिए। केवल पठन हेतु (कोई व्यवस्थापक अधिकार या छात्र डेटा नहीं)।",
+                  "Inspect all BSEB Lesson Plans, Line-by-Line Translations, Textbook Q&As, and Question Bank. Read-only for content verification & feedback (excluded from evaluations, zero admin access)."
+                )}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-warm/25 bg-surface px-3 py-2 text-xs">
+            <div className="space-y-0.5">
+              <span className="text-ink-muted block">
+                {t("सामान्य अतिथि विवरण (वैकल्पिक मैनुअल लॉगिन):", "Common Guest Credentials (optional manual sign-in):")}
+              </span>
+              <span className="font-mono font-bold text-ink">
+                GUEST-TEACHER
+              </span>
+              <span className="text-ink-muted mx-1.5">·</span>
+              <span className="font-mono font-bold text-ink">
+                Guest@2026
+              </span>
+            </div>
+            <Button
+              type="button"
+              variant="amber"
+              size="sm"
+              loading={guestLoading}
+              onClick={handleGuestPreview}
+              leftIcon={<Eye className="h-3.5 w-3.5" />}
+            >
+              {t("1-क्लिक शिक्षक समीक्षा", "1-Click Teacher Preview")}
+            </Button>
           </div>
         </Card>
       </main>

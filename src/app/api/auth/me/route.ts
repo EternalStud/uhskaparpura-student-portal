@@ -19,6 +19,7 @@ export async function GET(request: Request) {
       schoolStatus: session.schoolStatus,
       activeWorkspace: session.activeWorkspace,
       expiresAt: session.expiresAt,
+      isGuest: Boolean(session.isGuest),
       student: session.student ?? null,
       teacher: session.teacher ?? null,
       superAdmin: session.superAdmin ?? null,
