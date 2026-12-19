@@ -19,6 +19,7 @@ import { buildSafePdfTitle } from "@/lib/print/pdf-filename";
 import { BiText, useLanguage } from "@/components/providers/LanguageProvider";
 import {
   Badge,
+  BiMathText,
   Button,
   Card,
   MathMarkdown,
@@ -491,9 +492,9 @@ export function StudentExamRunnerClient({ examId }: { examId: string }) {
                       >
                         {isCorrectOpt && <CheckCircle2 className="h-4 w-4 shrink-0" />}
                         {isPickedWrong && <XCircle className="h-4 w-4 shrink-0" />}
-                        <span>
+                        <span className="min-w-0 flex-1">
                           <strong>({opt.key})</strong>{" "}
-                          <BiText hi={opt.text_hi} en={opt.text_en} inline />
+                          <BiMathText hi={opt.text_hi} en={opt.text_en} inline />
                         </span>
                       </div>
                     );
@@ -602,7 +603,8 @@ export function StudentExamRunnerClient({ examId }: { examId: string }) {
                   type="button"
                   onClick={() => handleSelectOption(activeQ.questionId, opt.key)}
                   className={cn(
-                    "w-full flex items-start gap-3 rounded-paper border px-4 py-3.5 text-left transition-all duration-150 min-h-[54px] active:scale-[0.98]",
+                    "w-full flex items-start gap-3 rounded-paper border px-4 py-3.5 text-left min-h-[54px]",
+                    "transition-[transform,background-color,border-color,color,box-shadow] duration-150 [transition-timing-function:var(--ease-out-ui)] active:scale-[0.97]",
                     selected
                       ? "border-indigo-academic bg-indigo-soft ring-2 ring-indigo-academic/25 text-ink font-semibold"
                       : "border-hairline bg-surface hover:bg-surface-subtle text-ink"
@@ -619,7 +621,7 @@ export function StudentExamRunnerClient({ examId }: { examId: string }) {
                     {opt.key}
                   </span>
                   <span dir="auto" className="text-sm sm:text-[15px] leading-snug flex-1 min-w-0">
-                    <BiText hi={opt.text_hi} en={opt.text_en} />
+                    <BiMathText hi={opt.text_hi} en={opt.text_en} inline />
                   </span>
                 </button>
               );

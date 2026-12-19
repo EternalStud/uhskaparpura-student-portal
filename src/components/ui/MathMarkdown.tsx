@@ -5,6 +5,7 @@ import katex from "katex";
 import { marked } from "marked";
 import sanitizeHtml from "sanitize-html";
 import { hasUrduScript, isPredominantlyUrdu } from "@/lib/i18n/script";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { cn } from "./cn";
 
 const SENTINEL_START = "\uE000";
@@ -286,12 +287,94 @@ export function MathMarkdown({
     <div
       dir="auto"
       className={cn(
-        "prose-textbook break-words",
+        "prose-textbook min-w-0 max-w-full break-words",
         containsUrdu && "urdu-prose",
         mostlyUrdu && "urdu-text",
         className
       )}
       dangerouslySetInnerHTML={{ __html: html }}
     />
+  );
+}
+
+export interface BiMathTextProps {
+  hi: string;
+  en: string;
+  inline?: boolean;
+  className?: string;
+  secondaryClassName?: string;
+}
+
+/**
+ * Bilingual text + KaTeX math renderer that respects active language (HI / EN / BOTH),
+ * deduplicates identical math expressions (e.g., `$45^\circ$`) in BOTH mode,
+ * and handles Devanagari + Urdu RTL cleanly.
+ */
+export function BiMathText({
+  hi,
+  en,
+  inline = true,
+  className,
+  secondaryClassName,
+}: BiMathTextProps) {
+  const { lang } = useLanguage();
+  const hiClean = (hi ?? "").trim();
+  const enClean = (en ?? "").trim();
+
+  if (lang === "HI") {
+    return (
+      <MathMarkdown
+        content={hiClean || enClean}
+        inline={inline}
+        className={className}
+      />
+    );
+  }
+
+  if (lang === "EN") {
+    return (
+      <MathMarkdown
+        content={enClean || hiClean}
+        inline={inline}
+        className={className}
+      />
+    );
+  }
+
+  // BOTH mode: avoid rendering duplicate identical math/symbolic options twice
+  if (!enClean || !hiClean || hiClean === enClean) {
+    return (
+      <MathMarkdown
+        content={hiClean || enClean}
+        inline={inline}
+        className={className}
+      />
+    );
+  }
+
+  if (inline) {
+    return (
+      <span className={cn("inline", className)}>
+        <MathMarkdown content={hiClean} inline />
+        <span className="mx-1.5 text-ink-muted" aria-hidden="true">
+          /
+        </span>
+        <MathMarkdown
+          content={enClean}
+          inline
+          className={cn("text-ink-secondary font-normal", secondaryClassName)}
+        />
+      </span>
+    );
+  }
+
+  return (
+    <div className={cn("min-w-0 max-w-full space-y-1", className)}>
+      <MathMarkdown content={hiClean} />
+      <MathMarkdown
+        content={enClean}
+        className={cn("text-sm text-ink-secondary font-normal", secondaryClassName)}
+      />
+    </div>
   );
 }

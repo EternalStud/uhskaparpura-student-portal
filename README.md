@@ -8,15 +8,15 @@ A bilingual (Hindi-first, English, and Dual mode) academic learning, interactive
 
 ---
 
-## Curriculum & Platform Scale (v2.9)
+## Curriculum & Platform Scale (v2.10)
 
 | Asset | Verified Count | Highlights |
 | :--- | :---: | :--- |
 | **Subjects** | **104** | 102 official BSEB Class 9–12 subjects (Secondary + Arts / Science / Commerce) + **2 Universal Skill Labs** (`skill-ict-lab`, `skill-eng-foundation`) |
-| **Published Chapters** | **158** | Official BSEB syllabus chapters + ICT & Digital Skills Lab (6) + English Foundation (5) + Complete Class 10 Mathematics (15) + Complete Class 10 Science (16) + Complete Class 10 Social Science All-5-Books (14) + Class 10 Hindi Godhuli-2/Varnika-2/Vyakaran (14) + Class 10 English Panorama/Reader/Grammar (12) + Class 10 Sanskrit Piyusham-2 & Vyakaran/Rachana (16) + Class 10 Urdu MIL Darakhshan-2/Roshni/Qawaid (12) + Class 9/11/12 English (9) |
-| **Gold Visual Chapters** | **122** | Bilingual mindmaps, analogies, declarative SVG diagrams, KaTeX math/chemistry/physics formulas, Hindi/Sanskrit/Urdu Nastaliq RTL pronunciation cards, line-by-line translations, SCERT/NCERT Q&A, BSEB PYQ banks & Web Speech Read-Aloud (`hi-IN`/`en-IN`/`ur-PK`) |
-| **Teacher Lesson Plans** | **122** | Period-wise teaching flow, blackboard summaries, common student misconceptions, classroom demonstrations & print-ready tiered homework |
-| **Question Bank** | **2,221** | **1,829 Practice** + **392 Exam-Only** across 10 modes (`MCQ`, `FLASHCARD`, `SENTENCE_BUILDER`, `MATCH_PAIRS`, `SHORT_2M`, `LONG_5M`, `SCENARIO_LAB`, `SHORTCUT_STUDIO`, `EXCEL_SANDBOX`, `DIAGRAM_LABEL`) + Overall Class 10 BSEB Board Model Paper Simulator |
+| **Published Chapters** | **192** | Official BSEB syllabus chapters + ICT & Digital Skills Lab (6) + English Foundation (5) + Complete Class 10 Mathematics (15), Science (16), Social Science All-5-Books (14), Hindi Godhuli-2/Varnika-2 (14), English Panorama/Reader (12), Sanskrit Piyusham-2 (16), Urdu MIL Darakhshan-2/Roshni (12), **Non-Hindi Kislay-3 (12)** + **Complete Class 9 Hindi Godhuli-1/Varnika-1 (12)** + **Complete Class 9 Non-Hindi Kislay-2 (10)** + Class 9/11/12 English (9) |
+| **Gold Visual Chapters** | **156** | Bilingual mindmaps, analogies, declarative SVG diagrams, KaTeX math/chemistry/physics formulas, Hindi/Sanskrit/Urdu Nastaliq RTL pronunciation cards, line-by-line translations, SCERT/NCERT Q&A, BSEB PYQ banks & Web Speech Read-Aloud (`hi-IN`/`en-IN`/`ur-PK`) |
+| **Teacher Lesson Plans** | **156** | Period-wise teaching flow, blackboard summaries, common student misconceptions, classroom demonstrations & print-ready tiered homework |
+| **Question Bank** | **2,901** | **2,373 Practice** + **528 Exam-Only** across 10 modes (`MCQ`, `FLASHCARD`, `SENTENCE_BUILDER`, `MATCH_PAIRS`, `SHORT_2M`, `LONG_5M`, `SCENARIO_LAB`, `SHORTCUT_STUDIO`, `EXCEL_SANDBOX`, `DIAGRAM_LABEL`) + All-8-Subject Class 10 BSEB Board Model Paper Simulator & Official Matric/Inter Pattern Guide |
 
 ---
 
@@ -54,9 +54,9 @@ A bilingual (Hindi-first, English, and Dual mode) academic learning, interactive
    ```
    Fill in all 15 required variables (Supabase keys, `openssl rand -hex 32` secrets, Cloudflare Turnstile, Google One OAuth2, Gemini API key, and `CRON_SECRET`) in `.env.local`. Never commit `.env.local`.
 
-3. **Apply Supabase SQL migrations (`001`–`023`)**
+3. **Apply Supabase SQL migrations (`001`–`026`)**
    - **Automated CLI (Recommended):** use `node scripts/apply-migrations.mjs` (see subsection below).
-   - **Fresh database (all 23 migrations + verification query):** paste and run [`supabase/ALL_MIGRATIONS_COMBINED.sql`](./supabase/ALL_MIGRATIONS_COMBINED.sql) in **Supabase → SQL Editor → New Query**.
+   - **Fresh database (all 26 migrations + verification query):** paste and run [`supabase/ALL_MIGRATIONS_COMBINED.sql`](./supabase/ALL_MIGRATIONS_COMBINED.sql) in **Supabase → SQL Editor → New Query**.
    - **Existing database already on `001`–`003` (incremental Sprint 1–3 ICT & English upgrade):** paste and run [`supabase/SPRINT_ICT_ENGLISH_UPGRADE.sql`](./supabase/SPRINT_ICT_ENGLISH_UPGRADE.sql) in **Supabase → SQL Editor → New Query**.
    - **Individual migration files** (100% idempotent, in order):
      1. `supabase/migrations/001_v2_multitenant_schema.sql`
@@ -82,6 +82,9 @@ A bilingual (Hindi-first, English, and Dual mode) academic learning, interactive
      21. `supabase/migrations/021_seed_class10_math_part2.sql`
      22. `supabase/migrations/022_seed_class10_science_part1_chem_bio.sql`
      23. `supabase/migrations/023_seed_class10_science_part2_phy_env.sql`
+     24. `supabase/migrations/024_seed_class10_nhl_complete.sql`
+     25. `supabase/migrations/025_seed_class9_hindi_complete.sql`
+     26. `supabase/migrations/026_seed_class9_nhl_complete.sql`
 
 4. **Verify live environment & database integrity**
    ```bash
@@ -133,7 +136,7 @@ Apply `004`–`007` and all future `008`–`099` subject seeds directly from the
 | Command | Purpose |
 | :--- | :--- |
 | `node scripts/apply-migrations.mjs [--from 004] [--file <path>] [--dry-run] [--force]` | Automated idempotent Supabase SQL migration runner (Mode A HTTPS Management API via `SUPABASE_ACCESS_TOKEN` or Mode B `psql` via `SUPABASE_DB_URL`), tracking runs in RLS-locked `public._applied_migrations` with live post-apply table counts |
-| `node scripts/preflight-check.mjs` | Zero-secret preflight verifier for all 15 env vars, Supabase `001`–`023` schema & seed integrity (`syllabus_alias_of`, `play_completed`, 104 subjects, 158 chapters, 122 notes/plans, 2,221 questions), OAuth lease RPC, 5 TB Google One Drive Vault writability, and Gemini API reachability |
+| `node scripts/preflight-check.mjs` | Zero-secret preflight verifier for all 15 env vars, Supabase `001`–`026` schema & seed integrity (`syllabus_alias_of`, `play_completed`, 104 subjects, 192 chapters, 156 notes/plans, 2,901 questions), OAuth lease RPC, 5 TB Google One Drive Vault writability, and Gemini API reachability |
 | `node scripts/super-admin-recovery.mjs <list\|bootstrap\|reset-password\|reset-totp>` | Bootstrap or recover Super Admin credentials & TOTP 2FA directly against Supabase via `service_role` |
 | `node scripts/generate-google-oauth-token.mjs` | Generate a production Google One Drive OAuth2 refresh token and initialize the `StudentsOfBihar_Vault` root folder |
 

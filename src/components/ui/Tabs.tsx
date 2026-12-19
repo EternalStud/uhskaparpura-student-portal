@@ -28,6 +28,9 @@ export function Tabs<T extends string = string>({
   className,
   ariaLabel = "Section tabs",
 }: TabsProps<T>) {
+  const isFullWidthPills =
+    variant === "pills" && Boolean(className && /\bw-full\b/.test(className));
+
   return (
     <div
       role="tablist"
@@ -52,9 +55,13 @@ export function Tabs<T extends string = string>({
             disabled={item.disabled}
             onClick={() => onChange(item.id)}
             className={cn(
-              "inline-flex items-center justify-center gap-2 whitespace-nowrap font-semibold transition-all duration-150 shrink-0 active:scale-[0.98]",
-              "min-h-[44px] px-3.5 sm:px-4 text-sm",
-              "disabled:opacity-45 disabled:cursor-not-allowed disabled:active:scale-100",
+              "inline-flex items-center justify-center gap-1.5 sm:gap-2 font-semibold",
+              "transition-[transform,background-color,border-color,color,box-shadow] duration-150 [transition-timing-function:var(--ease-out-ui)]",
+              "active:scale-[0.97] disabled:opacity-45 disabled:cursor-not-allowed disabled:active:scale-100",
+              isFullWidthPills
+                ? "flex-1 min-w-0 px-2.5 sm:px-3.5 text-xs sm:text-sm leading-tight text-center"
+                : "whitespace-nowrap shrink-0 px-3.5 sm:px-4 text-sm",
+              "min-h-[44px]",
               variant === "underline"
                 ? cn(
                     "border-b-2 -mb-px rounded-t-md",
@@ -63,7 +70,7 @@ export function Tabs<T extends string = string>({
                       : "border-transparent text-ink-secondary hover:text-ink hover:border-hairline-strong"
                   )
                 : cn(
-                    "rounded-lg min-h-[38px]",
+                    "rounded-lg min-h-[40px]",
                     active
                       ? "bg-surface text-ink shadow-paper border border-hairline"
                       : "text-ink-secondary hover:text-ink border border-transparent"
@@ -71,11 +78,11 @@ export function Tabs<T extends string = string>({
             )}
           >
             {item.icon && <span className="shrink-0 inline-flex">{item.icon}</span>}
-            <span>{item.label}</span>
+            <span className={cn(isFullWidthPills && "truncate")}>{item.label}</span>
             {typeof item.count === "number" && (
               <span
                 className={cn(
-                  "rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none",
+                  "rounded-full px-1.5 py-0.5 text-[11px] font-bold leading-none shrink-0",
                   active
                     ? "bg-indigo-soft text-indigo-ink"
                     : "bg-surface-subtle text-ink-muted"

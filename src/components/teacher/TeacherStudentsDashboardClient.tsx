@@ -572,9 +572,85 @@ export function TeacherStudentsDashboardClient({
             </p>
           </Card>
         ) : (
-          <Card padding="none" className="overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
+          <>
+            {/* Mobile Ergonomic Student Cards (< md) — zero cramped horizontal table scrolling */}
+            <div className="space-y-2.5 md:hidden">
+              {filteredStudents.map((stu) => {
+                const meta = statusMeta(stu.status);
+                return (
+                  <button
+                    key={stu.id}
+                    type="button"
+                    onClick={() => setSelectedStudent(stu)}
+                    className="w-full text-left rounded-paper border border-hairline bg-surface p-3.5 shadow-paper space-y-2.5 transition-[transform,border-color,background-color] duration-150 [transition-timing-function:var(--ease-out-ui)] active:scale-[0.985] hover:border-indigo-academic/40"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="font-bold text-sm text-ink leading-snug truncate">
+                          {stu.studentName}
+                        </div>
+                        <div className="mt-0.5 text-xs text-ink-secondary">
+                          {t(`कक्षा ${stu.classNum}`, `Class ${stu.classNum}`)} ·{" "}
+                          {t(`रोल ${stu.rollNo}`, `Roll ${stu.rollNo}`)}
+                          {stu.streakDays > 0 && (
+                            <span className="ml-2 inline-flex items-center gap-0.5 text-amber-ink font-semibold">
+                              <Flame className="h-3 w-3" aria-hidden="true" />
+                              {stu.streakDays}d
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <Badge variant={meta.variant} className="shrink-0">
+                        {meta.label}
+                      </Badge>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <div className="h-2 flex-1 rounded-full bg-surface-subtle overflow-hidden">
+                        <div
+                          className={cn(
+                            "h-full rounded-full",
+                            stu.avgMasteryPct >= 75
+                              ? "bg-emerald-mastery"
+                              : stu.avgMasteryPct >= 45
+                              ? "bg-indigo-academic"
+                              : "bg-amber-warm"
+                          )}
+                          style={{ width: `${stu.avgMasteryPct}%` }}
+                        />
+                      </div>
+                      <span className="text-xs font-bold text-ink tabular-nums w-9 text-right">
+                        {stu.avgMasteryPct}%
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-hairline text-[11px] text-ink-secondary">
+                      <span>
+                        {t(
+                          `सटीकता: ${stu.totalPracticed > 0 ? `${stu.practiceAccuracyPct}%` : "—"}`,
+                          `Acc: ${stu.totalPracticed > 0 ? `${stu.practiceAccuracyPct}%` : "—"}`
+                        )}
+                      </span>
+                      <span>
+                        {stu.modelPapersTaken > 0
+                          ? t(`मॉडल: ${stu.avgModelPaperPct}% (${stu.modelPapersTaken})`, `Model: ${stu.avgModelPaperPct}% (${stu.modelPapersTaken})`)
+                          : stu.examsTaken > 0
+                          ? t(`परीक्षा: ${stu.avgExamPct}% (${stu.examsTaken})`, `Exam: ${stu.avgExamPct}% (${stu.examsTaken})`)
+                          : t(`${stu.notesCompletedCount} नोट्स · ${stu.chaptersMasteredCount} तैयार`, `${stu.notesCompletedCount} notes · ${stu.chaptersMasteredCount} done`)}
+                      </span>
+                      <span className="font-semibold text-indigo-ink">
+                        {t("विवरण →", "Inspect →")}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Desktop Sortable Performance Table (md+) */}
+            <Card padding="none" className="hidden md:block overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-hairline bg-surface-subtle text-xs font-bold text-ink-secondary">
                     <th className="py-3 px-4">
@@ -735,6 +811,7 @@ export function TeacherStudentsDashboardClient({
               </table>
             </div>
           </Card>
+          </>
         )}
       </div>
 

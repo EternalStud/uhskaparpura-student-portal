@@ -8,6 +8,7 @@ import {
   BookOpen,
   Calendar,
   CheckCircle2,
+  ChevronDown,
   ClipboardCheck,
   Clock,
   FileCheck2,
@@ -31,6 +32,7 @@ import {
 } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
 import {
+  BSEB_OFFICIAL_MODEL_PATTERNS,
   getModelPaperBlueprint,
   type AssembledModelPaper,
   type ModelPaperCatalogItem,
@@ -81,6 +83,7 @@ export function ModelPapersHubClient({
   const [activePaper, setActivePaper] = useState<AssembledModelPaper | null>(null);
   const [activeRunnerKey, setActiveRunnerKey] = useState<number>(1);
   const [isGuestPreview, setIsGuestPreview] = useState<boolean>(initialIsGuest);
+  const [patternGuideOpen, setPatternGuideOpen] = useState<boolean>(false);
 
   const loadCatalog = useCallback(async () => {
     setLoading(true);
@@ -273,7 +276,7 @@ export function ModelPapersHubClient({
                 {t("उपलब्ध पेपर", "Available Papers")}
               </div>
               <div className="text-xl font-extrabold text-indigo-ink tabular-nums">
-                {catalog ? catalog.papers.length : 8}
+                {catalog ? catalog.papers.length : 9}
               </div>
             </div>
             <div className="rounded-paper bg-surface border border-hairline px-3.5 py-2.5">
@@ -316,6 +319,97 @@ export function ModelPapersHubClient({
             </span>
           </div>
         </div>
+      </Card>
+
+      {/* Official BSEB Matric (10th) & Inter (12th) Model Paper Pattern Guide */}
+      <Card padding="none" className="overflow-hidden">
+        <button
+          type="button"
+          aria-expanded={patternGuideOpen}
+          onClick={() => setPatternGuideOpen((v) => !v)}
+          className="w-full flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5 text-left hover:bg-surface-subtle/60 transition-[background-color] duration-150 min-h-[52px]"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-soft text-indigo-ink">
+              <FileCheck2 className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <div className="text-sm font-bold text-ink leading-snug">
+                {t(
+                  "आधिकारिक बिहार बोर्ड (BSEB) मॉडल पेपर पैटर्न — मैट्रिक व इंटर",
+                  "Official Bihar Board (BSEB) Model Paper Pattern — Matric & Inter"
+                )}
+              </div>
+              <div className="text-xs text-ink-secondary">
+                {t(
+                  "100→50, 80→40 और इंटर 70→35 OMR विकल्प नियम, 15 मिनट पठन समय व विषयनिष्ठ अंक विभाजन",
+                  "100→50, 80→40 & Inter 70→35 OMR choice rules, 15-min cool-off time & subjective blueprint"
+                )}
+              </div>
+            </div>
+          </div>
+          <ChevronDown
+            className={cn(
+              "h-4 w-4 shrink-0 text-ink-muted transition-transform duration-200",
+              patternGuideOpen && "rotate-180 text-indigo-ink"
+            )}
+            aria-hidden="true"
+          />
+        </button>
+
+        {patternGuideOpen && (
+          <div className="border-t border-hairline px-4 py-4 sm:px-5 space-y-3 bg-canvas/50">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {BSEB_OFFICIAL_MODEL_PATTERNS.map((pat) => (
+                <div
+                  key={pat.id}
+                  className="rounded-paper border border-hairline bg-surface p-3.5 space-y-2"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <Badge variant={pat.level === "MATRIC_10" ? "indigo" : "emerald"}>
+                      {pat.level === "MATRIC_10"
+                        ? t("मैट्रिक · कक्षा 10", "Matric · Class 10")
+                        : t("इंटर · कक्षा 12", "Inter · Class 12")}
+                    </Badge>
+                    <span className="text-[11px] font-semibold text-ink-muted inline-flex items-center gap-1">
+                      <Clock className="h-3 w-3" />
+                      {t(pat.durationLabelHi, pat.durationLabelEn)}
+                    </span>
+                  </div>
+                  <div className="text-sm font-bold text-ink leading-snug">
+                    {t(pat.labelHi, pat.labelEn)}
+                  </div>
+                  <p className="text-[11px] text-ink-muted leading-relaxed">
+                    {t(pat.subjectsHi, pat.subjectsEn)}
+                  </p>
+                  <div className="space-y-1 pt-1 border-t border-hairline text-xs text-ink-secondary leading-relaxed">
+                    <div>
+                      <strong className="text-indigo-ink">
+                        {t("खण्ड-अ:", "Section A:")}
+                      </strong>{" "}
+                      {t(pat.sectionAHi, pat.sectionAEn)}
+                    </div>
+                    <div>
+                      <strong className="text-amber-ink">
+                        {t("खण्ड-ब:", "Section B:")}
+                      </strong>{" "}
+                      {t(pat.sectionBHi, pat.sectionBEn)}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <p className="text-xs text-ink-secondary rounded-lg border border-amber-warm/30 bg-surface-warm px-3 py-2 leading-relaxed">
+              <strong className="text-amber-ink">
+                {t("महत्वपूर्ण BSEB OMR नियम:", "Important BSEB OMR Rule:")}
+              </strong>{" "}
+              {t(
+                "यदि कोई विद्यार्थी निर्धारित सीमा (50 / 40 / 35) से अधिक वस्तुनिष्ठ प्रश्नों के गोले भरता है, तो बोर्ड मूल्यांकन में केवल पहले 50 / 40 / 35 उत्तर ही जाँचे जाते हैं। कोई नेगेटिव मार्किंग नहीं होती।",
+                "If a candidate darkens more than the allowed limit (50 / 40 / 35) on the OMR sheet, only the first 50 / 40 / 35 attempted responses are evaluated. There is no negative marking."
+              )}
+            </p>
+          </div>
+        )}
       </Card>
 
       {/* Guest Preview Notice */}
@@ -513,6 +607,12 @@ export function ModelPapersHubClient({
 
                       {/* Live Question Bank Pool Strip */}
                       <div className="flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-indigo-soft border border-indigo-academic/20 px-2 py-0.5 font-semibold text-indigo-ink">
+                          {t(
+                            `OMR नियम: ${bp.fullBoard.omrOfferTarget}→${bp.fullBoard.omrMaxMarks}`,
+                            `OMR Rule: ${bp.fullBoard.omrOfferTarget}→${bp.fullBoard.omrMaxMarks}`
+                          )}
+                        </span>
                         <span className="inline-flex items-center gap-1 rounded-md bg-surface-subtle border border-hairline px-2 py-0.5 font-semibold">
                           <ClipboardCheck className="h-3.5 w-3.5 text-indigo-ink" />
                           {item.availableMcqCount} OMR

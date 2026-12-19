@@ -102,8 +102,8 @@ export default function PublicHomePage() {
     <div className="min-h-dvh flex flex-col bg-canvas text-ink">
       {/* Top Navigation Bar matching design/studentbook.pdf Page 1 */}
       <header className="sticky top-0 z-30 border-b border-hairline bg-surface/95 backdrop-blur-sm">
-        <div className="mx-auto flex min-h-16 max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-          <Link href="/" className="min-w-0 focus-visible:rounded-lg">
+        <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-2 sm:gap-3 px-3 py-2.5 sm:px-6">
+          <Link href="/" className="block min-w-0 flex-1 overflow-hidden focus-visible:rounded-lg">
             <BrandMark size="md" showTagline />
           </Link>
 

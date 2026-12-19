@@ -12,7 +12,7 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 const variantClasses: Record<CardVariant, string> = {
   default: "bg-surface border border-hairline shadow-paper",
   interactive:
-    "bg-surface border border-hairline shadow-paper transition-all duration-150 hover:shadow-paper-hover hover:border-hairline-strong",
+    "bg-surface border border-hairline shadow-paper transition-[border-color,box-shadow,background-color] duration-150 [transition-timing-function:var(--ease-out-ui)] hover:shadow-paper-hover hover:border-hairline-strong",
   subtle: "bg-surface-subtle border border-hairline",
   warm: "bg-surface-warm border border-amber-warm/30",
   indigo: "bg-indigo-soft border border-indigo-academic/25",
@@ -20,9 +20,9 @@ const variantClasses: Record<CardVariant, string> = {
 
 const paddingClasses: Record<CardPadding, string> = {
   none: "",
-  sm: "p-4",
-  md: "p-5 sm:p-6",
-  lg: "p-6 sm:p-8",
+  sm: "p-3.5 sm:p-4",
+  md: "p-4 sm:p-6",
+  lg: "p-5 sm:p-8",
 };
 
 export const Card = React.forwardRef<HTMLDivElement, CardProps>(function Card(

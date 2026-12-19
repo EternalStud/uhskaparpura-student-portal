@@ -35,7 +35,12 @@ export function BrandMark({
   const { t } = useLanguage();
 
   return (
-    <div className={cn("inline-flex items-center gap-3 select-none", className)}>
+    <div
+      className={cn(
+        "flex w-full min-w-0 max-w-full items-center gap-2.5 sm:gap-3 select-none",
+        className
+      )}
+    >
       <div
         className={cn(
           "relative shrink-0 rounded-paper bg-indigo-academic text-white flex items-center justify-center shadow-paper",
@@ -70,7 +75,7 @@ export function BrandMark({
         </svg>
       </div>
 
-      <div className="min-w-0 leading-tight">
+      <div className="min-w-0 flex-1 overflow-hidden leading-tight">
         <div
           className={cn(
             "font-bold tracking-tight text-ink truncate",
@@ -78,17 +83,20 @@ export function BrandMark({
           )}
         >
           {t("बिहार के विद्यार्थी", "Students of Bihar")}
-          <span className="ml-1.5 font-semibold text-indigo-ink text-[0.82em]">
+          <span className="ml-1 font-semibold text-indigo-ink text-[0.82em]">
             (9–12)
           </span>
         </div>
 
         {schoolName ? (
-          <p className="text-xs text-ink-secondary truncate mt-0.5">
+          <p
+            title={schoolName}
+            className="text-[11px] sm:text-xs text-ink-secondary truncate mt-0.5"
+          >
             {schoolName}
           </p>
         ) : showTagline ? (
-          <p className="text-xs text-ink-muted truncate mt-0.5">
+          <p className="text-[11px] sm:text-xs text-ink-muted truncate mt-0.5">
             {t(
               "बिहार बोर्ड (BSEB) अध्ययन एवं परीक्षा पोर्टल",
               "Bihar Board (BSEB) Academic & Assessment Portal"

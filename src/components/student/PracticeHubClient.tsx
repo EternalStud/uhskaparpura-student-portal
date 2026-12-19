@@ -39,6 +39,7 @@ import { buildSafePdfTitle, formatClassLabel } from "@/lib/print/pdf-filename";
 import { BiText, useLanguage } from "@/components/providers/LanguageProvider";
 import {
   Badge,
+  BiMathText,
   Button,
   Card,
   MathMarkdown,
@@ -1034,7 +1035,8 @@ export function PracticeHubClient({
                 disabled={Boolean(graded) || isEliminated}
                 onClick={() => handleMcqChoose(q, opt.key, isRevision)}
                 className={cn(
-                  "flex items-start gap-3 rounded-lg border px-3.5 py-3 text-left transition-all duration-150 min-h-[52px] active:scale-[0.98] disabled:active:scale-100",
+                  "flex items-start gap-3 rounded-lg border px-3.5 py-3 text-left min-h-[52px]",
+                  "transition-[transform,background-color,border-color,color,box-shadow] duration-150 [transition-timing-function:var(--ease-out-ui)] active:scale-[0.97] disabled:active:scale-100",
                   isEliminated && "opacity-30 line-through cursor-not-allowed bg-surface-subtle",
                   !graded && !isEliminated && !isPicked && "border-hairline bg-surface hover:bg-indigo-soft hover:border-indigo-academic/40",
                   !graded && isPicked && "border-indigo-academic bg-indigo-soft ring-2 ring-indigo-academic/25 text-indigo-ink",
@@ -1063,7 +1065,7 @@ export function PracticeHubClient({
                     optHasUrdu && "urdu-text"
                   )}
                 >
-                  <BiText hi={opt.text_hi} en={opt.text_en} />
+                  <BiMathText hi={opt.text_hi} en={opt.text_en} inline />
                 </span>
               </button>
             );
@@ -1608,7 +1610,7 @@ export function PracticeHubClient({
                         {!flipped ? (
                           <div className="space-y-2 pt-1">
                             <div className="text-base font-bold text-ink leading-relaxed">
-                              <BiText hi={asset.front_hi} en={asset.front_en} />
+                              <BiMathText hi={asset.front_hi} en={asset.front_en} inline />
                             </div>
                             {asset.pronunciation_hi && (
                               <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-academic/25 bg-indigo-soft px-2.5 py-0.5 text-xs font-semibold text-indigo-ink">
@@ -1620,7 +1622,7 @@ export function PracticeHubClient({
                         ) : (
                           <div className="space-y-2.5 pt-1">
                             <div className="text-sm sm:text-[15px] text-ink leading-relaxed font-medium">
-                              <BiText hi={asset.back_hi} en={asset.back_en} />
+                              <BiMathText hi={asset.back_hi} en={asset.back_en} inline />
                             </div>
                             {asset.pronunciation_hi && (
                               <div className="inline-flex items-center gap-1.5 rounded-md bg-surface border border-hairline px-2.5 py-1 text-xs font-semibold text-indigo-ink">
@@ -1782,7 +1784,9 @@ export function PracticeHubClient({
                             <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-surface-subtle text-xs font-bold text-indigo-ink border border-hairline shrink-0">
                               {idx + 1}
                             </span>
-                            <BiText hi={pair.left_hi} en={pair.left_en} />
+                            <span className="min-w-0 flex-1">
+                              <BiMathText hi={pair.left_hi} en={pair.left_en} inline />
+                            </span>
                           </span>
                           {assignedRightId && (
                             <Badge variant={correct ? "emerald" : wrong ? "crimson" : "amber"}>
@@ -1825,7 +1829,9 @@ export function PracticeHubClient({
                             <span className="inline-flex h-6 w-6 items-center justify-center rounded-md bg-surface text-xs font-bold text-ink-secondary border border-hairline shrink-0">
                               {rIdx + 1}
                             </span>
-                            <BiText hi={pair.right_hi} en={pair.right_en} />
+                            <span className="min-w-0 flex-1">
+                              <BiMathText hi={pair.right_hi} en={pair.right_en} inline />
+                            </span>
                           </span>
                         </button>
                       );
@@ -2541,11 +2547,11 @@ export function PracticeHubClient({
                               content={lang === "EN" ? q.q_en : q.q_hi}
                             />
                           </div>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs text-ink-secondary pt-1">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs sm:text-sm text-ink-secondary pt-1">
                             {(q.options_json ?? []).map((o) => (
-                              <div key={o.key}>
+                              <div key={o.key} className="min-w-0 break-words">
                                 <strong>({o.key})</strong>{" "}
-                                <BiText hi={o.text_hi} en={o.text_en} inline />
+                                <BiMathText hi={o.text_hi} en={o.text_en} inline />
                               </div>
                             ))}
                           </div>
@@ -2567,7 +2573,8 @@ export function PracticeHubClient({
                                 aria-label={`Q${idx + 1} Option ${bubble}`}
                                 aria-pressed={filled}
                                 className={cn(
-                                  "h-10 w-10 rounded-full border-2 text-xs font-bold transition-all duration-150 flex items-center justify-center active:scale-95 disabled:active:scale-100",
+                                  "h-11 w-11 rounded-full border-2 text-xs font-bold flex items-center justify-center",
+                                  "transition-[transform,background-color,border-color,color] duration-150 [transition-timing-function:var(--ease-out-ui)] active:scale-95 disabled:active:scale-100",
                                   isCorrectAns && omrSubmitted
                                     ? "bg-emerald-mastery border-emerald-mastery text-white"
                                     : isWrongChosen

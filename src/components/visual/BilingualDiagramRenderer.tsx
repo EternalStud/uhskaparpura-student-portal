@@ -8,7 +8,7 @@ import type {
   SvgDiagramSpec,
 } from "@/types/database";
 import { BiText, useLanguage } from "@/components/providers/LanguageProvider";
-import { MathMarkdown } from "@/components/ui/MathMarkdown";
+import { BiMathText, MathMarkdown } from "@/components/ui/MathMarkdown";
 import { cn } from "@/components/ui/cn";
 import { hasUrduScript } from "@/lib/i18n/script";
 
@@ -353,58 +353,66 @@ export function BilingualDiagramRenderer({
 
       {/* 2. Comparison Table */}
       {spec.type === "COMPARISON_TABLE" && (
-        <div className="overflow-x-auto rounded-lg border border-hairline">
-          <table className="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr className="bg-surface-subtle border-b border-hairline">
-                {spec.headers_hi.map((hHi, idx) => {
-                  const hEn = spec.headers_en[idx] ?? hHi;
-                  const cellUrdu = hasUrduScript(hHi) || hasUrduScript(hEn);
-                  return (
-                    <th
-                      key={idx}
-                      dir="auto"
-                      className={cn(
-                        "px-3.5 py-2.5 font-bold text-ink text-xs sm:text-sm align-top",
-                        cellUrdu && "urdu-text"
-                      )}
-                    >
-                      <BiText hi={hHi} en={hEn} />
-                    </th>
-                  );
-                })}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-hairline">
-              {spec.rows.map((row, rIdx) => (
-                <tr
-                  key={rIdx}
-                  className={cn(
-                    "transition-colors hover:bg-surface-subtle/60",
-                    rIdx % 2 === 1 && "bg-canvas/50"
-                  )}
-                >
-                  {row.cells_hi.map((cHi, cIdx) => {
-                    const cEn = row.cells_en[cIdx] ?? cHi;
-                    const cellUrdu = hasUrduScript(cHi) || hasUrduScript(cEn);
+        <div className="space-y-1.5">
+          {spec.headers_hi.length >= 3 && (
+            <p className="sm:hidden text-[11px] font-medium text-ink-muted flex items-center justify-end gap-1 no-print">
+              <span>{lang === "EN" ? "Swipe table sideways to read all columns" : "पूरी सारणी देखने के लिए दाएँ-बाएँ स्क्रॉल करें"}</span>
+              <ArrowRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+            </p>
+          )}
+          <div className="max-w-full overflow-x-auto rounded-lg border border-hairline [-webkit-overflow-scrolling:touch]">
+            <table className="w-full min-w-[460px] text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr className="bg-surface-subtle border-b border-hairline">
+                  {spec.headers_hi.map((hHi, idx) => {
+                    const hEn = spec.headers_en[idx] ?? hHi;
+                    const cellUrdu = hasUrduScript(hHi) || hasUrduScript(hEn);
                     return (
-                      <td
-                        key={cIdx}
+                      <th
+                        key={idx}
                         dir="auto"
                         className={cn(
-                          "px-3.5 py-2.5 align-top leading-relaxed text-ink-secondary",
-                          cIdx === 0 && "font-semibold text-ink",
+                          "px-3 py-2.5 sm:px-3.5 font-bold text-ink text-xs sm:text-sm align-top",
                           cellUrdu && "urdu-text"
                         )}
                       >
-                        <BiText hi={cHi} en={cEn} />
-                      </td>
+                        <BiMathText hi={hHi} en={hEn} inline />
+                      </th>
                     );
                   })}
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-hairline">
+                {spec.rows.map((row, rIdx) => (
+                  <tr
+                    key={rIdx}
+                    className={cn(
+                      "transition-colors hover:bg-surface-subtle/60",
+                      rIdx % 2 === 1 && "bg-canvas/50"
+                    )}
+                  >
+                    {row.cells_hi.map((cHi, cIdx) => {
+                      const cEn = row.cells_en[cIdx] ?? cHi;
+                      const cellUrdu = hasUrduScript(cHi) || hasUrduScript(cEn);
+                      return (
+                        <td
+                          key={cIdx}
+                          dir="auto"
+                          className={cn(
+                            "px-3 py-2.5 sm:px-3.5 align-top leading-relaxed text-ink-secondary break-words",
+                            cIdx === 0 && "font-semibold text-ink",
+                            cellUrdu && "urdu-text"
+                          )}
+                        >
+                          <BiMathText hi={cHi} en={cEn} inline />
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 

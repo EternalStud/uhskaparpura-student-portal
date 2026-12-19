@@ -33,8 +33,10 @@ export {
   type ReadAloudButtonProps,
 } from "./ReadAloudButton";
 export {
+  BiMathText,
   MathMarkdown,
   renderSafeMathMarkdown,
+  type BiMathTextProps,
   type MathMarkdownProps,
 } from "./MathMarkdown";
 export {

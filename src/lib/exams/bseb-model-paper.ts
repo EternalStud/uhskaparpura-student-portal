@@ -18,12 +18,103 @@ export type ModelPaperKey =
   | "bseb-10-mil-hi"
   | "bseb-10-eng"
   | "bseb-10-sil-san"
+  | "bseb-10-sil-nhi"
   | "bseb-10-mil-ur"
   | "bseb-10-sst"
   | "bseb-10-sci"
   | "bseb-10-math";
 
 export type ModelPaperAccent = "indigo" | "amber" | "emerald" | "crimson";
+
+export interface BsebOfficialPatternRow {
+  id: string;
+  level: "MATRIC_10" | "INTER_12";
+  labelHi: string;
+  labelEn: string;
+  subjectsHi: string;
+  subjectsEn: string;
+  theoryMarks: number;
+  practicalMarks: number;
+  durationLabelHi: string;
+  durationLabelEn: string;
+  sectionAHi: string;
+  sectionAEn: string;
+  sectionBHi: string;
+  sectionBEn: string;
+}
+
+/**
+ * Official Bihar School Examination Board (BSEB) Model Paper Blueprints
+ * for both Matric (Class 10) and Intermediate (Class 12) annual exams.
+ * Includes the 2x internal choice policy (100->50, 80->40, 70->35) and
+ * 15-minute cool-off question reading period.
+ */
+export const BSEB_OFFICIAL_MODEL_PATTERNS: readonly BsebOfficialPatternRow[] = [
+  {
+    id: "matric-100m",
+    level: "MATRIC_10",
+    labelHi: "मैट्रिक (कक्षा 10) — 100 अंक के पेपर",
+    labelEn: "Matric (Class 10) — 100-Mark Theory Papers",
+    subjectsHi: "गणित (110), हिन्दी (101), उर्दू (103), संस्कृत (105), अहिन्दी (106), अंग्रेज़ी (113)",
+    subjectsEn: "Math (110), Hindi (101), Urdu (103), Sanskrit (105), Non-Hindi (106), English (113)",
+    theoryMarks: 100,
+    practicalMarks: 0,
+    durationLabelHi: "3 घंटे 15 मिनट",
+    durationLabelEn: "3h 15m (incl. 15m cool-off)",
+    sectionAHi: "100 वस्तुनिष्ठ प्रश्न → कोई 50 हल करें (50 × 1 = 50 अंक, OMR)",
+    sectionAEn: "100 MCQs offered → attempt any 50 (50 × 1 = 50M, OMR)",
+    sectionBHi: "गणित: 30→15 लघु (2M) + 8→4 दीर्घ (5M) = 50M · भाषाएँ: गद्यांश, पाठ्यपुस्तक प्रश्न, निबंध/पत्र = 50M",
+    sectionBEn: "Math: 30→15 Short (2M) + 8→4 Long (5M) = 50M · Languages: Passages, Q&A, Essay/Letter = 50M",
+  },
+  {
+    id: "matric-80m",
+    level: "MATRIC_10",
+    labelHi: "मैट्रिक (कक्षा 10) — 80 अंक लिखित + 20 अंक प्रायोगिक/आंतरिक",
+    labelEn: "Matric (Class 10) — 80M Theory + 20M Practical/Internal",
+    subjectsHi: "विज्ञान (112), सामाजिक विज्ञान (111)",
+    subjectsEn: "Science (112), Social Science (111)",
+    theoryMarks: 80,
+    practicalMarks: 20,
+    durationLabelHi: "2 घंटे 45 मिनट",
+    durationLabelEn: "2h 45m (incl. 15m cool-off)",
+    sectionAHi: "80 वस्तुनिष्ठ प्रश्न → कोई 40 हल करें (40 × 1 = 40 अंक, OMR)",
+    sectionAEn: "80 MCQs offered → attempt any 40 (40 × 1 = 40M, OMR)",
+    sectionBHi: "24→12 लघु (2M) व विषय-वार दीर्घ उत्तरीय (2× विकल्प) = 40M + 20M विद्यालय प्रायोगिक/आंतरिक",
+    sectionBEn: "Subject-wise 2M Short & 4M/5M Long (2× choice) = 40M + 20M School Practical/Internal",
+  },
+  {
+    id: "inter-100m",
+    level: "INTER_12",
+    labelHi: "इंटर (कक्षा 12) — 100 अंक के पेपर",
+    labelEn: "Inter (Class 12) — 100-Mark Theory Papers",
+    subjectsHi: "गणित, हिन्दी, अंग्रेज़ी, उर्दू, इतिहास, राजनीति विज्ञान, अर्थशास्त्र, लेखाशास्त्र, व्यवसाय अध्ययन",
+    subjectsEn: "Math, Hindi, English, Urdu, History, Pol. Science, Economics, Accountancy, Business Studies",
+    theoryMarks: 100,
+    practicalMarks: 0,
+    durationLabelHi: "3 घंटे 15 मिनट",
+    durationLabelEn: "3h 15m (incl. 15m cool-off)",
+    sectionAHi: "100 वस्तुनिष्ठ प्रश्न → कोई 50 हल करें (50 × 1 = 50 अंक, OMR)",
+    sectionAEn: "100 MCQs offered → attempt any 50 (50 × 1 = 50M, OMR)",
+    sectionBHi: "30→15 लघु उत्तरीय (2M = 30M) + 8→4 दीर्घ उत्तरीय (5M = 20M) = 50 अंक",
+    sectionBEn: "30→15 Short Answer (2M = 30M) + 8→4 Long Answer (5M = 20M) = 50M",
+  },
+  {
+    id: "inter-70m",
+    level: "INTER_12",
+    labelHi: "इंटर (कक्षा 12) — 70 अंक लिखित + 30 अंक प्रायोगिक",
+    labelEn: "Inter (Class 12) — 70M Theory + 30M Practical Papers",
+    subjectsHi: "भौतिकी (Physics), रसायन विज्ञान (Chemistry), जीव विज्ञान (Biology), भूगोल, मनोविज्ञान, गृह विज्ञान",
+    subjectsEn: "Physics, Chemistry, Biology, Geography, Psychology, Home Science",
+    theoryMarks: 70,
+    practicalMarks: 30,
+    durationLabelHi: "3 घंटे 15 मिनट",
+    durationLabelEn: "3h 15m (incl. 15m cool-off)",
+    sectionAHi: "70 वस्तुनिष्ठ प्रश्न → कोई 35 हल करें (35 × 1 = 35 अंक, OMR)",
+    sectionAEn: "70 MCQs offered → attempt any 35 (35 × 1 = 35M, OMR)",
+    sectionBHi: "20→10 लघु उत्तरीय (2M = 20M) + 6→3 दीर्घ उत्तरीय (5M = 15M) = 35M + 30M प्रायोगिक",
+    sectionBEn: "20→10 Short Answer (2M = 20M) + 6→3 Long Answer (5M = 15M) = 35M + 30M Practical",
+  },
+] as const;
 
 export interface ModelPaperBlueprint {
   paperKey: ModelPaperKey;
@@ -62,6 +153,7 @@ export const CORE_CLASS10_SUBJECT_IDS = [
   "bseb-10-mil-hi",
   "bseb-10-eng",
   "bseb-10-sil-san",
+  "bseb-10-sil-nhi",
   "bseb-10-mil-ur",
   "bseb-10-sst",
   "bseb-10-sci",
@@ -170,8 +262,38 @@ export const BSEB_CLASS10_MODEL_PAPERS: readonly ModelPaperBlueprint[] = [
     titleEn: "Sanskrit (SIL — Piyusham Part II)",
     shortTitleHi: "संस्कृत (कोड 105)",
     shortTitleEn: "Sanskrit (Code 105)",
-    subtitleHi: "100 अंक · 50M OMR वस्तुनिष्ठ + 50M विषयनिष्ठ (3 घंटे 15 मिनट)",
-    subtitleEn: "100 Marks · 50M OMR Objective + 50M Subjective (3h 15m)",
+    subtitleHi: "100 अंक · 50M OMR (100→50) + 50M विषयनिष्ठ (3 घंटे 15 मिनट)",
+    subtitleEn: "100 Marks · 50M OMR (100→50) + 50M Subjective (3h 15m)",
+    accent: "amber",
+    fullBoard: {
+      officialTotalMarks: 100,
+      internalMarks: 0,
+      omrMaxMarks: 50,
+      omrOfferTarget: 100,
+      subjectiveMaxMarks: 50,
+      short2mTarget: 15,
+      long5mTarget: 4,
+      durationMinutes: 195,
+    },
+    miniMock: {
+      omrMaxMarks: 25,
+      omrOfferTarget: 30,
+      subjectiveMaxMarks: 14,
+      short2mTarget: 2,
+      long5mTarget: 2,
+      durationMinutes: 45,
+    },
+  },
+  {
+    paperKey: "bseb-10-sil-nhi",
+    subjectId: "bseb-10-sil-nhi",
+    bsebCode: "106",
+    titleHi: "अहिन्दी / राष्ट्रभाषा हिन्दी (द्वितीय भाषा — किसलय भाग-3)",
+    titleEn: "Non-Hindi / Rashtrabhasha Hindi (SIL — Kislay Part III)",
+    shortTitleHi: "अहिन्दी (कोड 106)",
+    shortTitleEn: "Non-Hindi (Code 106)",
+    subtitleHi: "100 अंक · 50M OMR (100→50) + 50M विषयनिष्ठ (3 घंटे 15 मिनट)",
+    subtitleEn: "100 Marks · 50M OMR (100→50) + 50M Subjective (3h 15m)",
     accent: "amber",
     fullBoard: {
       officialTotalMarks: 100,

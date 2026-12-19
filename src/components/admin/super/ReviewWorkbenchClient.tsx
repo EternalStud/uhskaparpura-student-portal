@@ -19,6 +19,7 @@ import {
   CardHeader,
   CardTitle,
   Input,
+  MathMarkdown,
   Select,
   useToast,
 } from "@/components/ui";
@@ -602,7 +603,9 @@ export function ReviewWorkbenchClient() {
                                       : "border-hairline bg-surface-subtle text-ink-secondary"
                                   }`}
                                 >
-                                  ({opt.key}) {opt.text_hi} / {opt.text_en}
+                                  <strong>({opt.key})</strong>{" "}
+                                  <MathMarkdown inline content={opt.text_hi} /> /{" "}
+                                  <MathMarkdown inline content={opt.text_en} />
                                 </div>
                               ))}
                             </div>

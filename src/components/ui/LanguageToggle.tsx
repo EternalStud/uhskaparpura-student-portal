@@ -50,7 +50,9 @@ export function LanguageToggle({
             aria-pressed={active}
             onClick={() => setLang(opt.code)}
             className={cn(
-              "min-h-[36px] px-2.5 sm:px-3 text-xs font-semibold rounded-md transition-all duration-150 whitespace-nowrap",
+              "min-h-[38px] rounded-md text-xs font-semibold whitespace-nowrap",
+              "transition-[transform,background-color,border-color,color,box-shadow] duration-150 [transition-timing-function:var(--ease-out-ui)] active:scale-[0.96]",
+              compact ? "px-2" : "px-2.5 sm:px-3",
               active
                 ? "bg-surface text-indigo-ink shadow-paper border border-hairline"
                 : "text-ink-secondary hover:text-ink border border-transparent"
@@ -92,8 +94,9 @@ export function ThemeToggle({
           : t("नाइट स्टडी मोड", "Night Study Mode")
       }
       className={cn(
-        "inline-flex items-center justify-center gap-2 min-h-[38px] rounded-lg border border-hairline bg-surface px-2.5 text-ink-secondary hover:text-ink hover:bg-surface-subtle transition-colors no-print",
-        !showLabel && "w-[38px] px-0",
+        "inline-flex items-center justify-center gap-2 min-h-[40px] rounded-lg border border-hairline bg-surface px-2.5 text-ink-secondary hover:text-ink hover:bg-surface-subtle",
+        "transition-[transform,background-color,color] duration-150 [transition-timing-function:var(--ease-out-ui)] active:scale-[0.95] no-print shrink-0",
+        !showLabel && "w-[40px] px-0",
         className
       )}
     >

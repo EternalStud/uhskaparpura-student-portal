@@ -662,7 +662,7 @@ export function LessonPlansClient() {
                               </span>
                             </div>
 
-                            <h3 className="text-base font-bold text-ink truncate">
+                            <h3 className="text-sm sm:text-base font-bold text-ink leading-snug line-clamp-2">
                               {t(subj.name_hi, subj.name_en)}
                             </h3>
 

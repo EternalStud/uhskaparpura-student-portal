@@ -30,6 +30,7 @@ import {
 import { BiText, useLanguage } from "@/components/providers/LanguageProvider";
 import {
   Badge,
+  BiMathText,
   Button,
   Card,
   MathMarkdown,
@@ -1006,7 +1007,7 @@ export function ModelPaperRunnerClient({
                 </span>
               </div>
             </div>
-            <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto py-0.5">
+            <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto py-0.5">
               {paper.omrQuestions.map((q) => {
                 const answered = Boolean(omrAnswers[q.id]);
                 const flagged = Boolean(flaggedOmr[q.id]);
@@ -1019,7 +1020,8 @@ export function ModelPaperRunnerClient({
                       setPaletteOpen(false);
                     }}
                     className={cn(
-                      "h-8 w-8 rounded-lg text-xs font-bold tabular-nums transition-all active:scale-95 flex items-center justify-center border",
+                      "h-10 w-10 sm:h-9 sm:w-9 rounded-lg text-xs font-bold tabular-nums flex items-center justify-center border",
+                      "transition-[transform,background-color,border-color,color] duration-150 [transition-timing-function:var(--ease-out-ui)] active:scale-95",
                       answered
                         ? "bg-indigo-academic text-white border-indigo-academic"
                         : "bg-surface text-ink-secondary border-hairline-strong hover:border-indigo-academic",
@@ -1064,10 +1066,10 @@ export function ModelPaperRunnerClient({
                 )}
               </Badge>
             </div>
-            <p className="text-xs sm:text-sm text-ink-secondary">
+            <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
               {t(
-                "बिहार बोर्ड के असली पैटर्न के अनुसार केवल अपने सबसे पक्के प्रश्नों का गोला भरें। किसी चुने गए विकल्प पर दोबारा टैप करके उसे बदला या हटाया जा सकता है।",
-                "Just like the official Bihar Board exam, attempt only the questions you are most confident about. Tap a chosen option again to unselect it."
+                `आधिकारिक BSEB पैटर्न (${paper.omrOfferedCount}→${paper.omrAttemptLimit}): केवल अपने सबसे पक्के ${paper.omrAttemptLimit} प्रश्नों का गोला भरें — कोई नेगेटिव मार्किंग नहीं है। किसी चुने गए विकल्प पर दोबारा टैप करके उसे हटाया या बदला जा सकता है।`,
+                `Official BSEB choice rule (${paper.omrOfferedCount}→${paper.omrAttemptLimit}): darken only your most confident ${paper.omrAttemptLimit} answers — zero negative marking. Tap a selected bubble again to unselect or swap.`
               )}
             </p>
           </Card>
@@ -1116,7 +1118,8 @@ export function ModelPaperRunnerClient({
                         type="button"
                         onClick={() => toggleFlagOmr(q.id)}
                         className={cn(
-                          "inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors active:scale-[0.98]",
+                          "inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 min-h-[38px] text-xs font-semibold",
+                          "transition-[transform,background-color,border-color,color] duration-150 [transition-timing-function:var(--ease-out-ui)] active:scale-[0.96]",
                           isFlagged
                             ? "bg-amber-soft border-amber-warm/40 text-amber-ink"
                             : "bg-surface border-hairline text-ink-muted hover:text-ink"
@@ -1130,10 +1133,7 @@ export function ModelPaperRunnerClient({
                     </div>
 
                     <div className="text-sm sm:text-base font-bold text-ink leading-relaxed">
-                      <MathMarkdown
-                        inline
-                        content={lang === "EN" ? q.qEn : q.qHi}
-                      />
+                      <BiMathText hi={q.qHi} en={q.qEn} inline />
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1146,7 +1146,8 @@ export function ModelPaperRunnerClient({
                             onClick={() => handleSelectOmrOption(q.id, opt.key)}
                             aria-pressed={selected}
                             className={cn(
-                              "w-full text-left rounded-paper border-2 px-3.5 py-2.5 flex items-start gap-3 transition-all duration-100 active:scale-[0.98]",
+                              "w-full text-left rounded-paper border-2 px-3.5 py-3 min-h-[54px] flex items-start gap-3",
+                              "transition-[transform,background-color,border-color,color] duration-150 [transition-timing-function:var(--ease-out-ui)] active:scale-[0.97]",
                               selected
                                 ? "bg-indigo-soft border-indigo-academic text-ink"
                                 : "bg-surface border-hairline hover:border-indigo-academic/50 text-ink"
@@ -1154,7 +1155,7 @@ export function ModelPaperRunnerClient({
                           >
                             <span
                               className={cn(
-                                "h-7 w-7 rounded-full border-2 text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5 transition-colors",
+                                "h-8 w-8 rounded-full border-2 text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5 transition-colors",
                                 selected
                                   ? "bg-indigo-academic border-indigo-academic text-white"
                                   : "bg-surface border-hairline-strong text-ink-secondary"
@@ -1162,14 +1163,11 @@ export function ModelPaperRunnerClient({
                             >
                               {opt.key}
                             </span>
-                            <span className="text-xs sm:text-sm leading-relaxed flex-1 min-w-0">
-                              <MathMarkdown
+                            <span className="text-sm leading-relaxed flex-1 min-w-0">
+                              <BiMathText
+                                hi={opt.text_hi}
+                                en={opt.text_en}
                                 inline
-                                content={
-                                  lang === "EN"
-                                    ? opt.text_en || opt.text_hi
-                                    : opt.text_hi || opt.text_en
-                                }
                               />
                             </span>
                           </button>

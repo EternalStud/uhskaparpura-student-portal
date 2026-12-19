@@ -86,6 +86,16 @@ export function RoleShell({
     setPendingHref(null);
   }, [pathname]);
 
+  // Close mobile drawer on Escape
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileMenuOpen]);
+
   const isNavActive = (item: RoleNavItem): boolean => {
     if (pendingHref) {
       return pendingHref === item.href;
@@ -202,26 +212,26 @@ export function RoleShell({
   const mobileBottomItems = navItems.slice(0, 5);
 
   return (
-    <div className="min-h-dvh flex flex-col bg-canvas text-ink">
+    <div className="min-h-dvh flex flex-col bg-canvas text-ink overflow-x-clip">
       {/* Sticky Editorial Topbar */}
       <header
         data-app-chrome="true"
-        className="sticky top-0 z-30 border-b border-hairline bg-surface/95 backdrop-blur-sm no-print"
+        className="sticky top-0 z-30 border-b border-hairline bg-surface/95 backdrop-blur-sm overflow-x-clip no-print"
       >
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 sm:gap-3 px-3 sm:px-6">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 overflow-hidden">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label={t("मेनू खोलें", "Open navigation menu")}
-              className="inline-flex lg:hidden h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-hairline bg-surface text-ink-secondary hover:bg-surface-subtle hover:text-ink"
+              className="inline-flex lg:hidden h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-hairline bg-surface text-ink-secondary hover:bg-surface-subtle hover:text-ink transition-[transform,background-color,color] duration-150 active:scale-[0.95]"
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
 
             <Link
               href={navItems[0]?.href ?? "/"}
-              className="min-w-0 focus-visible:rounded-lg"
+              className="block min-w-0 flex-1 overflow-hidden focus-visible:rounded-lg"
             >
               <BrandMark
                 size="sm"
@@ -231,7 +241,7 @@ export function RoleShell({
             </Link>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {headerActions}
 
             {effectiveCanSwitchWorkspace && (
@@ -336,7 +346,8 @@ export function RoleShell({
                   }}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "flex items-center justify-between gap-2.5 rounded-lg px-3.5 py-2.5 text-sm font-semibold transition-all duration-150 min-h-[44px] active:scale-[0.98]",
+                    "flex items-center justify-between gap-2.5 rounded-lg px-3.5 py-2.5 text-sm font-semibold min-h-[44px]",
+                    "transition-[transform,background-color,border-color,color] duration-150 [transition-timing-function:var(--ease-out-ui)] active:scale-[0.97]",
                     active
                       ? "bg-indigo-soft text-indigo-ink border border-indigo-academic/20"
                       : "text-ink-secondary hover:bg-surface-subtle hover:text-ink border border-transparent"
@@ -386,7 +397,7 @@ export function RoleShell({
         </aside>
 
         {/* Main Workspace Canvas */}
-        <main className="flex-1 min-w-0 px-4 py-6 sm:px-6 lg:px-8 pb-24 lg:pb-10">
+        <main className="flex-1 min-w-0 px-3.5 py-5 sm:px-6 sm:py-6 lg:px-8 pb-[calc(5.25rem+env(safe-area-inset-bottom))] lg:pb-10">
           {children}
         </main>
       </div>
@@ -400,11 +411,11 @@ export function RoleShell({
           aria-label={t("नेविगेशन मेनू", "Navigation menu")}
         >
           <div
-            className="fixed inset-0 bg-slate-950/45"
+            className="fixed inset-0 bg-slate-950/50 backdrop-blur-[2px] animate-ui-fade"
             onClick={() => setMobileMenuOpen(false)}
             aria-hidden="true"
           />
-          <div className="fixed inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-surface border-r border-hairline shadow-modal p-4">
+          <div className="fixed inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col bg-surface border-r border-hairline shadow-modal p-4 pb-[max(1rem,env(safe-area-inset-bottom))] animate-ui-drawer">
             <div className="flex items-center justify-between gap-2 pb-4 border-b border-hairline">
               <div className="min-w-0">
                 <Badge variant="indigo">{roleBadgeLabel}</Badge>
@@ -421,13 +432,13 @@ export function RoleShell({
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label={t("बंद करें", "Close menu")}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-subtle hover:text-ink"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-subtle hover:text-ink transition-[transform,background-color,color] duration-150 active:scale-[0.95]"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
-            <nav className="mt-4 flex-1 space-y-1 overflow-y-auto">
+            <nav className="mt-4 flex-1 space-y-1 overflow-y-auto overscroll-contain">
               {navItems.map((item) => {
                 const active = isNavActive(item);
                 return (
@@ -439,7 +450,8 @@ export function RoleShell({
                       setMobileMenuOpen(false);
                     }}
                     className={cn(
-                      "flex items-center justify-between gap-2.5 rounded-lg px-3.5 py-2.5 text-sm font-semibold min-h-[44px] transition-all active:scale-[0.98]",
+                      "flex items-center justify-between gap-2.5 rounded-lg px-3.5 py-2.5 text-sm font-semibold min-h-[44px]",
+                      "transition-[transform,background-color,color] duration-150 [transition-timing-function:var(--ease-out-ui)] active:scale-[0.97]",
                       active
                         ? "bg-indigo-soft text-indigo-ink"
                         : "text-ink-secondary hover:bg-surface-subtle hover:text-ink"
@@ -497,7 +509,7 @@ export function RoleShell({
         <nav
           data-app-chrome="true"
           aria-label="Mobile navigation"
-          className="fixed bottom-0 inset-x-0 z-30 flex lg:hidden border-t border-hairline bg-surface/95 backdrop-blur-sm no-print"
+          className="fixed bottom-0 inset-x-0 z-30 flex lg:hidden border-t border-hairline bg-surface/95 backdrop-blur-sm pb-[env(safe-area-inset-bottom)] no-print"
         >
           {mobileBottomItems.map((item) => {
             const active = isNavActive(item);
@@ -510,12 +522,19 @@ export function RoleShell({
                 }}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex-1 flex flex-col items-center justify-center gap-1 py-2 px-1 min-h-[56px] text-[11px] font-semibold transition-all active:scale-[0.96]",
+                  "relative flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 py-2 px-1 min-h-[58px] text-[11px] font-semibold",
+                  "transition-[transform,color] duration-150 [transition-timing-function:var(--ease-out-ui)] active:scale-[0.94]",
                   active ? "text-indigo-ink" : "text-ink-muted hover:text-ink"
                 )}
               >
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-0 left-1/2 -translate-x-1/2 h-0.5 w-8 rounded-full bg-indigo-academic"
+                  />
+                )}
                 <span className="shrink-0">{item.icon}</span>
-                <span className="truncate max-w-full">
+                <span className="truncate max-w-full leading-tight">
                   {t(item.labelHi, item.labelEn)}
                 </span>
               </Link>

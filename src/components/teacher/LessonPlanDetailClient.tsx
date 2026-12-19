@@ -80,13 +80,20 @@ export function LessonPlanDetailClient({ chapterId }: { chapterId: string }) {
     if (!data?.chapter) return null;
     const ch = data.chapter;
     const subj = data.subject;
+    const hasTrans = Array.isArray(data.chapterNote?.sections_json)
+      ? data.chapterNote.sections_json.some((s) => s.id.includes("translation"))
+      : false;
     const suffixHi =
       activeTab === "chapter-reference"
-        ? "अनुवाद व पुस्तक प्रश्नोत्तर"
+        ? hasTrans
+          ? "अनुवाद व पुस्तक प्रश्नोत्तर"
+          : "अध्याय नोट्स व प्रश्नोत्तर"
         : "पाठ योजना";
     const suffixEn =
       activeTab === "chapter-reference"
-        ? "Translation & Book Q&A"
+        ? hasTrans
+          ? "Translation & Book Q&A"
+          : "Chapter Notes & Q&A"
         : "Lesson Plan";
     return lang === "HI"
       ? buildSafePdfTitle([
@@ -101,7 +108,7 @@ export function LessonPlanDetailClient({ chapterId }: { chapterId: string }) {
           `Ch ${ch.chapter_no} ${ch.title_en}`,
           suffixEn,
         ]);
-  }, [activeTab, data?.chapter, data?.subject, lang]);
+  }, [activeTab, data?.chapter, data?.chapterNote?.sections_json, data?.subject, lang]);
 
   useEffect(() => {
     if (!pdfTitle || typeof document === "undefined") return;
@@ -187,7 +194,15 @@ export function LessonPlanDetailClient({ chapterId }: { chapterId: string }) {
     : [];
   const translationSection = noteSections.find((s) => s.id.includes("translation"));
   const exercisesSection = noteSections.find((s) => s.id.includes("exercises"));
-  const hasTranslationOrExercises = Boolean(translationSection || exercisesSection);
+  const hasTranslation = Boolean(translationSection);
+  const hasExercises = Boolean(exercisesSection);
+  const isSanskritSubject = Boolean(
+    subject &&
+      (subject.id.includes("san") ||
+        subject.bseb_code === "105" ||
+        /sanskrit|संस्कृत/i.test(`${subject.name_en} ${subject.name_hi}`))
+  );
+  const hasTranslationOrExercises = hasTranslation || hasExercises;
   const canPrint =
     activeTab === "chapter-reference" ? noteSections.length > 0 : Boolean(lessonPlan);
 
@@ -224,7 +239,9 @@ export function LessonPlanDetailClient({ chapterId }: { chapterId: string }) {
             leftIcon={<Printer className="h-4 w-4" />}
           >
             {activeTab === "chapter-reference"
-              ? t("अनुवाद व प्रश्नोत्तर PDF करें", "Print / Save Translation & Q&A PDF")
+              ? hasTranslation
+                ? t("अनुवाद व प्रश्नोत्तर PDF करें", "Print / Save Translation & Q&A PDF")
+                : t("अध्याय नोट्स व प्रश्नोत्तर PDF करें", "Print / Save Chapter Notes & Q&A PDF")
               : t("पाठ योजना प्रिंट / PDF करें", "Print / Save Lesson Plan PDF")}
           </Button>
         )}
@@ -291,18 +308,28 @@ export function LessonPlanDetailClient({ chapterId }: { chapterId: string }) {
             type="button"
             onClick={() => setActiveTab("chapter-reference")}
             className={cn(
-              "inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-150 active:scale-[0.98]",
+              "inline-flex items-center gap-2 rounded-lg px-3.5 sm:px-4 py-2 min-h-[44px] text-sm font-semibold",
+              "transition-[transform,background-color,color] duration-150 [transition-timing-function:var(--ease-out-ui)] active:scale-[0.97]",
               activeTab === "chapter-reference"
                 ? "bg-indigo-academic text-white"
                 : "text-ink-secondary hover:bg-surface-subtle hover:text-ink"
             )}
           >
-            <Languages className="h-4 w-4 shrink-0" />
+            {hasTranslation ? (
+              <Languages className="h-4 w-4 shrink-0" />
+            ) : (
+              <BookOpen className="h-4 w-4 shrink-0" />
+            )}
             <span>
-              {hasTranslationOrExercises
+              {hasTranslation
                 ? t(
                     "पंक्ति-दर-पंक्ति अनुवाद एवं पुस्तक प्रश्नोत्तर",
                     "Line-by-Line Translation & Book Q&A"
+                  )
+                : hasExercises
+                ? t(
+                    "अध्याय नोट्स एवं पाठ्यपुस्तक प्रश्नोत्तर",
+                    "Chapter Notes & Textbook Q&A"
                   )
                 : t("अध्याय नोट्स संदर्भ", "Chapter Study Notes")}
             </span>
@@ -315,24 +342,39 @@ export function LessonPlanDetailClient({ chapterId }: { chapterId: string }) {
         </div>
       )}
 
-      {/* One-Click Callout inside Tab 1 when Translation & Book Q&A are Ready */}
+      {/* One-Click Callout inside Tab 1 when Translation or Textbook Q&A are Ready */}
       {activeTab === "lesson-plan" && hasTranslationOrExercises && (
         <div className="no-print rounded-paper border border-emerald-mastery/30 bg-emerald-soft p-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="space-y-0.5">
+          <div className="space-y-0.5 min-w-0 flex-1">
             <div className="text-sm font-bold text-emerald-ink flex items-center gap-1.5">
               <CheckCircle2 className="h-4 w-4 shrink-0" />
               <span>
-                {t(
-                  "संपूर्ण पाठ का पंक्ति-दर-पंक्ति हिंदी अनुवाद एवं पाठ्यपुस्तक प्रश्नोत्तर उपलब्ध हैं",
-                  "Complete Line-by-Line Hindi Translation & All Textbook Book Q&A Ready"
-                )}
+                {hasTranslation
+                  ? t(
+                      "संपूर्ण पाठ का पंक्ति-दर-पंक्ति हिंदी अनुवाद एवं पाठ्यपुस्तक प्रश्नोत्तर उपलब्ध हैं",
+                      "Complete Line-by-Line Hindi Translation & All Textbook Book Q&A Ready"
+                    )
+                  : t(
+                      "अध्याय के विस्तृत विज़ुअल नोट्स एवं पाठ्यपुस्तक प्रश्नोत्तर उपलब्ध हैं",
+                      "Complete Visual Chapter Notes & Textbook Q&A Solutions Ready"
+                    )}
               </span>
             </div>
-            <p className="text-xs text-ink-secondary">
-              {t(
-                "कक्षा में श्लोक-दर-श्लोक भावार्थ और पीयूषम् पुस्तक के मौखिक-लिखित उत्तर यहीं से पढ़ाएँ या PDF प्रिंट करें।",
-                "Teach verse-by-verse meanings and verify every textbook oral & written answer right from this view."
-              )}
+            <p className="text-xs text-ink-secondary leading-relaxed">
+              {hasTranslation
+                ? isSanskritSubject
+                  ? t(
+                      "कक्षा में श्लोक-दर-श्लोक भावार्थ और पीयूषम् पुस्तक के मौखिक-लिखित उत्तर यहीं से पढ़ाएँ या PDF प्रिंट करें।",
+                      "Teach verse-by-verse meanings and verify every Piyusham textbook oral & written answer right from this view."
+                    )
+                  : t(
+                      "कक्षा में पंक्ति-दर-पंक्ति भावार्थ और पाठ्यपुस्तक के सभी मौखिक-लिखित उत्तर यहीं से पढ़ाएँ या PDF प्रिंट करें।",
+                      "Teach line-by-line meanings and verify every textbook oral & written answer right from this view."
+                    )
+                : t(
+                    "कक्षा में मुख्य अवधारणाएँ, तुलनात्मक सारणी, सूत्र और पाठ्यपुस्तक के सभी अभ्यास प्रश्नोत्तर यहीं से पढ़ाएँ या PDF प्रिंट करें।",
+                    "Use detailed concepts, comparison tables, formulas, and solved textbook exercise Q&A directly in class or print as PDF."
+                  )}
             </p>
           </div>
           <Button
@@ -341,16 +383,19 @@ export function LessonPlanDetailClient({ chapterId }: { chapterId: string }) {
             rightIcon={<ArrowRight className="h-4 w-4" />}
             onClick={() => {
               setActiveTab("chapter-reference");
-              if (translationSection) {
+              const jumpTarget = translationSection ?? exercisesSection;
+              if (jumpTarget) {
                 setTimeout(() => {
                   document
-                    .getElementById(`teacher-${translationSection.id}`)
+                    .getElementById(`teacher-${jumpTarget.id}`)
                     ?.scrollIntoView({ behavior: "smooth", block: "start" });
                 }, 60);
               }
             }}
           >
-            {t("अभी खोलें", "Open Translation & Q&A")}
+            {hasTranslation
+              ? t("अभी खोलें", "Open Translation & Q&A")
+              : t("नोट्स व प्रश्नोत्तर खोलें", "Open Notes & Q&A")}
           </Button>
         </div>
       )}
@@ -633,7 +678,7 @@ export function LessonPlanDetailClient({ chapterId }: { chapterId: string }) {
               key={sec.id}
               id={`teacher-${sec.id}`}
               padding="lg"
-              className="space-y-5 scroll-mt-24"
+              className="space-y-5 scroll-mt-24 min-w-0 overflow-x-clip"
             >
               <div className="border-b border-hairline pb-3.5">
                 <h2 className="text-lg sm:text-xl font-bold text-ink leading-snug">
@@ -658,7 +703,7 @@ export function LessonPlanDetailClient({ chapterId }: { chapterId: string }) {
                 <BilingualDiagramRenderer spec={sec.visual_diagram} />
               )}
 
-              <div className="space-y-3">
+              <div className="space-y-3 min-w-0 max-w-full overflow-x-clip">
                 {lang === "BOTH" ? (
                   <>
                     <MathMarkdown content={sec.concept_md_hi} />

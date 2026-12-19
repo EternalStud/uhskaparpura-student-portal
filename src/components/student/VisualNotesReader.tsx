@@ -460,7 +460,12 @@ export function VisualNotesReader({ chapterId }: { chapterId: string }) {
             {note.sections_json.map((sec) => {
               const showCheck = Boolean(revealedChecks[sec.id]);
               return (
-                <Card key={sec.id} id={sec.id} padding="lg" className="space-y-5 scroll-mt-24">
+                <Card
+                  key={sec.id}
+                  id={sec.id}
+                  padding="lg"
+                  className="space-y-5 scroll-mt-24 min-w-0 overflow-x-clip"
+                >
                   <div className="flex flex-wrap items-start justify-between gap-3 border-b border-hairline pb-3.5">
                     <h2 className="text-lg sm:text-xl font-bold text-ink leading-snug">
                       <BiText hi={sec.heading_hi} en={sec.heading_en} />
@@ -501,7 +506,7 @@ export function VisualNotesReader({ chapterId }: { chapterId: string }) {
                   )}
 
                   {/* In-Depth Bilingual KaTeX Concept Explanation */}
-                  <div className="space-y-3">
+                  <div className="space-y-3 min-w-0 max-w-full overflow-x-clip">
                     {lang === "BOTH" ? (
                       <>
                         <MathMarkdown content={sec.concept_md_hi} />
@@ -531,7 +536,8 @@ export function VisualNotesReader({ chapterId }: { chapterId: string }) {
                               type="button"
                               onClick={() => setActiveGlossary(isOpen ? null : term)}
                               className={cn(
-                                "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all duration-150 active:scale-[0.98]",
+                                "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 min-h-[40px] text-xs font-semibold",
+                                "transition-[transform,background-color,border-color,color] duration-150 [transition-timing-function:var(--ease-out-ui)] active:scale-[0.97]",
                                 isOpen
                                   ? "bg-indigo-academic text-white border-indigo-academic"
                                   : "bg-indigo-soft text-indigo-ink border-indigo-academic/25 hover:border-indigo-academic"

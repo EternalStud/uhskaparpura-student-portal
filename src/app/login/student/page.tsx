@@ -248,12 +248,12 @@ export default function StudentLoginPage() {
   return (
     <div className="min-h-dvh flex flex-col bg-canvas text-ink">
       {/* Clean Top Header */}
-      <header className="border-b border-hairline bg-surface">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
-          <Link href="/" className="min-w-0">
+      <header className="border-b border-hairline bg-surface overflow-x-clip">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-2 sm:gap-3 px-3 sm:px-6">
+          <Link href="/" className="block min-w-0 flex-1 overflow-hidden">
             <BrandMark size="sm" showTagline={false} />
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <LanguageToggle compact className="sm:hidden" />
             <LanguageToggle className="hidden sm:inline-flex" />
             <ThemeToggle />

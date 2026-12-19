@@ -778,7 +778,13 @@ export function NewExamBuilderClient() {
                                   ? t("परीक्षा बैंक", "Exam-Only")
                                   : t("अभ्यास बैंक", "Practice")}
                               </Badge>
-                              <Badge variant="outline">{q.difficultyTier}</Badge>
+                              <Badge variant="outline">
+                                {q.difficultyTier === "FOUNDATION"
+                                  ? t("बुनियादी", "Foundation")
+                                  : q.difficultyTier === "BOARD"
+                                  ? t("बोर्ड स्तर", "Board")
+                                  : t("टॉपर", "Topper")}
+                              </Badge>
                               {q.examYearTag && <Badge variant="indigo">{q.examYearTag}</Badge>}
                               {q.chapterNo && (
                                 <span className="text-[11px] text-ink-muted">
@@ -926,36 +932,48 @@ export function NewExamBuilderClient() {
         </CardContent>
       </Card>
 
-      {/* Sticky Launch Footer */}
-      <div className="sticky bottom-16 lg:bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-paper border border-hairline bg-surface/95 backdrop-blur-sm p-4 shadow-paper-hover">
-        <div className="flex items-center gap-2 text-sm text-ink-secondary">
-          <ClipboardCheck className="h-4 w-4 text-indigo-ink" />
-          <span>
-            <strong className="text-ink">{totalSelected}</strong> {t("प्रश्न", "questions")} ·{" "}
-            <strong className="text-ink">{durationMins}</strong> {t("मिनट", "mins")}
+      {/* Compact Ergonomic Launch Footer (slim single-bar on mobile, roomy on desktop) */}
+      <div className="sticky bottom-[calc(4.1rem+env(safe-area-inset-bottom))] lg:bottom-4 z-20 flex items-center justify-between gap-2 sm:gap-3 rounded-paper border border-hairline bg-surface/95 backdrop-blur-sm px-3 py-2.5 sm:p-4 shadow-paper-hover">
+        <div className="flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm text-ink-secondary min-w-0">
+          <ClipboardCheck className="h-4 w-4 text-indigo-ink shrink-0" />
+          <span className="truncate">
+            <strong className="text-ink tabular-nums">{totalSelected}</strong>{" "}
+            {t("प्रश्न", "Qs")} ·{" "}
+            <strong className="text-ink tabular-nums">{durationMins}</strong>{" "}
+            {t("मि.", "m")}
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <Button
             variant="secondary"
+            size="sm"
             loading={saving}
             disabled={totalSelected === 0}
             onClick={() => void handleCreateExam(false)}
-            leftIcon={<Save className="h-4 w-4" />}
+            leftIcon={<Save className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
           >
-            {t("ड्राफ्ट सहेजें", "Save Draft")}
+            <span className="sm:hidden">{t("ड्राफ्ट", "Draft")}</span>
+            <span className="hidden sm:inline">{t("ड्राफ्ट सहेजें", "Save Draft")}</span>
           </Button>
           <Button
             variant="primary"
+            size="sm"
             loading={saving}
             disabled={totalSelected === 0}
             onClick={() => void handleCreateExam(true)}
-            leftIcon={<Rocket className="h-4 w-4" />}
+            leftIcon={<Rocket className="h-3.5 w-3.5 sm:h-4 sm:w-4" />}
           >
-            {examMode === "LIVE_PIN"
-              ? t("रूम कोड बनाएँ और लॉन्च करें", "Generate Room Code & Launch")
-              : t("परीक्षा सक्रिय करें", "Activate Scheduled Exam")}
+            <span className="sm:hidden">
+              {examMode === "LIVE_PIN"
+                ? t("लॉन्च करें", "Launch")
+                : t("सक्रिय करें", "Activate")}
+            </span>
+            <span className="hidden sm:inline">
+              {examMode === "LIVE_PIN"
+                ? t("रूम कोड बनाएँ और लॉन्च करें", "Generate Room Code & Launch")
+                : t("परीक्षा सक्रिय करें", "Activate Scheduled Exam")}
+            </span>
           </Button>
         </div>
       </div>
