@@ -41,7 +41,11 @@ import {
   ReadAloudButton,
   useToast,
 } from "@/components/ui";
-import { BilingualDiagramRenderer, MindmapViewer } from "@/components/visual";
+import {
+  BilingualDiagramRenderer,
+  InteractiveConceptSim,
+  MindmapViewer,
+} from "@/components/visual";
 import { FourStageProgressBar } from "./FourStageProgressBar";
 import { cn } from "@/components/ui/cn";
 
@@ -454,6 +458,9 @@ export function VisualNotesReader({ chapterId }: { chapterId: string }) {
               </div>
             </div>
           )}
+
+          {/* Interactive Animated Concept Lab (renders null cleanly when chapter has no lab) */}
+          <InteractiveConceptSim chapterId={chapter.id} />
 
           {/* 2. Simple-to-Deep Structured Concept Sections */}
           <div className="space-y-6">

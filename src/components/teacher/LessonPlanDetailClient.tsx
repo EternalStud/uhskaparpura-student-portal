@@ -25,7 +25,10 @@ import { Button } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { MathMarkdown } from "@/components/ui";
 import { cn } from "@/components/ui/cn";
-import { BilingualDiagramRenderer } from "@/components/visual";
+import {
+  BilingualDiagramRenderer,
+  InteractiveConceptSim,
+} from "@/components/visual";
 import type {
   ChapterNoteRow,
   ChapterRow,
@@ -672,6 +675,9 @@ export function LessonPlanDetailClient({ chapterId }: { chapterId: string }) {
               </div>
             </div>
           )}
+
+          {/* Interactive Animated Concept Lab for Classroom Projector / Mobile Demo */}
+          <InteractiveConceptSim chapterId={chapter.id} />
 
           {noteSections.map((sec) => (
             <Card

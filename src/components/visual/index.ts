@@ -9,3 +9,10 @@ export {
   type SafeMediaViewerProps,
   type SafeMediaKind,
 } from "./SafeMediaViewer";
+export {
+  InteractiveConceptSim,
+  hasInteractiveSim,
+  getInteractiveSimId,
+  type InteractiveConceptSimProps,
+  type InteractiveSimId,
+} from "./InteractiveConceptSim";
